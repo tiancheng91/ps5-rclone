@@ -18,5 +18,5 @@ jobs:
           PATCHED_GO="$RUNNER_TEMP/go-ps5/bin/go" RCLONE_SRC="$RUNNER_TEMP/rclone" ./build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: rclone-ps5-inner-images
+          name: ps5-rclone-inner-images
           path: dist/*.inner.elf

@@ -1,12 +1,18 @@
-# rclone-ps5 应用层移植
+# ps5-rclone 应用层移植
 
 构建完成后，GitHub Actions 将两个内层 x86-64 PIE 上传到该次运行的 Artifacts。本地构建输出位于 dist/。项目未提供 PS5 ELF Loader 的外层入口，未验证 PS5 Slim 12.40 + OnionHEN。请勿将内层映像作为可发送到主机的 payload。
 
 构建步骤见 .github/workflows/build.yml。build.sh 先编译 probe，然后从指定版本的 rclone 工作树编译独立入口。未修改 rclone 源码。跨编译主机为 Linux，目标为使用 PS5 Runtime 补丁的 FreeBSD/amd64。
 
-入口注册 copy、sync、ls、config 和 rcd，显式引入 local、SFTP 和 WebDAV 后端。不带参数时选择 rcd 和 Web GUI，不自动打开浏览器。配置文件为 /data/rclone/rclone.conf，缓存与临时目录分别为该目录下的 cache 和 tmp。Web GUI 使用 rclone 上游按需下载机制，未附带网页资源，也未验证主机上的 TLS、DNS 或浏览器访问。
+入口注册 copy、sync、ls、config 和 rcd，显式引入 local、SFTP 和 WebDAV 后端。不带参数或执行 webui 时启动内置双栏文件管理器。配置文件为 /data/rclone/rclone.conf，缓存与临时目录分别为该目录下的 cache 和 tmp。网页随程序打包，可离线加载。
 
 应用入口最多使用 4 个 Go 调度处理器。上游在进入 Go 之前降低原生线程优先级，失败时放弃启动。本项目未移植外层启动器，因而没有实现这项保护。
+
+## Web UI
+
+启动后访问默认地址 `http://127.0.0.1:5572/`，浏览器会提示登录。默认用户名为 admin，随机密码打印到启动终端。可通过 RCLONE_RC_USER、RCLONE_RC_PASS 设置登录凭据，通过 `webui --rc-addr 地址:端口` 指定监听地址。RC 登录后可访问进程有权读取的本地文件和已配置存储。
+
+点击「新增存储」保存 WebDAV 或 SFTP 配置，随后在任意一栏选择它。点击目录进入，点击文件查看信息及最多 64 KiB 的 UTF-8 文本预览。勾选文件或目录，点击复制按钮，将所选项目复制到对侧当前目录。同名文件可能被更新。复制期间保持页面打开，以便继续提交剩余项目。
 
 ## Credits
 

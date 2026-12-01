@@ -1,9 +1,17 @@
 package main
 
 import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"embed"
 	"fmt"
+	"github.com/rclone/rclone/fs/rc"
+	"io"
 	"os"
+	"path/filepath"
 	"runtime"
+	"unicode/utf8"
 
 	_ "github.com/rclone/rclone/backend/local"
 	_ "github.com/rclone/rclone/backend/sftp"
@@ -16,11 +24,53 @@ import (
 	_ "github.com/rclone/rclone/cmd/sync"
 )
 
-func main() {
+//go:embed web/*
+var webAssets embed.FS
+
+func init() {
+	rc.Add(rc.Call{Path: "ps5/preview", Title: "Preview a text file", Fn: preview})
+}
+
+func preview(ctx context.Context, in rc.Params) (rc.Params, error) {
+	f, path, err := rc.GetFsAndRemote(ctx, in)
+	if err != nil {
+		return nil, err
+	}
+	obj, err := f.NewObject(ctx, path)
+	if err != nil {
+		return nil, err
+	}
+	stream, err := obj.Open(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer stream.Close()
+	const limit = 64 * 1024
+	data, err := io.ReadAll(io.LimitReader(stream, limit+1))
+	if err != nil {
+		return nil, err
+	}
+	truncated := len(data) > limit
+	if truncated {
+		data = data[:limit]
+		for i := 0; i < 3 && len(data) > 0 && !utf8.Valid(data) && data[len(data)-1] >= 128; i++ {
+			data = data[:len(data)-1]
+		}
+	}
+	if !utf8.Valid(data) || bytes.IndexByte(data, 0) >= 0 {
+		return rc.Params{"binary": true}, nil
+	}
+	return rc.Params{"text": string(data), "truncated": truncated}, nil
+}
+
+func run() error {
 	if runtime.GOMAXPROCS(0) > 4 {
 		runtime.GOMAXPROCS(4)
 	}
-	const root = "/data/rclone"
+	root := os.Getenv("RCLONE_PS5_DATA")
+	if root == "" {
+		root = "/data/rclone"
+	}
 	for _, path := range []string{root, root + "/cache", root + "/tmp"} {
 		if err := os.MkdirAll(path, 0700); err != nil {
 			fmt.Fprintln(os.Stderr, err)
@@ -28,9 +78,49 @@ func main() {
 		}
 	}
 	args := []string{os.Args[0], "--config", root + "/rclone.conf", "--cache-dir", root + "/cache", "--temp-dir", root + "/tmp"}
-	if len(os.Args) == 1 {
-		args = append(args, "rcd", "--rc-web-gui", "--rc-web-gui-no-open-browser")
+	extra := os.Args[1:]
+	if len(extra) == 0 || extra[0] == "webui" {
+		if len(extra) > 0 {
+			extra = extra[1:]
+		}
+		dir, err := os.MkdirTemp(filepath.Join(root, "tmp"), "webui-")
+		if err != nil {
+			return err
+		}
+		defer os.RemoveAll(dir)
+		entries, err := webAssets.ReadDir("web")
+		if err != nil {
+			return err
+		}
+		for _, entry := range entries {
+			data, err := webAssets.ReadFile("web/" + entry.Name())
+			if err != nil {
+				return err
+			}
+			if err = os.WriteFile(filepath.Join(dir, entry.Name()), data, 0600); err != nil {
+				return err
+			}
+		}
+		if os.Getenv("RCLONE_RC_USER") == "" {
+			if err := os.Setenv("RCLONE_RC_USER", "admin"); err != nil {
+				return err
+			}
+		}
+		if os.Getenv("RCLONE_RC_PASS") == "" {
+			password := rand.Text()
+			fmt.Fprintf(os.Stderr, "Web UI login: %s / %s\n", os.Getenv("RCLONE_RC_USER"), password)
+			args = append(args, "--rc-pass", password)
+		}
+		args = append(args, "rcd", "--rc-files", dir, "--rc-user", os.Getenv("RCLONE_RC_USER"))
 	}
-	os.Args = append(args, os.Args[1:]...)
+	os.Args = append(args, extra...)
 	cmd.Main()
+	return nil
+}
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 }
