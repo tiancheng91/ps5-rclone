@@ -1,0 +1,22 @@
+name: Build inner ELF images
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.1'
+          cache: false
+      - name: Build patched Go and application images
+        run: |
+          cp -a "$(go env GOROOT)" "$RUNNER_TEMP/go-ps5"
+          (cd "$RUNNER_TEMP/go-ps5" && patch -p1 < "$GITHUB_WORKSPACE/go1.27.1-ps5.patch")
+          (cd "$RUNNER_TEMP/go-ps5/src" && GOROOT_BOOTSTRAP="$(go env GOROOT)" ./make.bash)
+          git clone --depth 1 -b v1.76.0 https://github.com/rclone/rclone "$RUNNER_TEMP/rclone"
+          PATCHED_GO="$RUNNER_TEMP/go-ps5/bin/go" RCLONE_SRC="$RUNNER_TEMP/rclone" ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rclone-ps5-inner-images
+          path: dist/*.inner.elf
