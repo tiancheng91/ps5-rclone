@@ -41,6 +41,10 @@ function updateButtons() {
   for (const p of panes) {
     const other = panes.find(x => x !== p);
     $(p.el,'footer span').textContent = p.selected.size ? '已选 ' + p.selected.size + ' 项' : p.items.length + ' 项';
+    const count = p.selected.size;
+    const side = p === panes[0] ? '右侧' : '左侧';
+    $(p.el,'.copy').textContent = '复制' + (count ? ' ' + count + ' 项' : '') + '到' + side;
+    $(p.el,'.destination').textContent = other ? '目标  ' + other.fs + other.path : '';
     $(p.el,'.copy').disabled = !p.selected.size || !p.ready || !other?.ready || copying;
   }
 }
@@ -123,7 +127,10 @@ for (const [index, title] of ['左侧','右侧'].entries()) {
   panes.push(p);
   document.querySelector('#panes').append(el);
   $(el,'h2').textContent=title;
-  $(el,'.copy').textContent=index ? '← 复制到左侧' : '复制到右侧 →';
+  const activate = () => panes.forEach(panel => panel.el.classList.toggle('active',panel===p));
+  el.addEventListener('focusin',activate);
+  el.addEventListener('pointerdown',activate);
+  if (!index) activate();
   $(el,'.copy').onclick=()=>copy(p,panes[1-index]);
   $(el,'.refresh').onclick=()=>list(p);
   $(el,'.up').onclick=()=>{ p.path=p.path.split('/').slice(0,-1).join('/'); list(p); };
@@ -153,8 +160,12 @@ document.querySelector('#add').onclick=()=>{ $(form,'output').textContent=''; di
 function switchType() {
   const ssh=fields.type.value==='sftp';
   $(form,'#ssh').hidden=!ssh;
-  $(form,'#endpoint').hidden=ssh;
-  fields.url.disabled=ssh;
+  const drive = fields.type.value === 'drive';
+  $(form,'#drive').hidden = !drive;
+  $(form,'#drive').disabled = !drive;
+  $(form,'#account').hidden = drive;
+  $(form,'#endpoint').hidden=ssh || drive;
+  fields.url.disabled=ssh || drive;
   fields.host.required=ssh;
 }
 fields.type.onchange=switchType;
@@ -169,10 +180,20 @@ form.onsubmit=async event=>{
     const {remotes}=await rc('config/listremotes');
     if ((remotes||[]).some(x=>x.toLowerCase()===name.toLowerCase())) throw Error('该配置名称已存在。');
     const type=fields.type.value;
-    const parameters=type==='sftp'?{host:fields.host.value.trim(),port:fields.port.value||'22'}:{url:fields.url.value.trim(),vendor:'other'};
+    let parameters;
+    if (type === 'drive') {
+      let token;
+      try { token=JSON.parse(fields.token.value.trim()); } catch { throw Error('请粘贴 authorize 输出的 JSON 对象。'); }
+      if (!token?.access_token || !token.refresh_token) throw Error('授权结果需要 access_token 和 refresh_token。');
+      parameters={client_id:fields.clientID.value.trim(),client_secret:fields.secret.value.trim(),token:JSON.stringify(token),
+        config_refresh_token:false,config_change_team_drive:false};
+    } else {
+      parameters=type==='sftp'?{host:fields.host.value.trim(),port:fields.port.value||'22'}:{url:fields.url.value.trim(),vendor:'other'};
     parameters.user=fields.user.value;
     parameters.pass=fields.pass.value;
-    await rc('config/create',{name,type,parameters,opt:{obscure:true,nonInteractive:true}});
+    }
+    const result = await rc('config/create',{name,type,parameters,opt:{obscure:true,nonInteractive:true}});
+    if (result.State || result.Error) throw Error('配置需要继续完成，请使用 rclone config 检查。');
     dialog.close();
     await storage();
     notice.textContent='已创建存储 '+name+'，可从任一侧的存储列表中选择。';

@@ -13,6 +13,7 @@ import (
 	"runtime"
 	"unicode/utf8"
 
+	_ "github.com/rclone/rclone/backend/drive"
 	_ "github.com/rclone/rclone/backend/local"
 	_ "github.com/rclone/rclone/backend/sftp"
 	_ "github.com/rclone/rclone/backend/webdav"
