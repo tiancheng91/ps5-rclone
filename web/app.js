@@ -101,24 +101,56 @@ async function copy(p, dst) {
   if (!confirm('复制 ' + items.length + ' 项到 ' + fsPath(target.fs,target.path) + '？目标中同名文件可能被覆盖。')) return;
   copying=true;
   updateButtons();
-  let done=0;
   try {
-    for (const item of items) {
-      notice.textContent='正在复制 ' + item.Name + '（' + (done+1) + '/' + items.length + '）';
-      const dest = join(target.path,item.Name);
-      const job = item.IsDir
-        ? await rc('sync/copy',{srcFs:fsPath(source,item.Path),dstFs:fsPath(target.fs,dest),createEmptySrcDirs:true,_async:true})
-        : await rc('operations/copyfile',{srcFs:source,srcRemote:item.Path,dstFs:target.fs,dstRemote:dest,_async:true});
-      for (;;) {
-        const status = await rc('job/status',{jobid:job.jobid});
-        if (status.finished) { if (!status.success) throw Error(status.error); break; }
-        await new Promise(resolve => setTimeout(resolve,700));
+    await rc('ps5/tasks/add',{srcFs:source,dstFs:target.fs,targetDir:target.path,
+      items:items.map(item=>({Path:item.Path,Dir:item.IsDir}))});
+    notice.textContent='已加入 '+items.length+' 个本地复制任务。';
+    await list(p);
+    await refreshTasks();
+  } catch(error) { notice.textContent=message(error); }
+  finally { copying=false; updateButtons(); }
+}
+
+const statuses={queued:'排队中',running:'复制中',done:'已完成',failed:'失败',interrupted:'已中断'};
+let lastTasks=new Map();
+let readingTasks=false;
+async function refreshTasks() {
+  if (readingTasks) return;
+  readingTasks=true;
+  const area=document.querySelector('#task-list');
+  try {
+    const {tasks}=await rc('ps5/tasks/list');
+    const rows=document.createDocumentFragment();
+    const changed=new Set();
+    for (const t of tasks) {
+      const row=document.createElement('article');
+      const title=document.createElement('strong');
+      title.textContent=t.Item.Path.split('/').pop()+' · '+statuses[t.Status];
+      const paths=document.createElement('small');
+      paths.textContent=t.Source+t.Item.Path+' → '+t.Destination+join(t.TargetDir,t.Item.Path.split('/').pop());
+      const bar=document.createElement('progress');
+      bar.max=100;
+      const completed=t.Status==='done';
+      if(completed) bar.value=100;
+      else if(t.Total>0) bar.value=Math.min(100,100*t.Bytes/t.Total);
+      else if(t.Status!=='running') bar.value=0;
+      bar.setAttribute('aria-label',title.textContent);
+      const detail=document.createElement('span');
+      const percent=completed?'100%':t.Total>0?Math.floor(bar.value)+'%':'';
+      detail.textContent=[percent,size(t.Bytes)+(t.Total?' / '+size(t.Total):''),t.Status==='running'?size(t.Speed)+'/s':'',t.Error].filter(Boolean).join(' · ');
+      row.append(title,paths,bar,detail);
+      rows.append(row);
+      if(completed && lastTasks.get(t.ID)!=='done') {
+        for(const pane of panes) if(pane.fs===t.Destination && pane.path===t.TargetDir) changed.add(pane);
       }
-      done++;
     }
-    notice.textContent='已复制 ' + done + ' 项。';
-  } catch (error) { notice.textContent='已完成 ' + done + ' 项。' + message(error); }
-  finally { copying=false; await list(dst); updateButtons(); }
+    area.replaceChildren(rows);
+    if(!tasks.length) area.textContent='暂无复制任务';
+    lastTasks=new Map(tasks.map(t=>[t.ID,t.Status]));
+    for(const pane of changed) await list(pane);
+    document.querySelector('#task-error').textContent='';
+  } catch(error) { document.querySelector('#task-error').textContent='任务列表读取失败：'+message(error); }
+  finally { readingTasks=false; }
 }
 
 for (const [index, title] of ['左侧','右侧'].entries()) {
@@ -201,3 +233,6 @@ form.onsubmit=async event=>{
   finally {submit.disabled=false;}
 };
 storage(true).catch(error=>{notice.textContent=message(error);}).finally(()=>panes.forEach(list));
+
+refreshTasks();
+setInterval(refreshTasks,1500);

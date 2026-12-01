@@ -72,6 +72,7 @@ func run() error {
 	if root == "" {
 		root = "/data/rclone"
 	}
+	queue.file = filepath.Join(root, "tasks", "history.json")
 	for _, path := range []string{root, root + "/cache", root + "/tmp"} {
 		if err := os.MkdirAll(path, 0700); err != nil {
 			fmt.Fprintln(os.Stderr, err)

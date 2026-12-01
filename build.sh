@@ -9,7 +9,11 @@ export GOOS=freebsd GOARCH=amd64 CGO_ENABLED=0
 mkdir -p "$root/dist"
 for target in probe main; do
   name=$target
-  if [[ $target == main ]]; then name=rclone; fi
-  "$PATCHED_GO" build -trimpath -buildmode=pie -ldflags='-s -w' -o "$root/dist/$name.inner.elf" "$root/$target.go"
+  files=("$root/$target.go")
+  if [[ $target == main ]]; then
+    name=rclone
+    files+=("$root/tasks.go")
+  fi
+  "$PATCHED_GO" build -trimpath -buildmode=pie -ldflags='-s -w' -o "$root/dist/$name.inner.elf" "${files[@]}"
   readelf -h "$root/dist/$name.inner.elf" | grep 'Type:.*DYN'
 done

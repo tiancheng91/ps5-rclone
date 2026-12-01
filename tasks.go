@@ -1,0 +1,218 @@
+package main
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path"
+	"path/filepath"
+	"strings"
+	"sync"
+	"syscall"
+
+	"github.com/rclone/rclone/fs/accounting"
+	"github.com/rclone/rclone/fs/fspath"
+	"github.com/rclone/rclone/fs/rc"
+)
+
+type copyItem struct {
+	Path string
+	Dir  bool
+}
+
+type copyTask struct {
+	ID, Source, Destination, TargetDir string
+	Item                               copyItem
+	Status, Error                      string
+	Bytes, Total                       int64
+	Speed                              float64
+}
+
+type taskQueue struct {
+	sync.Mutex
+	file     string
+	lockFile *os.File
+	tasks    []copyTask
+	working  bool
+}
+
+var queue taskQueue
+
+// Open lazily so ordinary CLI commands never take ownership of the queue.
+func (q *taskQueue) open() error {
+	if q.lockFile != nil {
+		return nil
+	}
+	dir := filepath.Dir(q.file)
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return err
+	}
+	lock, err := os.OpenFile(q.file+".lock", os.O_CREATE|os.O_RDWR, 0600)
+	if err != nil {
+		return err
+	}
+	if err = syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+		lock.Close()
+		return fmt.Errorf("task history is in use: %w", err)
+	}
+	data, err := os.ReadFile(q.file)
+	var history []copyTask
+	if err == nil {
+		err = json.Unmarshal(data, &history)
+	}
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		lock.Close()
+		return err
+	}
+	for i := range history {
+		if history[i].Status == "running" || history[i].Status == "queued" {
+			history[i].Status = "interrupted"
+			history[i].Speed = 0
+		}
+	}
+	q.tasks = history
+	if err = q.save(); err != nil {
+		lock.Close()
+		return err
+	}
+	q.lockFile = lock
+	return nil
+}
+
+// Rename only complete snapshots into place.
+func (q *taskQueue) save() error {
+	data, err := json.Marshal(q.tasks)
+	if err != nil {
+		return err
+	}
+	tmp := q.file + ".tmp"
+	if err = os.WriteFile(tmp, data, 0600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, q.file)
+}
+
+func relative(s string) bool {
+	return s != "" && s != "." && !strings.HasPrefix(s, "/") && s != ".." && !strings.HasPrefix(s, "../") && path.Clean(s) == s
+}
+
+func enqueue(_ context.Context, in rc.Params) (rc.Params, error) {
+	src, err := in.GetString("srcFs")
+	if err != nil {
+		return nil, err
+	}
+	dst, err := in.GetString("dstFs")
+	if err != nil {
+		return nil, err
+	}
+	dir, err := in.GetString("targetDir")
+	if err != nil {
+		return nil, err
+	}
+	var items []copyItem
+	if err = in.GetStruct("items", &items); err != nil {
+		return nil, err
+	}
+	if len(items) == 0 || src == "" || dst == "" || (dir != "" && !relative(dir)) {
+		return nil, errors.New("invalid copy request")
+	}
+	batch := make([]copyTask, 0, len(items))
+	for _, item := range items {
+		target := path.Join(dir, path.Base(item.Path))
+		if !relative(item.Path) || (src == dst && (target == item.Path || item.Dir && strings.HasPrefix(target, item.Path+"/"))) {
+			return nil, errors.New("invalid copy destination or source path")
+		}
+		batch = append(batch, copyTask{ID: rand.Text(), Source: src, Destination: dst, TargetDir: dir, Item: item, Status: "queued"})
+	}
+	queue.Lock()
+	defer queue.Unlock()
+	if err = queue.open(); err != nil {
+		return nil, err
+	}
+	prev := len(queue.tasks)
+	queue.tasks = append(queue.tasks, batch...)
+	if err = queue.save(); err != nil {
+		queue.tasks = queue.tasks[:prev]
+		return nil, err
+	}
+	if !queue.working {
+		queue.working = true
+		go queue.run()
+	}
+	return rc.Params{"count": len(batch)}, nil
+}
+
+func (t *copyTask) progress(ctx context.Context) {
+	stats, err := accounting.StatsGroup(ctx, t.ID).RemoteStats(true)
+	if err == nil {
+		t.Bytes, _ = stats["bytes"].(int64)
+		t.Total, _ = stats["totalBytes"].(int64)
+		t.Speed, _ = stats["speed"].(float64)
+	}
+}
+
+func taskList(ctx context.Context, _ rc.Params) (rc.Params, error) {
+	queue.Lock()
+	defer queue.Unlock()
+	if err := queue.open(); err != nil {
+		return nil, err
+	}
+	out := make([]copyTask, 0, len(queue.tasks))
+	for i := len(queue.tasks) - 1; i >= 0; i-- {
+		t := queue.tasks[i]
+		if t.Status == "running" {
+			t.progress(ctx)
+		}
+		out = append(out, t)
+	}
+	return rc.Params{"tasks": out}, nil
+}
+
+func (q *taskQueue) run() {
+	q.Lock()
+	defer func() { q.working = false; q.Unlock() }()
+	for i := 0; i < len(q.tasks); i++ {
+		t := q.tasks[i]
+		if t.Status != "queued" {
+			continue
+		}
+		t.Status = "running"
+		q.tasks[i] = t
+		if err := q.save(); err != nil {
+			q.tasks[i].Status = "failed"
+			q.tasks[i].Error = err.Error()
+			continue
+		}
+		q.Unlock()
+		ctx := accounting.WithStatsGroup(context.Background(), t.ID)
+		target := path.Join(t.TargetDir, path.Base(t.Item.Path))
+		method := "operations/copyfile"
+		params := rc.Params{"srcFs": t.Source, "srcRemote": t.Item.Path, "dstFs": t.Destination, "dstRemote": target}
+		if t.Item.Dir {
+			method = "sync/copy"
+			params = rc.Params{"srcFs": fspath.JoinRootPath(t.Source, t.Item.Path), "dstFs": fspath.JoinRootPath(t.Destination, target), "createEmptySrcDirs": true}
+		}
+		_, err := rc.Calls.Get(method).Fn(ctx, params)
+		t.progress(ctx)
+		t.Speed = 0
+		t.Status = "done"
+		if err != nil {
+			t.Status = "failed"
+			t.Error = err.Error()
+		}
+		q.Lock()
+		q.tasks[i] = t
+		if err = q.save(); err != nil {
+			fmt.Fprintln(os.Stderr, "save task history:", err)
+		}
+		_, _ = rc.Calls.Get("core/stats-delete").Fn(ctx, rc.Params{"group": t.ID})
+	}
+}
+
+func init() {
+	rc.Add(rc.Call{Path: "ps5/tasks/add", Title: "Queue local copy tasks", Fn: enqueue})
+	rc.Add(rc.Call{Path: "ps5/tasks/list", Title: "Read local copy tasks", Fn: taskList})
+}

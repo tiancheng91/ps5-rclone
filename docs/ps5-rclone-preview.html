@@ -24,9 +24,13 @@ label{display:grid;gap:5px;font-size:14px;margin:14px 0}select,input{min-width:0
 footer{border-top:1px solid var(--line);padding-top:14px}footer>div{min-width:0}.destination{display:block;font-size:13px}.copy{flex:none}
 dialog{width:min(460px,94vw);max-height:90vh;overflow:auto;color:var(--text)}dialog::backdrop{background:#040911ce}dialog h2{margin-bottom:14px}fieldset{margin:12px 0;border:1px solid var(--line)}fieldset p{font-size:14px}pre{white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:6px;overflow:auto;max-height:48vh}#viewer{width:min(760px,94vw)}.actions{justify-content:flex-end;margin-top:14px}output{display:block;color:var(--ice);margin-top:10px;white-space:pre-wrap}[hidden]{display:none!important}
 @media(max-width:760px){#panes{grid-template-columns:1fr}section{padding:15px}.list{height:220px}main{padding:0 16px}}
+#tasks{margin:22px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#task-list{color:var(--muted);max-height:420px;overflow:auto}
+#task-list article{display:grid;gap:5px;padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#task-list strong{color:var(--text)}#task-list progress{width:100%;height:8px;accent-color:var(--ice)}#task-list span{font-size:14px}
 </style>
 <header><strong><b>⇄</b> PS5 <small>/ rclone</small></strong><button id="add">＋ 新增存储</button></header>
-<main><h1>文件管理器</h1><p>演示使用示例文件。可双向复制或试建存储，刷新后还原。请勿输入真实凭据。</p><div id="panes"></div><output id="notice" role="status"></output></main>
+<main><h1>文件管理器</h1><p>演示使用示例文件。可双向复制或试建存储，刷新后还原。请勿输入真实凭据。</p><div id="panes"></div><output id="notice" role="status"></output><aside id="tasks"><h2>本地复制任务</h2><output id="task-error" role="status"></output><div id="task-list">正在读取…</div></aside></main>
 <template id="pane"><section><div class="heading"><h2></h2><button class="refresh">刷新</button></div><label>存储位置<select class="storage"></select></label><nav><button class="up" aria-label="上一级">上一级</button><code></code></nav><div class="list"></div><footer><div><span></span><small class="destination"></small></div><button class="copy" disabled></button></footer></section></template>
 <dialog id="config"><form><h2>新增存储</h2><label>配置名称<input name="name" required pattern="[A-Za-z0-9_-]+" title="使用字母、数字、下划线或连字符"></label><label>类型<select name="type"><option value="webdav">WebDAV</option><option value="sftp">SFTP</option><option value="drive">Google Drive</option></select></label><label id="endpoint">服务地址<input name="url" type="url" placeholder="https://example.com/dav/" required></label><div id="ssh" hidden><label>主机<input name="host"></label><label>端口<input name="port" type="number" min="1" max="65535" value="22"></label></div><div id="account"><label>用户名<input name="user" autocomplete="off"></label><label>密码<input name="pass" type="password" autocomplete="new-password"></label></div>
 <fieldset id="drive" hidden disabled><legend>Google Drive 授权</legend>
@@ -46,6 +50,7 @@ const message = error => error.message || String(error);
 
 
 const stores={'/':{'data':null,'data/rclone':null,'data/rclone/文档':null,'data/rclone/文档/备份说明.txt':'在文件管理器中选择文件或目录，再点击复制到对侧。','data/rclone/示例.txt':'这是 ps5-rclone 文件预览示例。'},'WebDAV:':{'备份':null}};
+const demoTasks=[];
 async function rc(method,b={}) {
  const files=stores[b.fs], now=new Date().toISOString();
  switch(method){
@@ -56,6 +61,24 @@ async function rc(method,b={}) {
  case 'ps5/preview':return {text:files[b.remote]};
  case 'operations/copyfile':stores[b.dstFs][b.dstRemote]=stores[b.srcFs][b.srcRemote];return {jobid:1};
  case 'sync/copy':{const split=s=>{const key=s.startsWith('/')?'/':s.slice(0,s.indexOf(':')+1);return [stores[key],s.slice(key.length)]};const [src,a]=split(b.srcFs),[dst,z]=split(b.dstFs);for(const [k,v] of Object.entries(src)){if(k===a||k.startsWith(a+'/'))dst[z+k.slice(a.length)]=v}return {jobid:1};}
+ case 'ps5/tasks/add':{
+   for(const item of b.items) demoTasks.push({ID:String(demoTasks.length+1),Item:item,Source:b.srcFs,Destination:b.dstFs,TargetDir:b.targetDir,Status:'queued',Bytes:0,Total:0,Speed:0});
+   return {count:b.items.length};
+ }
+ case 'ps5/tasks/list':{
+   const task=demoTasks.find(t=>t.Status==='running'||t.Status==='queued');
+   if(task){
+     if(task.Status==='queued'){task.Status='running';task.start=Date.now();task.Total=3*1024*1024;}
+     task.Speed=1024*1024;task.Bytes=Math.min(task.Total,(Date.now()-task.start)*task.Speed/1000);
+     if(task.Bytes>=task.Total){
+       const dest=[task.TargetDir,task.Item.Path.split('/').pop()].filter(Boolean).join('/');
+       if(task.Item.Dir) await rc('sync/copy',{srcFs:task.Source+task.Item.Path,dstFs:task.Destination+dest});
+       else await rc('operations/copyfile',{srcFs:task.Source,srcRemote:task.Item.Path,dstFs:task.Destination,dstRemote:dest});
+       task.Status='done';task.Speed=0;
+     }
+   }
+   return {tasks:[...demoTasks].reverse()};
+ }
  case 'job/status':return {finished:true,success:true};
  default:throw Error(method);
  }}
@@ -145,24 +168,56 @@ async function copy(p, dst) {
   if (!confirm('复制 ' + items.length + ' 项到 ' + fsPath(target.fs,target.path) + '？目标中同名文件可能被覆盖。')) return;
   copying=true;
   updateButtons();
-  let done=0;
   try {
-    for (const item of items) {
-      notice.textContent='正在复制 ' + item.Name + '（' + (done+1) + '/' + items.length + '）';
-      const dest = join(target.path,item.Name);
-      const job = item.IsDir
-        ? await rc('sync/copy',{srcFs:fsPath(source,item.Path),dstFs:fsPath(target.fs,dest),createEmptySrcDirs:true,_async:true})
-        : await rc('operations/copyfile',{srcFs:source,srcRemote:item.Path,dstFs:target.fs,dstRemote:dest,_async:true});
-      for (;;) {
-        const status = await rc('job/status',{jobid:job.jobid});
-        if (status.finished) { if (!status.success) throw Error(status.error); break; }
-        await new Promise(resolve => setTimeout(resolve,700));
+    await rc('ps5/tasks/add',{srcFs:source,dstFs:target.fs,targetDir:target.path,
+      items:items.map(item=>({Path:item.Path,Dir:item.IsDir}))});
+    notice.textContent='已加入 '+items.length+' 个本地复制任务。';
+    await list(p);
+    await refreshTasks();
+  } catch(error) { notice.textContent=message(error); }
+  finally { copying=false; updateButtons(); }
+}
+
+const statuses={queued:'排队中',running:'复制中',done:'已完成',failed:'失败',interrupted:'已中断'};
+let lastTasks=new Map();
+let readingTasks=false;
+async function refreshTasks() {
+  if (readingTasks) return;
+  readingTasks=true;
+  const area=document.querySelector('#task-list');
+  try {
+    const {tasks}=await rc('ps5/tasks/list');
+    const rows=document.createDocumentFragment();
+    const changed=new Set();
+    for (const t of tasks) {
+      const row=document.createElement('article');
+      const title=document.createElement('strong');
+      title.textContent=t.Item.Path.split('/').pop()+' · '+statuses[t.Status];
+      const paths=document.createElement('small');
+      paths.textContent=t.Source+t.Item.Path+' → '+t.Destination+join(t.TargetDir,t.Item.Path.split('/').pop());
+      const bar=document.createElement('progress');
+      bar.max=100;
+      const completed=t.Status==='done';
+      if(completed) bar.value=100;
+      else if(t.Total>0) bar.value=Math.min(100,100*t.Bytes/t.Total);
+      else if(t.Status!=='running') bar.value=0;
+      bar.setAttribute('aria-label',title.textContent);
+      const detail=document.createElement('span');
+      const percent=completed?'100%':t.Total>0?Math.floor(bar.value)+'%':'';
+      detail.textContent=[percent,size(t.Bytes)+(t.Total?' / '+size(t.Total):''),t.Status==='running'?size(t.Speed)+'/s':'',t.Error].filter(Boolean).join(' · ');
+      row.append(title,paths,bar,detail);
+      rows.append(row);
+      if(completed && lastTasks.get(t.ID)!=='done') {
+        for(const pane of panes) if(pane.fs===t.Destination && pane.path===t.TargetDir) changed.add(pane);
       }
-      done++;
     }
-    notice.textContent='已复制 ' + done + ' 项。';
-  } catch (error) { notice.textContent='已完成 ' + done + ' 项。' + message(error); }
-  finally { copying=false; await list(dst); updateButtons(); }
+    area.replaceChildren(rows);
+    if(!tasks.length) area.textContent='暂无复制任务';
+    lastTasks=new Map(tasks.map(t=>[t.ID,t.Status]));
+    for(const pane of changed) await list(pane);
+    document.querySelector('#task-error').textContent='';
+  } catch(error) { document.querySelector('#task-error').textContent='任务列表读取失败：'+message(error); }
+  finally { readingTasks=false; }
 }
 
 for (const [index, title] of ['左侧','右侧'].entries()) {
@@ -245,4 +300,7 @@ form.onsubmit=async event=>{
   finally {submit.disabled=false;}
 };
 storage(true).catch(error=>{notice.textContent=message(error);}).finally(()=>panes.forEach(list));
+
+refreshTasks();
+setInterval(refreshTasks,1500);
 </script></html>
