@@ -29,14 +29,15 @@ type copyItem struct {
 }
 
 type copyTask struct {
-	ID, Source, Destination, TargetDir string
-	SourceKey, TargetKey               string `json:",omitempty"`
-	Kind                               string `json:",omitempty"`
-	RetryID                            string `json:",omitempty"`
-	Item                               copyItem
-	Status, Error                      string
-	Bytes, Total                       int64
-	Speed                              float64
+	SourceWait, TargetWait, SourceCandidate, TargetCandidate string `json:",omitempty"`
+	ID, Source, Destination, TargetDir                       string
+	SourceKey, TargetKey                                     string `json:",omitempty"`
+	Kind                                                     string `json:",omitempty"`
+	RetryID                                                  string `json:",omitempty"`
+	Item                                                     copyItem
+	Status, Error                                            string
+	Bytes, Total                                             int64
+	Speed                                                    float64
 }
 
 type taskQueue struct {
@@ -420,6 +421,7 @@ func taskUpload(ctx context.Context, in rc.Params) (rc.Params, error) {
 }
 
 func init() {
+	rc.Add(rc.Call{Path: "ps5/tasks/confirm-storage", Title: "Confirm changed storage identity", Fn: confirmStorage})
 	rc.Add(rc.Call{Path: "ps5/tasks/upload", Title: "Upload and track a browser file", NeedsRequest: true, Fn: taskUpload})
 	rc.Add(rc.Call{Path: "ps5/tasks/add", Title: "Queue local copy tasks", Fn: enqueue})
 	rc.Add(rc.Call{Path: "ps5/tasks/retry", Title: "Retry a failed or interrupted copy", Fn: retryTask})

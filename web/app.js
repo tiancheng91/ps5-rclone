@@ -107,8 +107,12 @@ function updateButtons() {
     $(p.el, ".more").disabled = !count || !p.ready || p.busy;
     const side = p === panes[0] ? tr("右侧") : tr("左侧");
     const single = !other || other.el.hidden;
-    $(p.el, ".copy").textContent = single ? tr("复制到…") : tr("复制到{0}", side);
-    $(p.el, 'footer [data-op="move"]').textContent = single ? tr("移动到…") : tr("移动到{0}", side);
+    $(p.el, ".copy").textContent = single
+      ? tr("复制到…")
+      : tr("复制到{0}", side);
+    $(p.el, 'footer [data-op="move"]').textContent = single
+      ? tr("移动到…")
+      : tr("移动到{0}", side);
     $(p.el, ".destination").textContent = single
       ? tr("操作时输入目标目录")
       : tr("目标") + " · " + side + " · " + other.fs + other.path;
@@ -335,13 +339,61 @@ async function copy(p, dst, kind = "copy") {
 }
 
 const statuses = {
-  queued: tr("排队中"),
-  "rest-paused": tr("休眠暂停 · 等待原存储"),
-  running: tr("复制中"),
-  done: tr("已完成"),
-  failed: tr("失败"),
-  interrupted: tr("已中断"),
+  queued: "排队中",
+  "rest-paused": "休眠暂停 · 等待原存储",
+  running: "复制中",
+  done: "已完成",
+  failed: "失败",
+  interrupted: "已中断",
 };
+const waitLabels = {
+  "remote-unavailable": "网盘暂不可达，正在重试",
+  "usb-missing": "等待原 USB 盘接入",
+  "usb-wrong": "当前 USB 盘与原盘不符",
+  "usb-unverified": "无法验证 USB 卷标记",
+  "path-unavailable": "路径暂不可用",
+  changed: "存储身份需要确认",
+  unverified: "无法验证原存储",
+};
+
+function appendWaitReasons(row, task) {
+  for (const side of ["source", "target"]) {
+    const source = side === "source";
+    const reason = source ? task.SourceWait : task.TargetWait;
+    if (!waitLabels[reason]) continue;
+    const label = tr(source ? "源" : "目标");
+    const location = source
+      ? task.Source + task.Item.Path
+      : task.Destination + task.TargetDir;
+    const line = document.createElement("small");
+    line.textContent =
+      label + " · " + location + " · " + tr(waitLabels[reason]);
+    row.append(line);
+    if (reason !== "changed") continue;
+    const button = document.createElement("button");
+    button.textContent = label + " · " + tr("确认使用当前存储");
+    button.dataset.retry = task.ID + "-" + side;
+    button.onclick = async () => {
+      if (
+        !(await fileQuestion(
+          tr("确认将任务的{0}设为 {1} 并继续？", label, location),
+        ))
+      )
+        return;
+      try {
+        await rc("ps5/tasks/confirm-storage", {
+          id: task.ID,
+          side,
+          candidate: source ? task.SourceCandidate : task.TargetCandidate,
+        });
+      } catch (error) {
+        notice.textContent = message(error);
+      }
+      await refreshTasks();
+    };
+    row.append(button);
+  }
+}
 let lastTasks = new Map();
 let readingTasks = false;
 const pendingRetries = new Set();
@@ -379,7 +431,7 @@ async function refreshTasks() {
         " · " +
         t.Item.Path.split("/").pop() +
         " · " +
-        statuses[t.Status];
+        tr(statuses[t.Status] || t.Status);
       const paths = document.createElement("small");
       paths.textContent =
         t.Source +
@@ -417,6 +469,7 @@ async function refreshTasks() {
         .join(" · ");
       row.dataset.status = t.Status;
       row.append(title, paths, bar, detail);
+      if (t.Status === "rest-paused") appendWaitReasons(row, t);
       if (
         t.Kind !== "upload" &&
         (t.Status === "failed" || t.Status === "interrupted")

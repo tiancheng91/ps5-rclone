@@ -944,6 +944,9 @@ dialog .actions,
           <option value="auto">自动</option>
           <option value="zh">中文</option>
           <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="ko">한국어</option>
           <option value="ja">日本語</option>
         </select></label
       ><label
@@ -1132,242 +1135,778 @@ dialog .actions,
     <div id="media-preview"></div>
     <pre></pre>
   </dialog>
-  <script>const translations = {
-  "休眠暂停 · 等待原存储": ["Rest paused · waiting for original storage", "休止中 · 元のストレージを待機"],
-  "复制到…": ["Copy to…", "コピー先…"],
-  "移动到…": ["Move to…", "移動先…"],
-  "移动到{0}": ["Move to {0}", "{0}へ移動"],
-  操作时输入目标目录: ["Enter the destination when prompted", "操作時に宛先を入力"],
-  "将 {0} 项移动到 {1}？目标中同名文件可能被覆盖。": ["Move {0} items to {1}? Existing files may be overwritten.", "{0} 件を {1} に移動しますか？同名ファイルは上書きされる場合があります。"],
+  <script>// Translation order: English, Japanese, Spanish, French, Korean.
+const translations = {
+  "休眠暂停 · 等待原存储": [
+    "Rest paused · waiting for original storage",
+    "休止中 · 元のストレージを待機",
+    "En pausa · esperando el almacenamiento original",
+    "En pause · en attente du stockage d’origine",
+    "대기 모드로 일시 정지 · 기존 저장소 대기 중",
+  ],
+  "复制到…": [
+    "Copy to…",
+    "コピー先…",
+    "Copiar a…",
+    "Copier vers…",
+    "복사 위치…",
+  ],
+  "移动到…": [
+    "Move to…",
+    "移動先…",
+    "Mover a…",
+    "Déplacer vers…",
+    "이동 위치…",
+  ],
+  "移动到{0}": [
+    "Move to {0}",
+    "{0}へ移動",
+    "Mover a {0}",
+    "Déplacer vers {0}",
+    "{0}(으)로 이동",
+  ],
+  操作时输入目标目录: [
+    "Enter the destination when prompted",
+    "操作時に宛先を入力",
+    "Introduce el destino al iniciar la operación",
+    "Saisissez la destination au lancement",
+    "작업할 때 대상 폴더를 입력하세요",
+  ],
+  "将 {0} 项移动到 {1}？目标中同名文件可能被覆盖。": [
+    "Move {0} items to {1}? Existing files may be overwritten.",
+    "{0} 件を {1} に移動しますか？同名ファイルは上書きされる場合があります。",
+    "¿Mover {0} elementos a {1}? Se podrían sobrescribir archivos con el mismo nombre.",
+    "Déplacer {0} éléments vers {1} ? Les fichiers du même nom peuvent être écrasés.",
+    "{0}개 항목을 {1}(으)로 이동할까요? 이름이 같은 파일을 덮어쓸 수 있습니다.",
+  ],
   "无法读取媒体或设备不支持此格式。": [
     "Media unavailable or unsupported by this device.",
     "メディアを読み込めないか、この端末では再生できません。",
+    "No se puede leer el archivo o el dispositivo no admite el formato.",
+    "Lecture impossible ou format incompatible avec cet appareil.",
+    "미디어를 읽을 수 없거나 기기에서 지원하지 않는 형식입니다.",
   ],
-  更多操作: ["More actions", "その他の操作"],
-  确定: ["Confirm", "確定"],
+  更多操作: [
+    "More actions",
+    "その他の操作",
+    "Más acciones",
+    "Autres actions",
+    "더 보기",
+  ],
+  确定: ["Confirm", "確定", "Confirmar", "Confirmer", "확인"],
   "十字键移动 · △ 文件操作 · × 确认 · ○ 返回": [
     "D-pad · △ file actions · × select · ○ back",
     "方向キーで移動 · △ 操作 · × 決定 · ○ 戻る",
+    "Cruceta: navegar · △ acciones · × aceptar · ○ volver",
+    "Croix directionnelle : naviguer · △ actions · × valider · ○ retour",
+    "방향키 이동 · △ 파일 작업 · × 확인 · ○ 뒤로",
   ],
-  传输任务: ["Transfers", "転送タスク"],
-  下载: ["Download", "ダウンロード"],
-  移动: ["Move", "移動"],
-  复制: ["Copy", "コピー"],
+  传输任务: [
+    "Transfers",
+    "転送タスク",
+    "Transferencias",
+    "Transferts",
+    "전송 작업",
+  ],
+  下载: ["Download", "ダウンロード", "Descarga", "Téléchargement", "다운로드"],
+  移动: ["Move", "移動", "Mover", "Déplacer", "이동"],
+  复制: ["Copy", "コピー", "Copiar", "Copier", "복사"],
   "已加入 {0} 个传输任务。": [
     "Queued {0} transfers.",
     "{0} 件の転送を登録しました。",
+    "{0} transferencias en cola.",
+    "{0} transferts en attente.",
+    "전송 작업 {0}개를 대기열에 추가했습니다.",
   ],
-  暂无传输任务: ["No transfers yet", "転送タスクはありません"],
-  等待存储确认: ["Waiting for storage confirmation", "保存先の確認待ち"],
-  目标本地目录: ["Destination folder on this device", "本体の移動先フォルダー"],
-  请输入绝对路径: ["Enter an absolute path", "絶対パスを入力してください"],
-  访问范围: ["Network access", "アクセス範囲"],
-  仅本机: ["This device only", "この端末のみ"],
-  局域网: ["Local network", "ローカルネットワーク"],
-  删除存储: ["Remove storage", "ストレージを削除"],
+  暂无传输任务: [
+    "No transfers yet",
+    "転送タスクはありません",
+    "No hay transferencias",
+    "Aucun transfert",
+    "전송 작업이 없습니다",
+  ],
+  等待存储确认: [
+    "Waiting for storage confirmation",
+    "保存先の確認待ち",
+    "Esperando confirmación del almacenamiento",
+    "En attente de confirmation du stockage",
+    "저장소 확인 대기 중",
+  ],
+  目标本地目录: [
+    "Destination folder on this device",
+    "本体の移動先フォルダー",
+    "Carpeta local de destino",
+    "Dossier local de destination",
+    "대상 로컬 폴더",
+  ],
+  请输入绝对路径: [
+    "Enter an absolute path",
+    "絶対パスを入力してください",
+    "Introduce una ruta absoluta",
+    "Saisissez un chemin absolu",
+    "절대 경로를 입력하세요",
+  ],
+  访问范围: ["Network access", "アクセス範囲", "Acceso", "Accès", "접근 범위"],
+  仅本机: [
+    "This device only",
+    "この端末のみ",
+    "Solo este dispositivo",
+    "Cet appareil uniquement",
+    "이 기기만",
+  ],
+  局域网: [
+    "Local network",
+    "ローカルネットワーク",
+    "Red local",
+    "Réseau local",
+    "로컬 네트워크",
+  ],
+  删除存储: [
+    "Remove storage",
+    "ストレージを削除",
+    "Eliminar almacenamiento",
+    "Supprimer le stockage",
+    "저장소 삭제",
+  ],
   "移除存储「{0}」的连接配置？远程文件会保留。": [
     "Remove the connection settings for {0}? Remote files will be kept.",
     "「{0}」の接続設定を削除しますか？リモートのファイルは保持されます。",
+    "¿Quitar la conexión a «{0}»? Se conservarán los archivos remotos.",
+    "Supprimer la connexion à « {0} » ? Les fichiers distants seront conservés.",
+    "‘{0}’ 연결 설정을 삭제할까요? 원격 파일은 유지됩니다.",
   ],
-  搜索存储类型: ["Search storage types", "ストレージの種類を検索"],
-  没有匹配的类型: ["No matching storage types", "一致する種類がありません"],
-  开始配置: ["Start setup", "設定を開始"],
+  搜索存储类型: [
+    "Search storage types",
+    "ストレージの種類を検索",
+    "Buscar tipo de almacenamiento",
+    "Rechercher un type de stockage",
+    "저장소 유형 검색",
+  ],
+  没有匹配的类型: [
+    "No matching storage types",
+    "一致する種類がありません",
+    "Ningún tipo coincide",
+    "Aucun type correspondant",
+    "일치하는 유형이 없습니다",
+  ],
+  开始配置: [
+    "Start setup",
+    "設定を開始",
+    "Iniciar configuración",
+    "Commencer la configuration",
+    "설정 시작",
+  ],
   "填写配置名称后，选择「开始配置」在此逐项填写。": [
     "Enter a configuration name, then select Start setup to answer the questions here.",
     "設定名を入力し、「設定を開始」を選ぶと、この画面で項目を入力できます。",
+    "Introduce un nombre y selecciona «Iniciar configuración» para continuar.",
+    "Saisissez un nom, puis sélectionnez « Commencer la configuration ».",
+    "설정 이름을 입력하고 ‘설정 시작’을 선택하세요.",
   ],
-  管理存储: ["Manage storage", "ストレージ管理"],
-  可视化: ["Visual editor", "フォーム"],
-  保存配置: ["Save configuration", "設定を保存"],
+  管理存储: [
+    "Manage storage",
+    "ストレージ管理",
+    "Gestionar almacenamiento",
+    "Gérer les stockages",
+    "저장소 관리",
+  ],
+  可视化: ["Visual editor", "フォーム", "Formulario", "Formulaire", "양식"],
+  保存配置: [
+    "Save configuration",
+    "設定を保存",
+    "Guardar configuración",
+    "Enregistrer la configuration",
+    "설정 저장",
+  ],
   "粘贴完整配置，或在末尾追加存储。配置可能包含密码和令牌。": [
     "Paste a whole configuration or append storage sections. It may contain passwords and tokens.",
     "設定を貼り付けるか、末尾にストレージを追加してください。パスワードやトークンが含まれる場合があります。",
+    "Pega la configuración completa o añade un almacenamiento al final. Puede contener contraseñas y tokens.",
+    "Collez la configuration complète ou ajoutez un stockage à la fin. Elle peut contenir des mots de passe et des jetons.",
+    "전체 설정을 붙여넣거나 끝에 저장소를 추가하세요. 암호와 토큰이 포함될 수 있습니다.",
   ],
   "替换整个配置？新增：{0}；移除：{1}": [
     "Replace the entire configuration? Added: {0}. Removed: {1}.",
     "設定全体を置き換えますか？ 追加：{0}、削除：{1}",
+    "¿Reemplazar toda la configuración? Se añade: {0}. Se elimina: {1}.",
+    "Remplacer toute la configuration ? Ajouts : {0}. Suppressions : {1}.",
+    "전체 설정을 교체할까요? 추가: {0}. 삭제: {1}.",
   ],
-  构建版本: ["Build version", "ビルドバージョン"],
-  主屏幕图标: ["Home screen icon", "ホーム画面アイコン"],
-  安装或更新图标: ["Install or update icon", "アイコンをインストール・更新"],
-  卸载图标: ["Uninstall icon", "アイコンをアンインストール"],
+  构建版本: [
+    "Build version",
+    "ビルドバージョン",
+    "Versión de compilación",
+    "Version de compilation",
+    "빌드 버전",
+  ],
+  主屏幕图标: [
+    "Home screen icon",
+    "ホーム画面アイコン",
+    "Icono de inicio",
+    "Icône d’accueil",
+    "홈 화면 아이콘",
+  ],
+  安装或更新图标: [
+    "Install or update icon",
+    "アイコンをインストール・更新",
+    "Instalar o actualizar icono",
+    "Installer ou mettre à jour l’icône",
+    "아이콘 설치 또는 업데이트",
+  ],
+  卸载图标: [
+    "Uninstall icon",
+    "アイコンをアンインストール",
+    "Desinstalar icono",
+    "Désinstaller l’icône",
+    "아이콘 제거",
+  ],
   "仅 PS5 支持图标管理": [
     "Icon management is available on PS5 only.",
     "アイコン管理は PS5 で利用できます。",
+    "La gestión de iconos requiere una PS5",
+    "La gestion des icônes nécessite une PS5",
+    "아이콘 관리는 PS5에서 지원됩니다",
   ],
   图标已安装或更新: [
     "Icon installed or updated.",
     "アイコンをインストール・更新しました。",
+    "Icono instalado o actualizado",
+    "Icône installée ou mise à jour",
+    "아이콘을 설치하거나 업데이트했습니다",
   ],
-  图标已卸载: ["Icon uninstalled.", "アイコンをアンインストールしました。"],
+  图标已卸载: [
+    "Icon uninstalled.",
+    "アイコンをアンインストールしました。",
+    "Icono desinstalado",
+    "Icône désinstallée",
+    "아이콘을 제거했습니다",
+  ],
   "卸载 ps5-rclone 主屏幕图标？": [
     "Uninstall the ps5-rclone home screen icon?",
     "ps5-rclone のホーム画面アイコンをアンインストールしますか？",
+    "¿Desinstalar el icono de inicio de ps5-rclone?",
+    "Désinstaller l’icône d’accueil de ps5-rclone ?",
+    "홈 화면에서 ps5-rclone 아이콘을 제거할까요?",
   ],
-  保存监听地址: ["Save listen address", "待受アドレスを保存"],
+  保存监听地址: [
+    "Save listen address",
+    "待受アドレスを保存",
+    "Guardar dirección de escucha",
+    "Enregistrer l’adresse d’écoute",
+    "수신 주소 저장",
+  ],
   "已保存，重启后生效": [
     "Saved. Restart to apply.",
     "保存しました。再起動後に適用されます。",
+    "Guardado. Se aplicará al reiniciar.",
+    "Enregistré. Prendra effet au redémarrage.",
+    "저장했습니다. 다시 시작하면 적용됩니다",
   ],
-  重试: ["Retry", "再試行"],
-  已重新排队: ["Requeued", "再登録済み"],
-  继续: ["Continue", "続ける"],
+  重试: ["Retry", "再試行", "Reintentar", "Réessayer", "재시도"],
+  已重新排队: [
+    "Requeued",
+    "再登録済み",
+    "De nuevo en cola",
+    "Remis en file d’attente",
+    "대기열에 다시 추가됨",
+  ],
+  继续: ["Continue", "続ける", "Continuar", "Continuer", "계속"],
   "按 rclone 提示逐步配置。关闭窗口后可在本次页面中继续。": [
     "Follow the rclone configuration steps. Reopen this dialog to continue during this session.",
     "rclone の質問に従って設定します。このページを開いている間はダイアログを開き直して続行できます。",
+    "Sigue los pasos de rclone. Puedes cerrar esta ventana y continuar en esta página.",
+    "Suivez les étapes de rclone. Vous pouvez fermer cette fenêtre et reprendre sur cette page.",
+    "rclone 안내에 따라 설정하세요. 창을 닫아도 이 페이지에서 이어서 설정할 수 있습니다.",
   ],
-  跟随系统: ["System default", "システムに従う"],
-  名称: ["Name", "名前"],
-  大小: ["Size", "サイズ"],
+  跟随系统: [
+    "System default",
+    "システムに従う",
+    "Según el sistema",
+    "Selon le système",
+    "시스템 설정 사용",
+  ],
+  名称: ["Name", "名前", "Nombre", "Nom", "이름"],
+  大小: ["Size", "サイズ", "Tamaño", "Taille", "크기"],
   "十字键移动 · × 确认 · ○ 返回": [
     "D-pad to navigate · × confirm · ○ back",
     "方向キーで移動 · × 決定 · ○ 戻る",
+    "Cruceta: navegar · × aceptar · ○ volver",
+    "Croix directionnelle : naviguer · × valider · ○ retour",
+    "방향키 이동 · × 확인 · ○ 뒤로",
   ],
-  显示尺寸: ["Display size", "表示サイズ"],
-  标准: ["Standard", "標準"],
-  电视大字: ["TV large text", "テレビ用大文字"],
-  导航方式: ["Navigation", "ナビゲーション"],
-  浏览器原生: ["Browser default", "ブラウザー標準"],
-  方向键与手柄: ["Arrow keys and gamepad", "方向キーとゲームパッド"],
-  上传: ["Upload", "アップロード"],
+  显示尺寸: [
+    "Display size",
+    "表示サイズ",
+    "Tamaño de pantalla",
+    "Taille d’affichage",
+    "화면 크기",
+  ],
+  标准: ["Standard", "標準", "Estándar", "Standard", "표준"],
+  电视大字: [
+    "TV large text",
+    "テレビ用大文字",
+    "Texto grande para TV",
+    "Grands caractères pour TV",
+    "TV용 큰 글씨",
+  ],
+  导航方式: [
+    "Navigation",
+    "ナビゲーション",
+    "Navegación",
+    "Navigation",
+    "탐색 방식",
+  ],
+  浏览器原生: [
+    "Browser default",
+    "ブラウザー標準",
+    "Nativa del navegador",
+    "Navigation du navigateur",
+    "브라우저 기본",
+  ],
+  方向键与手柄: [
+    "Arrow keys and gamepad",
+    "方向キーとゲームパッド",
+    "Teclas de dirección y mando",
+    "Flèches et manette",
+    "방향키 및 컨트롤러",
+  ],
+  上传: ["Upload", "アップロード", "Subir", "Téléverser", "업로드"],
   "文件管理器 · ps5-rclone": [
     "File manager · ps5-rclone",
     "ファイルマネージャー · ps5-rclone",
+    "Gestor de archivos · ps5-rclone",
+    "Gestionnaire de fichiers · ps5-rclone",
+    "파일 관리자 · ps5-rclone",
   ],
-  文件管理器: ["File manager", "ファイルマネージャー"],
+  文件管理器: [
+    "File manager",
+    "ファイルマネージャー",
+    "Gestor de archivos",
+    "Gestionnaire de fichiers",
+    "파일 관리자",
+  ],
   "在两侧选择位置，浏览文件或复制到对侧目录。": [
     "Choose a location in each pane to browse and transfer files.",
     "左右の場所を選んでファイルを閲覧・転送できます。",
+    "Selecciona una ubicación en cada panel para explorar o copiar archivos al otro lado.",
+    "Choisissez un emplacement de chaque côté pour parcourir ou copier des fichiers.",
+    "양쪽에서 위치를 선택하여 파일을 보거나 반대편 폴더로 복사하세요.",
   ],
   "演示使用示例文件。可双向复制或试建存储，刷新后还原。请勿输入真实凭据。": [
     "Demo with sample files. Changes reset on refresh. Use test credentials only.",
     "サンプルファイルで操作できます。再読み込みすると初期状態に戻ります。実際の認証情報は入力しないでください。",
+    "La demo usa archivos de ejemplo. Prueba las copias y el almacenamiento. Al recargar se restablecen los datos. No introduzcas credenciales reales.",
+    "La démo utilise des exemples. Essayez les copies et les stockages. Le rechargement réinitialise les données. Ne saisissez aucun identifiant réel.",
+    "예시 파일로 복사와 저장소 설정을 체험하세요. 새로 고치면 초기화됩니다. 실제 인증 정보는 입력하지 마세요.",
   ],
-  "＋ 新增存储": ["＋ Add storage", "＋ ストレージを追加"],
-  新增存储: ["Add storage", "ストレージを追加"],
-  设置: ["Settings", "設定"],
-  语言: ["Language", "言語"],
-  自动: ["Automatic", "自動"],
-  主题色: ["Accent colour", "テーマカラー"],
-  冰蓝: ["Ice blue", "アイスブルー"],
-  薄荷绿: ["Mint", "ミント"],
-  琥珀橙: ["Amber", "アンバー"],
-  绯红: ["Crimson", "クリムゾン"],
-  监听地址: ["Listen address", "待受アドレス"],
+  "＋ 新增存储": [
+    "＋ Add storage",
+    "＋ ストレージを追加",
+    "＋ Añadir almacenamiento",
+    "＋ Ajouter un stockage",
+    "＋ 저장소 추가",
+  ],
+  新增存储: [
+    "Add storage",
+    "ストレージを追加",
+    "Añadir almacenamiento",
+    "Ajouter un stockage",
+    "저장소 추가",
+  ],
+  设置: ["Settings", "設定", "Ajustes", "Paramètres", "설정"],
+  语言: ["Language", "言語", "Idioma", "Langue", "언어"],
+  自动: ["Automatic", "自動", "Automático", "Automatique", "자동"],
+  主题色: [
+    "Accent colour",
+    "テーマカラー",
+    "Color del tema",
+    "Couleur du thème",
+    "테마 색상",
+  ],
+  冰蓝: [
+    "Ice blue",
+    "アイスブルー",
+    "Azul hielo",
+    "Bleu glacier",
+    "아이스 블루",
+  ],
+  薄荷绿: ["Mint", "ミント", "Verde menta", "Vert menthe", "민트 그린"],
+  琥珀橙: ["Amber", "アンバー", "Ámbar", "Ambre", "앰버 오렌지"],
+  绯红: ["Crimson", "クリムゾン", "Carmesí", "Cramoisi", "크림슨"],
+  监听地址: [
+    "Listen address",
+    "待受アドレス",
+    "Dirección de escucha",
+    "Adresse d’écoute",
+    "수신 주소",
+  ],
   "监听地址在下次启动 Web UI 时生效。命令行和环境变量可覆盖此设置。": [
     "The address applies the next time Web UI starts. CLI flags and environment variables take precedence.",
     "待受アドレスは Web UI の次回起動時に反映されます。起動引数と環境変数が優先されます。",
+    "La dirección se aplicará al reiniciar la interfaz web. La línea de comandos y las variables de entorno tienen prioridad.",
+    "L’adresse prendra effet au prochain lancement de l’interface. Les options de commande et les variables d’environnement sont prioritaires.",
+    "웹 UI를 다시 시작하면 수신 주소가 적용됩니다. 명령줄 옵션과 환경 변수가 우선합니다.",
   ],
-  保存: ["Save", "保存"],
-  本地复制任务: ["Local copy tasks", "ローカルコピータスク"],
-  "正在读取…": ["Loading…", "読み込み中…"],
-  刷新: ["Refresh", "更新"],
-  存储位置: ["Storage", "ストレージ"],
-  上一级: ["Parent folder", "上の階層"],
-  新建目录: ["New folder", "フォルダーを作成"],
-  重命名: ["Rename", "名前を変更"],
-  移动到对侧: ["Move across", "反対側へ移動"],
-  删除: ["Delete", "削除"],
-  配置名称: ["Configuration name", "設定名"],
+  保存: ["Save", "保存", "Guardar", "Enregistrer", "저장"],
+  本地复制任务: [
+    "Local copy tasks",
+    "ローカルコピータスク",
+    "Copias locales",
+    "Copies locales",
+    "로컬 복사 작업",
+  ],
+  "正在读取…": [
+    "Loading…",
+    "読み込み中…",
+    "Cargando…",
+    "Chargement…",
+    "읽는 중…",
+  ],
+  刷新: ["Refresh", "更新", "Actualizar", "Actualiser", "새로 고침"],
+  存储位置: ["Storage", "ストレージ", "Ubicación", "Emplacement", "저장 위치"],
+  上一级: [
+    "Parent folder",
+    "上の階層",
+    "Subir un nivel",
+    "Dossier parent",
+    "상위 폴더",
+  ],
+  新建目录: [
+    "New folder",
+    "フォルダーを作成",
+    "Crear carpeta",
+    "Créer un dossier",
+    "새 폴더",
+  ],
+  重命名: ["Rename", "名前を変更", "Cambiar nombre", "Renommer", "이름 바꾸기"],
+  移动到对侧: [
+    "Move across",
+    "反対側へ移動",
+    "Mover al otro lado",
+    "Déplacer de l’autre côté",
+    "반대편으로 이동",
+  ],
+  删除: ["Delete", "削除", "Eliminar", "Supprimer", "삭제"],
+  配置名称: [
+    "Configuration name",
+    "設定名",
+    "Nombre de configuración",
+    "Nom de la configuration",
+    "설정 이름",
+  ],
   "使用字母、数字、下划线或连字符": [
     "Use letters, numbers, underscores or hyphens",
     "英数字、アンダースコア、ハイフンを使用",
+    "Usa letras, números, guiones o guiones bajos",
+    "Utilisez des lettres, chiffres, tirets ou traits de soulignement",
+    "영문자, 숫자, 밑줄 또는 하이픈을 사용하세요",
   ],
-  类型: ["Type", "種類"],
-  服务地址: ["Server URL", "サーバー URL"],
-  主机: ["Host", "ホスト"],
-  端口: ["Port", "ポート"],
-  用户名: ["Username", "ユーザー名"],
-  密码: ["Password", "パスワード"],
-  "Google Drive 授权": ["Google Drive authorization", "Google Drive 認証"],
+  类型: ["Type", "種類", "Tipo", "Type", "유형"],
+  服务地址: [
+    "Server URL",
+    "サーバー URL",
+    "Dirección del servicio",
+    "Adresse du service",
+    "서비스 주소",
+  ],
+  主机: ["Host", "ホスト", "Servidor", "Hôte", "호스트"],
+  端口: ["Port", "ポート", "Puerto", "Port", "포트"],
+  用户名: [
+    "Username",
+    "ユーザー名",
+    "Usuario",
+    "Nom d’utilisateur",
+    "사용자 이름",
+  ],
+  密码: ["Password", "パスワード", "Contraseña", "Mot de passe", "암호"],
+  "Google Drive 授权": [
+    "Google Drive authorization",
+    "Google Drive 認証",
+    "Autorización de Google Drive",
+    "Autorisation Google Drive",
+    "Google Drive 인증",
+  ],
   "演示已填入模拟授权结果。实际部署时，在电脑上运行下列命令完成 Google 登录，再回填结果。":
     [
       "On a computer with a browser, run rclone v1.76.0 with your Google desktop OAuth credentials. Replace the placeholders below and sign in.",
       "ブラウザーのあるパソコンで rclone v1.76.0 を使います。下記の値を Google デスクトップ用 OAuth 認証情報に置き換えて実行し、ログインしてください。",
+      "En un ordenador con navegador, usa rclone v1.76.0 y tus credenciales OAuth de Google para aplicaciones de escritorio. Sustituye los valores, ejecuta el comando e inicia sesión.",
+      "Sur un ordinateur avec navigateur, utilisez rclone v1.76.0 et vos identifiants OAuth Google pour application de bureau. Remplacez les paramètres, lancez la commande et connectez-vous.",
+      "브라우저가 있는 컴퓨터에서 rclone v1.76.0과 Google 데스크톱 앱 OAuth 인증 정보를 사용하세요. 실제 값으로 바꿔 명령을 실행한 뒤 브라우저에서 로그인하세요.",
     ],
   "演示已填入模拟授权结果。实际部署时，在电脑上运行下列命令完成 Google 登录，再回填结果。":
     [
       "Sample authorization is prefilled. On your own instance, run this command on your computer and paste the result.",
       "デモ用の認証結果を入力済みです。実環境ではパソコンで次のコマンドを実行し、結果を貼り付けてください。",
+      "La demo usa una autorización simulada. En tu instalación, ejecuta este comando en un ordenador para iniciar sesión en Google y pega el resultado.",
+      "La démo simule l’autorisation. Sur votre installation, exécutez cette commande sur un ordinateur, connectez-vous à Google et collez le résultat.",
+      "데모는 모의 인증 결과를 사용합니다. 실제 설정 시 컴퓨터에서 아래 명령을 실행하고 Google 로그인 후 결과를 붙여넣으세요.",
     ],
   "同一应用的 Client ID": [
     "Client ID for the same app",
     "同じアプリのクライアント ID",
+    "Client ID de la misma aplicación",
+    "Client ID de la même application",
+    "같은 앱의 클라이언트 ID",
   ],
-  "授权结果 JSON": ["Authorization result (JSON)", "認証結果（JSON）"],
-  取消: ["Cancel", "キャンセル"],
-  创建配置: ["Create configuration", "設定を作成"],
-  关闭: ["Close", "閉じる"],
+  "授权结果 JSON": [
+    "Authorization result (JSON)",
+    "認証結果（JSON）",
+    "Resultado de autorización JSON",
+    "Résultat d’autorisation JSON",
+    "인증 결과 JSON",
+  ],
+  取消: ["Cancel", "キャンセル", "Cancelar", "Annuler", "취소"],
+  创建配置: [
+    "Create configuration",
+    "設定を作成",
+    "Crear configuración",
+    "Créer la configuration",
+    "설정 만들기",
+  ],
+  关闭: ["Close", "閉じる", "Cerrar", "Fermer", "닫기"],
   "二进制文件，无文本预览。": [
     "Binary file. Text preview unavailable.",
     "バイナリファイルのためテキスト表示できません。",
+    "Archivo binario sin vista previa de texto.",
+    "Fichier binaire sans aperçu texte.",
+    "바이너리 파일은 텍스트 미리보기를 지원하지 않습니다.",
   ],
-  "…仅显示前 64 KiB": ["…first 64 KiB only", "…先頭 64 KiB のみ"],
-  左侧: ["Left", "左側"],
-  右侧: ["Right", "右側"],
-  "已选 {0} 项": ["{0} selected", "{0} 件選択"],
-  "{0} 项": ["{0} items", "{0} 件"],
-  "复制到{0}": ["Copy to {0}", "{0}へコピー"],
-  "复制 {0} 项到{1}": ["Copy {0} to {1}", "{0} 件を{1}へコピー"],
-  目标: ["Destination", "転送先"],
-  选择: ["Select", "選択"],
-  目录: ["Folder", "フォルダー"],
-  此目录为空: ["Empty folder", "空のフォルダー"],
-  读取失败: ["Read failed", "読み込み失敗"],
+  "…仅显示前 64 KiB": [
+    "…first 64 KiB only",
+    "…先頭 64 KiB のみ",
+    "… solo se muestran los primeros 64 KiB",
+    "… seuls les 64 premiers Kio sont affichés",
+    "… 처음 64 KiB만 표시",
+  ],
+  左侧: ["Left", "左側", "la izquierda", "la gauche", "왼쪽"],
+  右侧: ["Right", "右側", "la derecha", "la droite", "오른쪽"],
+  "已选 {0} 项": [
+    "{0} selected",
+    "{0} 件選択",
+    "{0} seleccionados",
+    "{0} sélectionnés",
+    "{0}개 선택됨",
+  ],
+  "{0} 项": [
+    "{0} items",
+    "{0} 件",
+    "{0} elementos",
+    "{0} éléments",
+    "{0}개 항목",
+  ],
+  "复制到{0}": [
+    "Copy to {0}",
+    "{0}へコピー",
+    "Copiar a {0}",
+    "Copier vers {0}",
+    "{0}(으)로 복사",
+  ],
+  "复制 {0} 项到{1}": [
+    "Copy {0} to {1}",
+    "{0} 件を{1}へコピー",
+    "Copiar {0} elementos a {1}",
+    "Copier {0} éléments vers {1}",
+    "{0}개 항목을 {1}(으)로 복사",
+  ],
+  目标: ["Destination", "転送先", "Destino", "Destination", "대상"],
+  选择: ["Select", "選択", "Seleccionar", "Sélectionner", "선택"],
+  目录: ["Folder", "フォルダー", "Carpeta", "Dossier", "폴더"],
+  此目录为空: [
+    "Empty folder",
+    "空のフォルダー",
+    "Esta carpeta está vacía",
+    "Ce dossier est vide",
+    "빈 폴더입니다",
+  ],
+  读取失败: [
+    "Read failed",
+    "読み込み失敗",
+    "Error de lectura",
+    "Échec de lecture",
+    "읽기 실패",
+  ],
   "请选择其他目标目录。": [
     "Choose another destination.",
     "別の移動先を選んでください。",
+    "Selecciona otra carpeta de destino.",
+    "Choisissez un autre dossier de destination.",
+    "다른 대상 폴더를 선택하세요.",
   ],
   "复制 {0} 项到 {1}？目标中同名文件可能被覆盖。": [
     "Copy {0} items to {1}? Existing files may be overwritten.",
     "{0} 件を {1} にコピーしますか？同名ファイルは上書きされる場合があります。",
+    "¿Copiar {0} elementos a {1}? Se podrían sobrescribir archivos con el mismo nombre.",
+    "Copier {0} éléments vers {1} ? Les fichiers du même nom peuvent être écrasés.",
+    "{0}개 항목을 {1}(으)로 복사할까요? 이름이 같은 파일을 덮어쓸 수 있습니다.",
   ],
   "已加入 {0} 个本地复制任务。": [
     "Queued {0} copy tasks.",
     "{0} 件のコピーを登録しました。",
+    "{0} copias locales en cola.",
+    "{0} copies locales en attente.",
+    "로컬 복사 작업 {0}개를 추가했습니다.",
   ],
-  排队中: ["Queued", "待機中"],
-  复制中: ["Copying", "コピー中"],
-  已完成: ["Completed", "完了"],
-  失败: ["Failed", "失敗"],
-  已中断: ["Interrupted", "中断"],
-  暂无复制任务: ["No copy tasks", "コピータスクはありません"],
-  任务列表读取失败: ["Could not load tasks", "タスクの取得に失敗"],
-  本地文件系统: ["Local filesystem", "ローカルファイルシステム"],
+  排队中: ["Queued", "待機中", "En cola", "En attente", "대기 중"],
+  复制中: ["Copying", "コピー中", "Copiando", "Copie en cours", "복사 중"],
+  已完成: ["Completed", "完了", "Completado", "Terminé", "완료"],
+  失败: ["Failed", "失敗", "Error", "Échec", "실패"],
+  已中断: ["Interrupted", "中断", "Interrumpido", "Interrompu", "중단됨"],
+  暂无复制任务: [
+    "No copy tasks",
+    "コピータスクはありません",
+    "No hay copias",
+    "Aucune copie",
+    "복사 작업이 없습니다",
+  ],
+  任务列表读取失败: [
+    "Could not load tasks",
+    "タスクの取得に失敗",
+    "No se pudieron cargar las tareas",
+    "Impossible de charger les tâches",
+    "작업 목록을 읽지 못했습니다",
+  ],
+  本地文件系统: [
+    "Local filesystem",
+    "ローカルファイルシステム",
+    "Sistema de archivos local",
+    "Système de fichiers local",
+    "로컬 파일 시스템",
+  ],
   "该配置名称已存在。": [
     "That name is already in use.",
     "この設定名は使用済みです。",
+    "El nombre de configuración ya existe.",
+    "Ce nom de configuration existe déjà.",
+    "이미 사용 중인 설정 이름입니다.",
   ],
   "请粘贴 authorize 输出的 JSON 对象。": [
     "Paste the JSON object returned by authorize.",
     "authorize の JSON 出力を貼り付けてください。",
+    "Pega el objeto JSON generado por authorize.",
+    "Collez l’objet JSON produit par authorize.",
+    "authorize 명령이 출력한 JSON 객체를 붙여넣으세요.",
   ],
   "授权结果需要 access_token 和 refresh_token。": [
     "Both access_token and refresh_token are required.",
     "access_token と refresh_token が必要です。",
+    "La autorización requiere access_token y refresh_token.",
+    "L’autorisation nécessite access_token et refresh_token.",
+    "인증 결과에 access_token과 refresh_token이 필요합니다.",
   ],
   "配置需要继续完成，请使用 rclone config 检查。": [
     "Finish this configuration using rclone config.",
     "rclone config で設定を完了してください。",
+    "Completa la configuración con rclone config.",
+    "Terminez la configuration avec rclone config.",
+    "설정을 완료하려면 rclone config를 확인하세요.",
   ],
   "已创建存储 {0}。": [
     "Created storage {0}.",
     "ストレージ {0} を作成しました。",
+    "Almacenamiento {0} creado.",
+    "Stockage {0} créé.",
+    "저장소 {0}을(를) 만들었습니다.",
   ],
   "请输入单个文件名。": [
     "Enter a single valid name.",
     "有効な名前を一つ入力してください。",
+    "Introduce un solo nombre de archivo.",
+    "Saisissez un seul nom de fichier.",
+    "파일 이름 하나를 입력하세요.",
   ],
-  目标已存在: ["Destination exists", "同名の項目が存在します"],
+  目标已存在: [
+    "Destination exists",
+    "同名の項目が存在します",
+    "El destino ya existe",
+    "La destination existe déjà",
+    "대상이 이미 존재합니다",
+  ],
   "将 {0} 项移动到 {1}？": [
     "Move {0} items to {1}?",
     "{0} 件を {1} に移動しますか？",
+    "¿Mover {0} elementos a {1}?",
+    "Déplacer {0} éléments vers {1} ?",
+    "{0}개 항목을 {1}(으)로 이동할까요?",
   ],
   "删除以下项目及目录内容？": [
     "Delete these items and their folder contents?",
     "以下の項目とフォルダーの内容を削除しますか？",
+    "¿Eliminar estos elementos y el contenido de las carpetas?",
+    "Supprimer ces éléments et le contenu des dossiers ?",
+    "선택한 항목과 폴더 내용을 삭제할까요?",
   ],
-  "已处理 {0} 项": ["Processed {0} items", "{0} 件処理しました"],
+  "已处理 {0} 项": [
+    "Processed {0} items",
+    "{0} 件処理しました",
+    "{0} elementos procesados",
+    "{0} éléments traités",
+    "{0}개 항목 처리됨",
+  ],
+  源: ["Source", "転送元", "Origen", "Source", "원본"],
+  "网盘暂不可达，正在重试": [
+    "Remote unavailable; retrying",
+    "リモートに接続できません。再試行中",
+    "Almacenamiento remoto no disponible; reintentando",
+    "Stockage distant inaccessible, nouvel essai en cours",
+    "원격 저장소에 연결할 수 없어 재시도 중",
+  ],
+  "等待原 USB 盘接入": [
+    "Waiting for original USB drive",
+    "元の USB ドライブの接続待ち",
+    "Esperando la unidad USB original",
+    "En attente du disque USB d’origine",
+    "기존 USB 드라이브 연결 대기 중",
+  ],
+  "当前 USB 盘与原盘不符": [
+    "Different USB drive connected",
+    "別の USB ドライブが接続されています",
+    "La unidad USB conectada es diferente",
+    "Le disque USB connecté est différent",
+    "다른 USB 드라이브가 연결되어 있습니다",
+  ],
+  "无法验证 USB 卷标记": [
+    "USB volume marker unavailable",
+    "USB 識別情報を確認できません",
+    "No se puede verificar la marca USB",
+    "Marqueur du volume USB invérifiable",
+    "USB 볼륨 표식을 확인할 수 없습니다",
+  ],
+  路径暂不可用: [
+    "Path unavailable",
+    "パスが利用できません",
+    "Ruta no disponible",
+    "Chemin indisponible",
+    "경로를 사용할 수 없습니다",
+  ],
+  存储身份需要确认: [
+    "Storage identity needs confirmation",
+    "ストレージの確認が必要です",
+    "Confirma la identidad del almacenamiento",
+    "Identité du stockage à confirmer",
+    "저장소 확인이 필요합니다",
+  ],
+  无法验证原存储: [
+    "Cannot verify original storage",
+    "元のストレージを確認できません",
+    "No se puede verificar el almacenamiento original",
+    "Impossible de vérifier le stockage d’origine",
+    "기존 저장소를 확인할 수 없습니다",
+  ],
+  确认使用当前存储: [
+    "Use current storage",
+    "現在のストレージを使用",
+    "Usar el almacenamiento actual",
+    "Utiliser le stockage actuel",
+    "현재 저장소 사용",
+  ],
+  "确认将任务的{0}设为 {1} 并继续？": [
+    "Use {1} as the task’s {0} and continue?",
+    "タスクの{0}に {1} を使用して続行しますか？",
+    "¿Usar {1} como {0} de la tarea y continuar?",
+    "Utiliser {1} comme {0} de la tâche et continuer ?",
+    "이 작업의 {0}을(를) {1}(으)로 지정하고 계속할까요?",
+  ],
 };
 const memoryPrefs = new Map();
 const prefs = {
@@ -1388,17 +1927,20 @@ const prefs = {
 let preference = prefs.getItem("ps5-language") || "auto";
 const browserTag = navigator.languages?.[0] || navigator.language || "";
 const primaryLanguage = browserTag.toLowerCase().split(/[-_]/)[0];
-const automaticLanguage = ["zh", "ja"].includes(primaryLanguage)
+const automaticLanguage = ["zh", "ja", "es", "fr", "ko"].includes(
+  primaryLanguage,
+)
   ? primaryLanguage
   : "en";
-let language = ["zh", "en", "ja"].includes(preference)
+let language = ["zh", "en", "ja", "es", "fr", "ko"].includes(preference)
   ? preference
   : automaticLanguage;
 function tr(key, ...args) {
   const translated =
     language === "zh"
       ? key
-      : (translations[key]?.[language === "ja" ? 1 : 0] ?? key);
+      : (translations[key]?.[{ en: 0, ja: 1, es: 2, fr: 3, ko: 4 }[language]] ??
+        key);
   return translated.replace(/\{(\d+)\}/g, (_, i) => String(args[i]));
 }
 const labels = [];
@@ -1955,6 +2497,10 @@ function demoSections(text){
 const demoProviders=[{"Name":"alias","Description":"Alias for an existing remote","Options":[{"Name":"remote","Help":"Remote or path to alias.\n\nCan be \"myremote:path/to/dir\", \"myremote:bucket\", \"myremote:\" or \"/local/path\".","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"hdfs","Description":"Hadoop distributed file system","Options":[{"Name":"namenode","Help":"Hadoop name nodes and ports.\n\nE.g. \"namenode-1:8020,namenode-2:8020,...\" to connect to host namenodes at port 8020.","Type":"CommaSepList","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"username","Help":"Hadoop user name.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Examples":[{"Value":"root","Help":"Connect to hdfs as root."}],"Exclusive":false}]},{"Name":"local","Description":"Local Disk","Options":[]},{"Name":"storj","Description":"Storj Decentralized Cloud Storage","Options":[{"Name":"provider","Help":"Choose an authentication method.","Type":"string","Required":false,"DefaultStr":"existing","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"existing","Help":"Use an existing access grant."},{"Value":"new","Help":"Create a new access grant from satellite address, API key, and passphrase."}],"Exclusive":false},{"Name":"access_grant","Help":"Access grant.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"satellite_address","Help":"Satellite address.\n\nCustom satellite address should match the format: `\u003cnodeid>@\u003caddress>:\u003cport>`.","Type":"string","Required":false,"DefaultStr":"us1.storj.io","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"us1.storj.io","Help":"US1"},{"Value":"eu1.storj.io","Help":"EU1"},{"Value":"ap1.storj.io","Help":"AP1"}],"Exclusive":false},{"Name":"api_key","Help":"API key.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"passphrase","Help":"Encryption passphrase.\n\nTo access existing objects enter passphrase used for uploading.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false}]},{"Name":"cloudinary","Description":"Cloudinary","Options":[{"Name":"cloud_name","Help":"Cloudinary Environment Name","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"api_key","Help":"Cloudinary API Key","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"api_secret","Help":"Cloudinary API Secret","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"upload_prefix","Help":"Specify the API endpoint for environments out of the US","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"upload_preset","Help":"Upload Preset to select asset manipulation on upload","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"doi","Description":"DOI datasets","Options":[{"Name":"doi","Help":"The DOI or the doi.org URL.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"dosya","Description":"dosya.dev","Options":[{"Name":"api_key","Help":"Your API Key, get it from https://dosya.dev/profile under \"API keys\".","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"workspace_id","Help":"Your workspace ID.\n\nLeave this blank to use the one workspace the API key can reach, which\nis what a key restricted to a single workspace does. If the key can\nreach several, rclone will refuse and list their IDs for you to choose\nfrom.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"fichier","Description":"1Fichier","Options":[{"Name":"api_key","Help":"Your API Key, get it from https://1fichier.com/console/params.pl.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false}]},{"Name":"filescom","Description":"Files.com","Options":[{"Name":"site","Help":"Your site subdomain (e.g. mysite) or custom domain (e.g. myfiles.customdomain.com).","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"username","Help":"The username used to authenticate with Files.com.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"password","Help":"The password used to authenticate with Files.com.","Type":"string","Required":false,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false}]},{"Name":"ftp","Description":"FTP","Options":[{"Name":"host","Help":"FTP host to connect to.\n\nE.g. \"ftp.example.com\".","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"user","Help":"FTP username.","Type":"string","Required":false,"DefaultStr":"agent","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"port","Help":"FTP port number.","Type":"int","Required":false,"DefaultStr":"21","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"pass","Help":"FTP password.","Type":"string","Required":false,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false},{"Name":"tls","Help":"Use Implicit FTPS (FTP over TLS).\n\nWhen using implicit FTP over TLS the client connects using TLS\nright from the start which breaks compatibility with\nnon-TLS-aware servers. This is usually served over port 990 rather\nthan port 21. Cannot be used in combination with explicit FTPS.","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"explicit_tls","Help":"Use Explicit FTPS (FTP over TLS).\n\nWhen using explicit FTP over TLS the client explicitly requests\nsecurity from the server in order to upgrade a plain text connection\nto an encrypted one. Cannot be used in combination with implicit FTPS.","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"http","Description":"HTTP","Options":[{"Name":"url","Help":"URL of HTTP host to connect to.\n\nE.g. \"https://example.com\", or \"https://user:pass@example.com\" to use a username and password.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"no_escape","Help":"Do not escape URL metacharacters in path names.","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"imagekit","Description":"ImageKit.io","Options":[{"Name":"endpoint","Help":"You can find your ImageKit.io URL endpoint in your [dashboard](https://imagekit.io/dashboard/developer/api-keys)","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"public_key","Help":"You can find your ImageKit.io public key in your [dashboard](https://imagekit.io/dashboard/developer/api-keys)","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"private_key","Help":"You can find your ImageKit.io private key in your [dashboard](https://imagekit.io/dashboard/developer/api-keys)","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false}]},{"Name":"internetarchive","Description":"Internet Archive","Options":[{"Name":"access_key_id","Help":"IAS3 Access Key.\n\nLeave blank for anonymous access.\nYou can find one here: https://archive.org/account/s3.php","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"secret_access_key","Help":"IAS3 Secret Key (password).\n\nLeave blank for anonymous access.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"item_derive","Help":"Whether to trigger derive on the IA item or not. If set to false, the item will not be derived by IA upon upload.\nThe derive process produces a number of secondary files from an upload to make an upload more usable on the web.\nSetting this to false is useful for uploading files that are already in a format that IA can display or reduce burden on IA's infrastructure.","Type":"bool","Required":false,"DefaultStr":"true","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"koofr","Description":"Koofr, Digi Storage and other Koofr-compatible storage providers","Options":[{"Name":"provider","Help":"Choose your storage provider.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"koofr","Help":"Koofr, https://app.koofr.net/"},{"Value":"digistorage","Help":"Digi Storage, https://storage.rcs-rds.ro/"},{"Value":"other","Help":"Any other Koofr API compatible storage service"}],"Exclusive":false},{"Name":"endpoint","Help":"The Koofr API endpoint to use.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"user","Help":"Your user name.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"password","Help":"Your password for rclone generate one at https://app.koofr.net/app/admin/preferences/password.","Type":"string","Required":true,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false},{"Name":"password","Help":"Your password for rclone generate one at https://storage.rcs-rds.ro/app/admin/preferences/password.","Type":"string","Required":true,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false},{"Name":"password","Help":"Your password for rclone (generate one at your service's settings page).","Type":"string","Required":true,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false}]},{"Name":"mega","Description":"Mega","Options":[{"Name":"user","Help":"User name.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"pass","Help":"Password.","Type":"string","Required":true,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false},{"Name":"2fa","Help":"The 2FA code of your MEGA account if the account is set up with one","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"pixeldrain","Description":"Pixeldrain Filesystem","Options":[{"Name":"api_key","Help":"API key for your pixeldrain account.\nFound on https://pixeldrain.com/user/api_keys.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"root_folder_id","Help":"Root of the filesystem to use.\n\nSet to 'me' to use your personal filesystem. Set to a shared directory ID to use a shared directory.","Type":"string","Required":false,"DefaultStr":"me","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"protondrive","Description":"Proton Drive","Options":[{"Name":"username","Help":"The username of your proton account","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"password","Help":"The password of your proton account.","Type":"string","Required":true,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false},{"Name":"2fa","Help":"The 2FA code\n\nThe value can also be provided with --protondrive-2fa=000000\n\nThe 2FA code of your proton drive account if the account is set up with \ntwo-factor authentication","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"otp_secret_key","Help":"The OTP secret key\n\nThe value can also be provided with --protondrive-otp-secret-key=ABCDEFGHIJKLMNOPQRSTUVWXYZ234567\n\nThe OTP secret key of your proton drive account if the account is set up with \ntwo-factor authentication","Type":"string","Required":false,"DefaultStr":"","IsPassword":true,"Sensitive":true,"Exclusive":false}]},{"Name":"seafile","Description":"seafile","Options":[{"Name":"url","Help":"URL of seafile host to connect to.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Examples":[{"Value":"https://cloud.seafile.com/","Help":"Connect to cloud.seafile.com."}],"Exclusive":false},{"Name":"user","Help":"User name (usually email address).","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"pass","Help":"Password.","Type":"string","Required":false,"DefaultStr":"","IsPassword":true,"Sensitive":true,"Exclusive":false},{"Name":"2fa","Help":"Two-factor authentication ('true' if the account has 2FA enabled).","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"library","Help":"Name of the library.\n\nLeave blank to access all non-encrypted libraries.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"library_key","Help":"Library password (for encrypted libraries only).\n\nLeave blank if you pass it through the command line.","Type":"string","Required":false,"DefaultStr":"","IsPassword":true,"Sensitive":true,"Exclusive":false}]},{"Name":"sftp","Description":"SSH/SFTP","Options":[{"Name":"host","Help":"SSH host to connect to.\n\nE.g. \"example.com\".","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"user","Help":"SSH username.","Type":"string","Required":false,"DefaultStr":"agent","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"port","Help":"SSH port number.","Type":"int","Required":false,"DefaultStr":"22","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"pass","Help":"SSH password, leave blank to use ssh-agent.","Type":"string","Required":false,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false},{"Name":"key_pem","Help":"Raw PEM-encoded private key.\n\nNote that this should be on a single line with line endings replaced with '\\n', eg\n\n    key_pem = -----BEGIN RSA PRIVATE KEY-----\\nMaMbaIXtE\\n0gAMbMbaSsd\\nMbaass\\n-----END RSA PRIVATE KEY-----\n\nThis will generate the single line correctly:\n\n    awk '{printf \"%s\\\\n\", $0}' \u003c ~/.ssh/id_rsa\n\nIf specified, it will override the key_file parameter.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"key_file","Help":"Path to PEM-encoded private key file.\n\nLeave blank or set key-use-agent to use ssh-agent.\n\nLeading `~` will be expanded in the file name as will environment variables such as `${RCLONE_CONFIG_DIR}`.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"key_file_pass","Help":"The passphrase to decrypt the PEM-encoded private key file.\n\nOnly PEM encrypted key files (old OpenSSH format) are supported. Encrypted keys\nin the new OpenSSH format can't be used.","Type":"string","Required":false,"DefaultStr":"","IsPassword":true,"Sensitive":true,"Exclusive":false},{"Name":"pubkey","Help":"SSH public certificate for public certificate based authentication.\nSet this if you have a signed certificate you want to use for authentication.\nIf specified will override pubkey_file.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"pubkey_file","Help":"Optional path to public key file.\n\nSet this if you have a signed certificate you want to use for authentication.\n\nLeading `~` will be expanded in the file name as will environment variables such as `${RCLONE_CONFIG_DIR}`.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"key_use_agent","Help":"When set forces the usage of the ssh-agent.\n\nWhen key-file is also set, the \".pub\" file of the specified key-file is read and only the associated key is\nrequested from the ssh-agent. This allows to avoid `Too many authentication failures for *username*` errors\nwhen the ssh-agent contains many keys.","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"use_insecure_cipher","Help":"Enable the use of insecure ciphers and key exchange methods.\n\nThis enables the use of the following insecure ciphers and key exchange methods:\n\n- aes128-cbc\n- aes192-cbc\n- aes256-cbc\n- 3des-cbc\n- diffie-hellman-group-exchange-sha256\n- diffie-hellman-group-exchange-sha1\n\nThose algorithms are insecure and may allow plaintext data to be recovered by an attacker.\n\nThis must be false if you use either ciphers or key_exchange advanced options.\n","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"false","Help":"Use default Cipher list."},{"Value":"true","Help":"Enables the use of the aes128-cbc cipher and diffie-hellman-group-exchange-sha256, diffie-hellman-group-exchange-sha1 key exchange."}],"Exclusive":false},{"Name":"disable_hashcheck","Help":"Disable the execution of SSH commands to determine if remote file hashing is available.\n\nLeave blank or set to false to enable hashing (recommended), set to true to disable hashing.","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"ssh","Help":"Path and arguments to external ssh binary.\n\nNormally rclone will use its internal ssh library to connect to the\nSFTP server. However it does not implement all possible ssh options so\nit may be desirable to use an external ssh binary.\n\nRclone ignores all the internal config if you use this option and\nexpects you to configure the ssh binary with the user/host/port and\nany other options you need.\n\n**Important** The ssh command must log in without asking for a\npassword so needs to be configured with keys or certificates.\n\nRclone will run the command supplied either with the additional\narguments \"-s sftp\" to access the SFTP subsystem or with commands such\nas \"md5sum /path/to/file\" appended to read checksums.\n\nAny arguments with spaces in should be surrounded by \"double quotes\".\n\nAn example setting might be:\n\n    ssh -o ServerAliveInterval=20 user@example.com\n\nNote that when using an external ssh binary rclone makes a new ssh\nconnection for every hash it calculates.\n","Type":"SpaceSepList","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"sia","Description":"Sia Decentralized Cloud","Options":[{"Name":"api_url","Help":"Sia daemon API URL, like http://sia.daemon.host:9980.\n\nNote that siad must run with --disable-api-security to open API port for other hosts (not recommended).\nKeep default if Sia daemon runs on localhost.","Type":"string","Required":false,"DefaultStr":"http://127.0.0.1:9980","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"api_password","Help":"Sia Daemon API Password.\n\nCan be found in the apipassword file located in HOME/.sia/ or in the daemon directory.","Type":"string","Required":false,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false}]},{"Name":"smb","Description":"SMB / CIFS","Options":[{"Name":"host","Help":"SMB server hostname to connect to.\n\nE.g. \"example.com\".","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"user","Help":"SMB username.\n\nLeave blank to use the current user name.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"port","Help":"SMB port number.","Type":"int","Required":false,"DefaultStr":"445","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"pass","Help":"SMB password.","Type":"string","Required":false,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false},{"Name":"domain","Help":"Domain name for NTLM authentication.","Type":"string","Required":false,"DefaultStr":"WORKGROUP","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"spn","Help":"Service principal name.\n\nRclone presents this name to the server. Some servers use this as further\nauthentication, and it often needs to be set for clusters. For example:\n\n    cifs/remotehost:1020\n\nLeave blank if not sure.\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"use_kerberos","Help":"Use Kerberos authentication.\n\nIf set, rclone will use Kerberos authentication instead of NTLM. This\nrequires a valid Kerberos configuration and credentials cache to be\navailable, either in the default locations or as specified by the\nKRB5_CONFIG and KRB5CCNAME environment variables.\n","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"ulozto","Description":"Uloz.to","Options":[{"Name":"app_token","Help":"The application token identifying the app. An app API key can be either found in the API\ndoc https://uloz.to/upload-resumable-api-beta or obtained from customer service.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"username","Help":"The username of the principal to operate as.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"password","Help":"The password for the user.","Type":"string","Required":false,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false}]},{"Name":"azurefiles","Description":"Microsoft Azure Files","Options":[{"Name":"account","Help":"Azure Storage Account Name.\n\nSet this to the Azure Storage Account Name in use.\n\nLeave blank to use SAS URL or Emulator, otherwise it needs to be set.\n\nIf this is blank and if env_auth is set it will be read from the\nenvironment variable `AZURE_STORAGE_ACCOUNT_NAME` if possible.\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"env_auth","Help":"Read credentials from runtime (environment variables, CLI or MSI).\n\nSee the [authentication docs](/azureblob#authentication) for full info.","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"key","Help":"Storage Account Shared Key.\n\nLeave blank to use SAS URL or Emulator.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"sas_url","Help":"SAS URL for container level access only.\n\nLeave blank if using account/key or Emulator.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"connection_string","Help":"Storage Connection String.\n\nConnection string for the storage. Leave blank if using other auth methods.\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"tenant","Help":"ID of the service principal's tenant. Also called its directory ID.\n\nSet this if using\n- Service principal with client secret\n- Service principal with certificate\n- User with username and password\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_id","Help":"The ID of the client in use.\n\nSet this if using\n- Service principal with client secret\n- Service principal with certificate\n- User with username and password\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"One of the service principal's client secrets\n\nSet this if using\n- Service principal with client secret\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_certificate_path","Help":"Path to a PEM or PKCS12 certificate file including the private key.\n\nSet this if using\n- Service principal with certificate\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"client_certificate_password","Help":"Password for the certificate file (optional).\n\nOptionally set this if using\n- Service principal with certificate\n\nAnd the certificate has a password.\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false},{"Name":"share_name","Help":"Azure Files Share Name.\n\nThis is required and is the name of the share to access.\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"crypt","Description":"Encrypt/Decrypt a remote","Options":[{"Name":"remote","Help":"Remote to encrypt/decrypt.\n\nNormally should contain a ':' and a path, e.g. \"myremote:path/to/dir\",\n\"myremote:bucket\" or maybe \"myremote:\" (not recommended).","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"filename_encryption","Help":"How to encrypt the filenames.","Type":"string","Required":false,"DefaultStr":"standard","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"standard","Help":"Encrypt the filenames.\nSee the docs for the details."},{"Value":"obfuscate","Help":"Very simple filename obfuscation."},{"Value":"off","Help":"Don't encrypt the file names.\nAdds a \".bin\", or \"suffix\" extension only."}],"Exclusive":false},{"Name":"directory_name_encryption","Help":"Option to either encrypt directory names or leave them intact.\n\nNB If filename_encryption is \"off\" then this option will do nothing.","Type":"bool","Required":false,"DefaultStr":"true","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"true","Help":"Encrypt directory names."},{"Value":"false","Help":"Don't encrypt directory names, leave them intact."}],"Exclusive":false},{"Name":"password","Help":"Password or pass phrase for encryption.","Type":"string","Required":true,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false},{"Name":"password2","Help":"Password or pass phrase for salt.\n\nOptional but recommended.\nShould be different to the previous password.","Type":"string","Required":false,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false}]},{"Name":"filen","Description":"Filen","Options":[{"Name":"email","Help":"Email of your Filen account","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"password","Help":"Password of your Filen account","Type":"string","Required":true,"DefaultStr":"","IsPassword":true,"Sensitive":true,"Exclusive":false},{"Name":"api_key","Help":"API Key for your Filen account\n\nGet this using the Filen CLI export-api-key command\nYou can download the Filen CLI from https://github.com/FilenCloudDienste/filen-cli","Type":"string","Required":true,"DefaultStr":"","IsPassword":true,"Sensitive":true,"Exclusive":false}]},{"Name":"gofile","Description":"Gofile","Options":[{"Name":"access_token","Help":"API Access token\n\nYou can get this from the web control panel.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false}]},{"Name":"iclouddrive","Description":"iCloud Drive and Photos","Options":[{"Name":"service","Help":"iCloud service to use.","Type":"string","Required":true,"DefaultStr":"drive","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"drive","Help":"iCloud Drive"},{"Value":"photos","Help":"iCloud Photos"}],"Exclusive":false},{"Name":"apple_id","Help":"Apple ID.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"password","Help":"Password.","Type":"string","Required":true,"DefaultStr":"","IsPassword":true,"Sensitive":true,"Exclusive":false}]},{"Name":"memory","Description":"In memory object storage system.","Options":[]},{"Name":"netstorage","Description":"Akamai NetStorage","Options":[{"Name":"host","Help":"Domain+path of NetStorage host to connect to.\n\nFormat should be `\u003cdomain>/\u003cinternal folders>`","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"account","Help":"Set the NetStorage account name","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"secret","Help":"Set the NetStorage account secret/G2O key for authentication.\n\nPlease choose the 'y' option to set your own password then enter your secret.","Type":"string","Required":true,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false}]},{"Name":"qingstor","Description":"QingCloud Object Storage","Options":[{"Name":"env_auth","Help":"Get QingStor credentials from runtime.\n\nOnly applies if access_key_id and secret_access_key is blank.","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"false","Help":"Enter QingStor credentials in the next step."},{"Value":"true","Help":"Get QingStor credentials from the environment (env vars or IAM)."}],"Exclusive":false},{"Name":"access_key_id","Help":"QingStor Access Key ID.\n\nLeave blank for anonymous access or runtime credentials.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"secret_access_key","Help":"QingStor Secret Access Key (password).\n\nLeave blank for anonymous access or runtime credentials.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"endpoint","Help":"Enter an endpoint URL to connection QingStor API.\n\nLeave blank will use the default value \"https://qingstor.com:443\".","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"zone","Help":"Zone to connect to.\n\nDefault is \"pek3a\".","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"pek3a","Help":"The Beijing (China) Three Zone.\nNeeds location constraint pek3a."},{"Value":"sh1a","Help":"The Shanghai (China) First Zone.\nNeeds location constraint sh1a."},{"Value":"gd2a","Help":"The Guangdong (China) Second Zone.\nNeeds location constraint gd2a."}],"Exclusive":false}]},{"Name":"webdav","Description":"WebDAV","Options":[{"Name":"url","Help":"URL of http host to connect to.\n\nE.g. https://example.com.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"vendor","Help":"Name of the WebDAV site/service/software you are using.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"fastmail","Help":"Fastmail Files"},{"Value":"nextcloud","Help":"Nextcloud"},{"Value":"owncloud","Help":"Owncloud 10 PHP based WebDAV server"},{"Value":"infinitescale","Help":"ownCloud Infinite Scale"},{"Value":"sharepoint","Help":"Sharepoint Online, authenticated by Microsoft account"},{"Value":"sharepoint-ntlm","Help":"Sharepoint with NTLM authentication, usually self-hosted or on-premises"},{"Value":"rclone","Help":"rclone WebDAV server to serve a remote over HTTP via the WebDAV protocol"},{"Value":"other","Help":"Other site/service or software"}],"Exclusive":false},{"Name":"user","Help":"User name.\n\nIn case NTLM authentication is used, the username should be in the format 'Domain\\User'.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"pass","Help":"Password.","Type":"string","Required":false,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false},{"Name":"bearer_token","Help":"Bearer token instead of user/pass (e.g. a Macaroon).","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false}]},{"Name":"filefabric","Description":"Enterprise File Fabric","Options":[{"Name":"url","Help":"URL of the Enterprise File Fabric to connect to.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"https://storagemadeeasy.com","Help":"Storage Made Easy US"},{"Value":"https://eu.storagemadeeasy.com","Help":"Storage Made Easy EU"},{"Value":"https://yourfabric.smestorage.com","Help":"Connect to your Enterprise File Fabric"}],"Exclusive":false},{"Name":"root_folder_id","Help":"ID of the root folder.\n\nLeave blank normally.\n\nFill in to make rclone start with directory of a given ID.\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"permanent_token","Help":"Permanent Authentication Token.\n\nA Permanent Authentication Token can be created in the Enterprise File\nFabric, on the users Dashboard under Security, there is an entry\nyou'll see called \"My Authentication Tokens\". Click the Manage button\nto create one.\n\nThese tokens are normally valid for several years.\n\nFor more info see: https://docs.storagemadeeasy.com/organisationcloud/api-tokens\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false}]},{"Name":"azureblob","Description":"Microsoft Azure Blob Storage","Options":[{"Name":"account","Help":"Azure Storage Account Name.\n\nSet this to the Azure Storage Account Name in use.\n\nLeave blank to use SAS URL or Emulator, otherwise it needs to be set.\n\nIf this is blank and if env_auth is set it will be read from the\nenvironment variable `AZURE_STORAGE_ACCOUNT_NAME` if possible.\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"env_auth","Help":"Read credentials from runtime (environment variables, CLI or MSI).\n\nSee the [authentication docs](/azureblob#authentication) for full info.","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"key","Help":"Storage Account Shared Key.\n\nLeave blank to use SAS URL or Emulator.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"sas_url","Help":"SAS URL for container level access only.\n\nLeave blank if using account/key or Emulator.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"connection_string","Help":"Storage Connection String.\n\nConnection string for the storage. Leave blank if using other auth methods.\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"tenant","Help":"ID of the service principal's tenant. Also called its directory ID.\n\nSet this if using\n- Service principal with client secret\n- Service principal with certificate\n- User with username and password\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_id","Help":"The ID of the client in use.\n\nSet this if using\n- Service principal with client secret\n- Service principal with certificate\n- User with username and password\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"One of the service principal's client secrets\n\nSet this if using\n- Service principal with client secret\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_certificate_path","Help":"Path to a PEM or PKCS12 certificate file including the private key.\n\nSet this if using\n- Service principal with certificate\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"client_certificate_password","Help":"Password for the certificate file (optional).\n\nOptionally set this if using\n- Service principal with certificate\n\nAnd the certificate has a password.\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false}]},{"Name":"drime","Description":"Drime","Options":[{"Name":"access_token","Help":"API Access token\n\nYou can get this from the web control panel.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false}]},{"Name":"filelu","Description":"FileLu Cloud Storage","Options":[{"Name":"key","Help":"Your FileLu Rclone key from My Account","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false}]},{"Name":"linkbox","Description":"Linkbox","Options":[{"Name":"token","Help":"Token from https://www.linkbox.to/admin/account","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"email","Help":"Email for login","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"password","Help":"Password for login","Type":"string","Required":true,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false}]},{"Name":"opendrive","Description":"OpenDrive","Options":[{"Name":"username","Help":"Username.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"password","Help":"Password.","Type":"string","Required":true,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false}]},{"Name":"quatrix","Description":"Quatrix by Maytech","Options":[{"Name":"api_key","Help":"API key for accessing Quatrix account","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"host","Help":"Host name of Quatrix account","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"shade","Description":"Shade FS","Options":[{"Name":"drive_id","Help":"The ID of your drive, see this in the drive settings. Individual rclone configs must be made per drive.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"api_key","Help":"An API key for your account.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false}]},{"Name":"b2","Description":"Backblaze B2","Options":[{"Name":"account","Help":"Account ID or Application Key ID.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"key","Help":"Application Key.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"hard_delete","Help":"Permanently delete files on remote removal, otherwise hide files.","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"cache","Description":"Cache a remote","Options":[{"Name":"remote","Help":"Remote to cache.\n\nNormally should contain a ':' and a path, e.g. \"myremote:path/to/dir\",\n\"myremote:bucket\" or maybe \"myremote:\" (not recommended).","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"plex_url","Help":"The URL of the Plex server.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"plex_username","Help":"The username of the Plex user.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"plex_password","Help":"The password of the Plex user.","Type":"string","Required":false,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false},{"Name":"chunk_size","Help":"The size of a chunk (partial file data).\n\nUse lower numbers for slower connections. If the chunk size is\nchanged, any downloaded chunks will be invalid and cache-chunk-path\nwill need to be cleared or unexpected EOF errors will occur.","Type":"SizeSuffix","Required":false,"DefaultStr":"5Mi","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"1M","Help":"1 MiB"},{"Value":"5M","Help":"5 MiB"},{"Value":"10M","Help":"10 MiB"}],"Exclusive":false},{"Name":"info_age","Help":"How long to cache file structure information (directory listings, file size, times, etc.). \nIf all write operations are done through the cache then you can safely make\nthis value very large as the cache store will also be updated in real time.","Type":"Duration","Required":false,"DefaultStr":"6h0m0s","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"1h","Help":"1 hour"},{"Value":"24h","Help":"24 hours"},{"Value":"48h","Help":"48 hours"}],"Exclusive":false},{"Name":"chunk_total_size","Help":"The total size that the chunks can take up on the local disk.\n\nIf the cache exceeds this value then it will start to delete the\noldest chunks until it goes under this value.","Type":"SizeSuffix","Required":false,"DefaultStr":"10Gi","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"500M","Help":"500 MiB"},{"Value":"1G","Help":"1 GiB"},{"Value":"10G","Help":"10 GiB"}],"Exclusive":false}]},{"Name":"chunker","Description":"Transparently chunk/split large files","Options":[{"Name":"remote","Help":"Remote to chunk/unchunk.\n\nNormally should contain a ':' and a path, e.g. \"myremote:path/to/dir\",\n\"myremote:bucket\" or maybe \"myremote:\" (not recommended).","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"chunk_size","Help":"Files larger than chunk size will be split in chunks.","Type":"SizeSuffix","Required":false,"DefaultStr":"2Gi","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"hash_type","Help":"Choose how chunker handles hash sums.\n\nAll modes but \"none\" require metadata.","Type":"string","Required":false,"DefaultStr":"md5","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"none","Help":"Pass any hash supported by wrapped remote for non-chunked files.\nReturn nothing otherwise."},{"Value":"md5","Help":"MD5 for composite files."},{"Value":"sha1","Help":"SHA1 for composite files."},{"Value":"md5all","Help":"MD5 for all files."},{"Value":"sha1all","Help":"SHA1 for all files."},{"Value":"md5quick","Help":"Copying a file to chunker will request MD5 from the source.\nFalling back to SHA1 if unsupported."},{"Value":"sha1quick","Help":"Similar to \"md5quick\" but prefers SHA1 over MD5."}],"Exclusive":false}]},{"Name":"combine","Description":"Combine several remotes into one","Options":[{"Name":"upstreams","Help":"Upstreams for combining\n\nThese should be in the form\n\n    dir=remote:path dir2=remote2:path\n\nWhere before the = is specified the root directory and after is the remote to\nput there.\n\nEmbedded spaces can be added using quotes\n\n    \"dir=remote:path with space\" \"dir2=remote2:path with space\"\n\n","Type":"SpaceSepList","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"hasher","Description":"Better checksums for other remotes","Options":[{"Name":"remote","Help":"Remote to cache checksums for (e.g. myRemote:path).","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"hashes","Help":"Comma separated list of supported checksum types.","Type":"CommaSepList","Required":false,"DefaultStr":"md5,sha1","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"max_age","Help":"Maximum time to keep checksums in cache (0 = no cache, off = cache forever).","Type":"Duration","Required":false,"DefaultStr":"off","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"oracleobjectstorage","Description":"Oracle Cloud Infrastructure Object Storage","Options":[{"Name":"provider","Help":"Choose your Auth Provider","Type":"string","Required":true,"DefaultStr":"env_auth","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"env_auth","Help":"automatically pickup the credentials from runtime(env), first one to provide auth wins"},{"Value":"user_principal_auth","Help":"use an OCI user and an API key for authentication.\nyou’ll need to put in a config file your tenancy OCID, user OCID, region, the path, fingerprint to an API key.\nhttps://docs.oracle.com/en-us/iaas/Content/API/Concepts/sdkconfig.htm"},{"Value":"instance_principal_auth","Help":"use instance principals to authorize an instance to make API calls. \neach instance has its own identity, and authenticates using the certificates that are read from instance metadata. \nhttps://docs.oracle.com/en-us/iaas/Content/Identity/Tasks/callingservicesfrominstances.htm"},{"Value":"workload_identity_auth","Help":"use workload identity to grant OCI Container Engine for Kubernetes workloads policy-driven access to OCI resources using OCI Identity and Access Management (IAM).\nhttps://docs.oracle.com/en-us/iaas/Content/ContEng/Tasks/contenggrantingworkloadaccesstoresources.htm"},{"Value":"resource_principal_auth","Help":"use resource principals to make API calls"},{"Value":"no_auth","Help":"no credentials needed, this is typically for reading public buckets"}],"Exclusive":false},{"Name":"namespace","Help":"Object storage namespace","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"compartment","Help":"Specify compartment OCID, if you need to list buckets.\n\nList objects works without compartment OCID.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"region","Help":"Object storage Region","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"endpoint","Help":"Endpoint for Object storage API.\n\nLeave blank to use the default endpoint for the region.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"config_file","Help":"Path to OCI config file","Type":"string","Required":false,"DefaultStr":"~/.oci/config","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"~/.oci/config","Help":"oci configuration file location"}],"Exclusive":false},{"Name":"config_profile","Help":"Profile name inside the oci config file","Type":"string","Required":false,"DefaultStr":"Default","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"Default","Help":"Use the default profile"}],"Exclusive":false}]},{"Name":"s3","Description":"Amazon S3 Compliant Storage Providers including AWS, Alibaba, ArvanCloud, Autonomys, BizflyCloud, Cellar, Ceph, ChinaMobile, Cloudflare, Cubbit, DigitalOcean, Dreamhost, Exaba, Fastly, FileLu, FlashBlade, GCS, HCP, Hetzner, HuaweiOBS, IBMCOS, IDrive, ImpossibleCloud, Infomaniak, Intercolo, IONOS, Leviia, Liara, Linode, LyveCloud, Magalu, Mega, Minio, Neon, Netease, Outscale, OVHcloud, Petabox, Qiniu, Rabata, RackCorp, Rclone, RelAix, Scaleway, Scality, SeaweedFS, Selectel, Servercore, SpectraLogic, Storj, Synology, TencentCOS, US3, Wasabi, Zadara, Zata, ZeroServices, Other","Options":[{"Name":"provider","Help":"Choose your S3 provider.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"AWS","Help":"Amazon Web Services (AWS) S3"},{"Value":"Alibaba","Help":"Alibaba Cloud Object Storage System (OSS) formerly Aliyun"},{"Value":"ArvanCloud","Help":"Arvan Cloud Object Storage (AOS)"},{"Value":"Autonomys","Help":"Autonomys Auto Drive"},{"Value":"BizflyCloud","Help":"Bizfly Cloud Simple Storage"},{"Value":"Cellar","Help":"Clever Cloud Cellar Object Storage"},{"Value":"Ceph","Help":"Ceph Object Storage"},{"Value":"ChinaMobile","Help":"China Mobile Ecloud Elastic Object Storage (EOS)"},{"Value":"Cloudflare","Help":"Cloudflare R2 Storage"},{"Value":"Cubbit","Help":"Cubbit DS3 Object Storage"},{"Value":"DigitalOcean","Help":"DigitalOcean Spaces"},{"Value":"Dreamhost","Help":"Dreamhost DreamObjects"},{"Value":"Exaba","Help":"Exaba Object Storage"},{"Value":"Fastly","Help":"Fastly Object Storage"},{"Value":"FileLu","Help":"FileLu S5 (S3-Compatible Object Storage)"},{"Value":"FlashBlade","Help":"Pure Storage FlashBlade Object Storage"},{"Value":"GCS","Help":"Google Cloud Storage"},{"Value":"HCP","Help":"Hitachi Content Platform (HCP)"},{"Value":"Hetzner","Help":"Hetzner Object Storage"},{"Value":"HuaweiOBS","Help":"Huawei Object Storage Service"},{"Value":"IBMCOS","Help":"IBM COS S3"},{"Value":"IDrive","Help":"IDrive e2"},{"Value":"ImpossibleCloud","Help":"Impossible Cloud Object Storage"},{"Value":"Infomaniak","Help":"Infomaniak Swiss Backup"},{"Value":"Intercolo","Help":"Intercolo Object Storage"},{"Value":"IONOS","Help":"IONOS Cloud"},{"Value":"Leviia","Help":"Leviia Object Storage"},{"Value":"Liara","Help":"Liara Object Storage"},{"Value":"Linode","Help":"Linode Object Storage"},{"Value":"LyveCloud","Help":"Seagate Lyve Cloud"},{"Value":"Magalu","Help":"Magalu Object Storage"},{"Value":"Mega","Help":"MEGA S4 Object Storage"},{"Value":"Minio","Help":"Minio Object Storage"},{"Value":"Neon","Help":"Neon Object Storage"},{"Value":"Netease","Help":"Netease Object Storage (NOS)"},{"Value":"Outscale","Help":"OUTSCALE Object Storage (OOS)"},{"Value":"OVHcloud","Help":"OVHcloud Object Storage"},{"Value":"Petabox","Help":"Petabox Object Storage"},{"Value":"Qiniu","Help":"Qiniu Object Storage (Kodo)"},{"Value":"Rabata","Help":"Rabata Cloud Storage"},{"Value":"RackCorp","Help":"RackCorp Object Storage"},{"Value":"Rclone","Help":"Rclone S3 Server"},{"Value":"RelAix","Help":"RelAix.Storage"},{"Value":"Scaleway","Help":"Scaleway Object Storage"},{"Value":"Scality","Help":"Scality (RING / ARTESCA)"},{"Value":"SeaweedFS","Help":"SeaweedFS S3"},{"Value":"Selectel","Help":"Selectel Object Storage"},{"Value":"Servercore","Help":"Servercore Object Storage"},{"Value":"SpectraLogic","Help":"Spectra Logic Black Pearl"},{"Value":"Storj","Help":"Storj (S3 Compatible Gateway)"},{"Value":"Synology","Help":"Synology C2 Object Storage"},{"Value":"TencentCOS","Help":"Tencent Cloud Object Storage (COS)"},{"Value":"US3","Help":"US3 Object Storage"},{"Value":"Wasabi","Help":"Wasabi Object Storage"},{"Value":"Zadara","Help":"Zadara Object Storage"},{"Value":"Zata","Help":"Zata (S3 compatible Gateway)"},{"Value":"ZeroServices","Help":"Zero Services GmbH (ZERO-Z3)"},{"Value":"Other","Help":"Any other S3 compatible provider"}],"Exclusive":false},{"Name":"env_auth","Help":"Get AWS credentials from runtime (environment variables or EC2/ECS meta data if no env vars).\n\nOnly applies if access_key_id and secret_access_key is blank.","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"false","Help":"Enter AWS credentials in the next step."},{"Value":"true","Help":"Get AWS credentials from the environment (env vars or IAM)."}],"Exclusive":false},{"Name":"access_key_id","Help":"AWS Access Key ID.\n\nLeave blank for anonymous access or runtime credentials.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"secret_access_key","Help":"AWS Secret Access Key (password).\n\nLeave blank for anonymous access or runtime credentials.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"region","Help":"Region to connect to.\n\nLeave blank if you are using an S3 clone and you don't have a region.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"us-east-1","Help":"The default endpoint - a good choice if you are unsure.\nUS Region, Northern Virginia, or Pacific Northwest.\nLeave location constraint empty.","Provider":"AWS"},{"Value":"us-east-2","Help":"US East (Ohio) Region.\nNeeds location constraint us-east-2.","Provider":"AWS"},{"Value":"us-west-1","Help":"US West (Northern California) Region.\nNeeds location constraint us-west-1.","Provider":"AWS"},{"Value":"us-west-2","Help":"US West (Oregon) Region.\nNeeds location constraint us-west-2.","Provider":"AWS"},{"Value":"ca-central-1","Help":"Canada (Central) Region.\nNeeds location constraint ca-central-1.","Provider":"AWS"},{"Value":"eu-west-1","Help":"EU (Ireland) Region.\nNeeds location constraint EU or eu-west-1.","Provider":"AWS"},{"Value":"eu-west-2","Help":"EU (London) Region.\nNeeds location constraint eu-west-2.","Provider":"AWS"},{"Value":"eu-west-3","Help":"EU (Paris) Region.\nNeeds location constraint eu-west-3.","Provider":"AWS"},{"Value":"eu-north-1","Help":"EU (Stockholm) Region.\nNeeds location constraint eu-north-1.","Provider":"AWS"},{"Value":"eu-south-1","Help":"EU (Milan) Region.\nNeeds location constraint eu-south-1.","Provider":"AWS"},{"Value":"eu-central-1","Help":"EU (Frankfurt) Region.\nNeeds location constraint eu-central-1.","Provider":"AWS"},{"Value":"ap-southeast-1","Help":"Asia Pacific (Singapore) Region.\nNeeds location constraint ap-southeast-1.","Provider":"AWS"},{"Value":"ap-southeast-2","Help":"Asia Pacific (Sydney) Region.\nNeeds location constraint ap-southeast-2.","Provider":"AWS"},{"Value":"ap-northeast-1","Help":"Asia Pacific (Tokyo) Region.\nNeeds location constraint ap-northeast-1.","Provider":"AWS"},{"Value":"ap-northeast-2","Help":"Asia Pacific (Seoul).\nNeeds location constraint ap-northeast-2.","Provider":"AWS"},{"Value":"ap-northeast-3","Help":"Asia Pacific (Osaka-Local).\nNeeds location constraint ap-northeast-3.","Provider":"AWS"},{"Value":"ap-south-1","Help":"Asia Pacific (Mumbai).\nNeeds location constraint ap-south-1.","Provider":"AWS"},{"Value":"ap-east-1","Help":"Asia Pacific (Hong Kong) Region.\nNeeds location constraint ap-east-1.","Provider":"AWS"},{"Value":"sa-east-1","Help":"South America (Sao Paulo) Region.\nNeeds location constraint sa-east-1.","Provider":"AWS"},{"Value":"il-central-1","Help":"Israel (Tel Aviv) Region.\nNeeds location constraint il-central-1.","Provider":"AWS"},{"Value":"me-south-1","Help":"Middle East (Bahrain) Region.\nNeeds location constraint me-south-1.","Provider":"AWS"},{"Value":"af-south-1","Help":"Africa (Cape Town) Region.\nNeeds location constraint af-south-1.","Provider":"AWS"},{"Value":"cn-north-1","Help":"China (Beijing) Region.\nNeeds location constraint cn-north-1.","Provider":"AWS"},{"Value":"cn-northwest-1","Help":"China (Ningxia) Region.\nNeeds location constraint cn-northwest-1.","Provider":"AWS"},{"Value":"us-gov-east-1","Help":"AWS GovCloud (US-East) Region.\nNeeds location constraint us-gov-east-1.","Provider":"AWS"},{"Value":"us-gov-west-1","Help":"AWS GovCloud (US) Region.\nNeeds location constraint us-gov-west-1.","Provider":"AWS"},{"Value":"hn","Help":"Ha Noi","Provider":"BizflyCloud"},{"Value":"hcm","Help":"Ho Chi Minh","Provider":"BizflyCloud"},{"Value":"","Help":"Use this if unsure.\nWill use v4 signatures and an empty region.","Provider":"Ceph,DigitalOcean,Dreamhost,Exaba,GCS,HCP,IBMCOS,Leviia,LyveCloud,Minio,Netease,Scality,SeaweedFS,Wasabi,Other"},{"Value":"other-v2-signature","Help":"Use this only if v4 signatures don't work.\nE.g. pre Jewel/v10 CEPH.","Provider":"Ceph,DigitalOcean,Dreamhost,Exaba,GCS,HCP,IBMCOS,Leviia,LyveCloud,Minio,Netease,Scality,SeaweedFS,Wasabi,Other"},{"Value":"auto","Help":"R2 buckets are automatically distributed across Cloudflare's data centers for low latency.","Provider":"Cloudflare"},{"Value":"eu-west-1","Help":"Europe West","Provider":"Cubbit"},{"Value":"au-east-1","Help":"AU East 1","Provider":"Fastly"},{"Value":"eu-central","Help":"EU Central","Provider":"Fastly"},{"Value":"eu-central-1","Help":"EU Central 1","Provider":"Fastly"},{"Value":"eu-south-1","Help":"EU South 1","Provider":"Fastly"},{"Value":"eu-west-1","Help":"EU West 1","Provider":"Fastly"},{"Value":"jp-central-1","Help":"JP Central 1","Provider":"Fastly"},{"Value":"uk-east-1","Help":"UK East 1","Provider":"Fastly"},{"Value":"us-central-1","Help":"US Central 1","Provider":"Fastly"},{"Value":"us-east","Help":"US East","Provider":"Fastly"},{"Value":"us-east-1","Help":"US East 1","Provider":"Fastly"},{"Value":"us-west","Help":"US West","Provider":"Fastly"},{"Value":"us-west-1","Help":"US West 1","Provider":"Fastly"},{"Value":"global","Help":"Global","Provider":"FileLu"},{"Value":"us-east","Help":"North America (US-East)","Provider":"FileLu"},{"Value":"eu-central","Help":"Europe (EU-Central)","Provider":"FileLu"},{"Value":"ap-southeast","Help":"Asia Pacific (AP-Southeast)","Provider":"FileLu"},{"Value":"me-central","Help":"Middle East (ME-Central)","Provider":"FileLu"},{"Value":"hel1","Help":"Helsinki","Provider":"Hetzner"},{"Value":"fsn1","Help":"Falkenstein","Provider":"Hetzner"},{"Value":"nbg1","Help":"Nuremberg","Provider":"Hetzner"},{"Value":"af-north-1","Help":"AF-Cairo","Provider":"HuaweiOBS"},{"Value":"af-south-1","Help":"AF-Johannesburg","Provider":"HuaweiOBS"},{"Value":"ap-southeast-1","Help":"CN-Hong Kong","Provider":"HuaweiOBS"},{"Value":"ap-southeast-2","Help":"AP-Bangkok","Provider":"HuaweiOBS"},{"Value":"ap-southeast-3","Help":"AP-Singapore","Provider":"HuaweiOBS"},{"Value":"ap-southeast-4","Help":"AP-Jakarta","Provider":"HuaweiOBS"},{"Value":"ap-southeast-5","Help":"AP-Manila","Provider":"HuaweiOBS"},{"Value":"cn-east-2","Help":"CN East-Shanghai2","Provider":"HuaweiOBS"},{"Value":"cn-east-3","Help":"CN East-Shanghai1","Provider":"HuaweiOBS"},{"Value":"cn-east-4","Help":"CN East-Qingdao","Provider":"HuaweiOBS"},{"Value":"cn-east-5","Help":"CN East-Suzhou","Provider":"HuaweiOBS"},{"Value":"cn-north-1","Help":"CN North-Beijing1","Provider":"HuaweiOBS"},{"Value":"cn-north-2","Help":"CN North-Beijing2","Provider":"HuaweiOBS"},{"Value":"cn-north-4","Help":"CN North-Beijing4","Provider":"HuaweiOBS"},{"Value":"cn-north-9","Help":"CN North-Ulanqab","Provider":"HuaweiOBS"},{"Value":"cn-north-11","Help":"CN North-Hebei","Provider":"HuaweiOBS"},{"Value":"cn-north-12","Help":"CN North-Hohhot","Provider":"HuaweiOBS"},{"Value":"cn-south-1","Help":"CN South-Guangzhou","Provider":"HuaweiOBS"},{"Value":"cn-south-2","Help":"CN South-Shenzhen","Provider":"HuaweiOBS"},{"Value":"cn-south-4","Help":"CN South-Guangzhou-InvitationOnly","Provider":"HuaweiOBS"},{"Value":"cn-southwest-2","Help":"CN Southwest-Guiyang1","Provider":"HuaweiOBS"},{"Value":"cn-southwest-3","Help":"CN Southwest-Chongqing","Provider":"HuaweiOBS"},{"Value":"eu-west-101","Help":"EU-Dublin","Provider":"HuaweiOBS"},{"Value":"la-north-2","Help":"LA-Mexico City2","Provider":"HuaweiOBS"},{"Value":"la-south-2","Help":"LA-Santiago","Provider":"HuaweiOBS"},{"Value":"me-east-1","Help":"ME-Riyadh","Provider":"HuaweiOBS"},{"Value":"na-mexico-1","Help":"LA-Mexico City1","Provider":"HuaweiOBS"},{"Value":"ru-northwest-2","Help":"RU-Moscow2","Provider":"HuaweiOBS"},{"Value":"sa-argentina-1","Help":"LA-Buenos Aires1","Provider":"HuaweiOBS"},{"Value":"sa-brazil-1","Help":"LA-Sao Paulo1","Provider":"HuaweiOBS"},{"Value":"sa-chile-1","Help":"LA-Santiago2","Provider":"HuaweiOBS"},{"Value":"sa-peru-1","Help":"LA-Lima1","Provider":"HuaweiOBS"},{"Value":"tr-west-1","Help":"TR-Istanbul","Provider":"HuaweiOBS"},{"Value":"eu-central-2","Help":"Frankfurt, Germany","Provider":"ImpossibleCloud"},{"Value":"eu-west-1","Help":"Amsterdam, Netherlands","Provider":"ImpossibleCloud"},{"Value":"eu-west-2","Help":"London, UK","Provider":"ImpossibleCloud"},{"Value":"eu-west-3","Help":"Paris, France","Provider":"ImpossibleCloud"},{"Value":"eu-east-1","Help":"Poznań, Poland","Provider":"ImpossibleCloud"},{"Value":"eu-north-1","Help":"Copenhagen, Denmark","Provider":"ImpossibleCloud"},{"Value":"us-east-1","Help":"New York, USA","Provider":"ImpossibleCloud"},{"Value":"us-east-1","Help":"Default region for compatibility.\nAll data is stored in Switzerland.","Provider":"Infomaniak"},{"Value":"de-fra","Help":"Frankfurt, Germany","Provider":"Intercolo"},{"Value":"de","Help":"Frankfurt, Germany","Provider":"IONOS,OVHcloud"},{"Value":"eu-central-2","Help":"Berlin, Germany","Provider":"IONOS"},{"Value":"eu-central-3","Help":"Berlin, Germany","Provider":"IONOS"},{"Value":"eu-central-4","Help":"Frankfurt, Germany","Provider":"IONOS"},{"Value":"eu-south-2","Help":"Logrono, Spain","Provider":"IONOS"},{"Value":"us-central-1","Help":"Lenexa, USA","Provider":"IONOS"},{"Value":"us-east-1","Help":"US East (N. Virginia)","Provider":"Neon,Petabox,Rabata"},{"Value":"us-east-2","Help":"US East (Ohio)","Provider":"Neon"},{"Value":"eu-central-1","Help":"Europe (Frankfurt)","Provider":"Neon,Petabox"},{"Value":"ap-southeast-1","Help":"Asia Pacific (Singapore)","Provider":"Neon,Petabox"},{"Value":"eu-west-2","Help":"Paris, France","Provider":"Outscale"},{"Value":"us-east-2","Help":"New Jersey, USA","Provider":"Outscale"},{"Value":"us-west-1","Help":"California, USA","Provider":"Outscale"},{"Value":"cloudgouv-eu-west-1","Help":"SecNumCloud, Paris, France","Provider":"Outscale"},{"Value":"ap-northeast-1","Help":"Tokyo, Japan","Provider":"Outscale"},{"Value":"gra","Help":"Gravelines, France","Provider":"OVHcloud"},{"Value":"rbx","Help":"Roubaix, France","Provider":"OVHcloud"},{"Value":"sbg","Help":"Strasbourg, France","Provider":"OVHcloud"},{"Value":"eu-west-par","Help":"Paris, France (3AZ)","Provider":"OVHcloud"},{"Value":"uk","Help":"London, United Kingdom","Provider":"OVHcloud"},{"Value":"waw","Help":"Warsaw, Poland","Provider":"OVHcloud"},{"Value":"bhs","Help":"Beauharnois, Canada","Provider":"OVHcloud"},{"Value":"ca-east-tor","Help":"Toronto, Canada","Provider":"OVHcloud"},{"Value":"sgp","Help":"Singapore","Provider":"OVHcloud"},{"Value":"ap-southeast-syd","Help":"Sydney, Australia","Provider":"OVHcloud"},{"Value":"ap-south-mum","Help":"Mumbai, India","Provider":"OVHcloud"},{"Value":"us-east-va","Help":"Vint Hill, Virginia, USA","Provider":"OVHcloud"},{"Value":"us-west-or","Help":"Hillsboro, Oregon, USA","Provider":"OVHcloud"},{"Value":"rbx-archive","Help":"Roubaix, France (Cold Archive)","Provider":"OVHcloud"},{"Value":"me-south-1","Help":"Middle East (Bahrain)","Provider":"Petabox"},{"Value":"sa-east-1","Help":"South America (São Paulo)","Provider":"Petabox"},{"Value":"cn-east-1","Help":"The default endpoint - a good choice if you are unsure.\nEast China Region 1.\nNeeds location constraint cn-east-1.","Provider":"Qiniu"},{"Value":"cn-east-2","Help":"East China Region 2.\nNeeds location constraint cn-east-2.","Provider":"Qiniu"},{"Value":"cn-north-1","Help":"North China Region 1.\nNeeds location constraint cn-north-1.","Provider":"Qiniu"},{"Value":"cn-south-1","Help":"South China Region 1.\nNeeds location constraint cn-south-1.","Provider":"Qiniu"},{"Value":"us-north-1","Help":"North America Region.\nNeeds location constraint us-north-1.","Provider":"Qiniu"},{"Value":"ap-southeast-1","Help":"Southeast Asia Region 1.\nNeeds location constraint ap-southeast-1.","Provider":"Qiniu"},{"Value":"ap-northeast-1","Help":"Northeast Asia Region 1.\nNeeds location constraint ap-northeast-1.","Provider":"Qiniu"},{"Value":"eu-west-1","Help":"EU (Ireland)","Provider":"Rabata"},{"Value":"eu-west-2","Help":"EU (London)","Provider":"Rabata"},{"Value":"global","Help":"Global CDN (All locations) Region","Provider":"RackCorp"},{"Value":"au","Help":"Australia (All states)","Provider":"RackCorp"},{"Value":"au-nsw","Help":"NSW (Australia) Region","Provider":"RackCorp"},{"Value":"au-qld","Help":"QLD (Australia) Region","Provider":"RackCorp"},{"Value":"au-vic","Help":"VIC (Australia) Region","Provider":"RackCorp"},{"Value":"au-wa","Help":"Perth (Australia) Region","Provider":"RackCorp"},{"Value":"ph","Help":"Manila (Philippines) Region","Provider":"RackCorp"},{"Value":"th","Help":"Bangkok (Thailand) Region","Provider":"RackCorp"},{"Value":"hk","Help":"HK (Hong Kong) Region","Provider":"RackCorp"},{"Value":"mn","Help":"Ulaanbaatar (Mongolia) Region","Provider":"RackCorp"},{"Value":"kg","Help":"Bishkek (Kyrgyzstan) Region","Provider":"RackCorp"},{"Value":"id","Help":"Jakarta (Indonesia) Region","Provider":"RackCorp"},{"Value":"jp","Help":"Tokyo (Japan) Region","Provider":"RackCorp"},{"Value":"sg","Help":"SG (Singapore) Region","Provider":"RackCorp"},{"Value":"de","Help":"Frankfurt (Germany) Region","Provider":"RackCorp"},{"Value":"us","Help":"USA (AnyCast) Region","Provider":"RackCorp"},{"Value":"us-east-1","Help":"New York (USA) Region","Provider":"RackCorp"},{"Value":"us-west-1","Help":"Freemont (USA) Region","Provider":"RackCorp"},{"Value":"nz","Help":"Auckland (New Zealand) Region","Provider":"RackCorp"},{"Value":"nl-ams","Help":"Amsterdam, The Netherlands","Provider":"Scaleway"},{"Value":"fr-par","Help":"Paris, France","Provider":"Scaleway"},{"Value":"pl-waw","Help":"Warsaw, Poland","Provider":"Scaleway"},{"Value":"it-mil","Help":"Milan, Italy","Provider":"Scaleway"},{"Value":"ru-1","Help":"St. Petersburg","Provider":"Selectel,Servercore"},{"Value":"ru-3","Help":"St. Petersburg","Provider":"Selectel"},{"Value":"ru-7","Help":"Moscow","Provider":"Selectel,Servercore"},{"Value":"gis-1","Help":"Moscow","Provider":"Selectel,Servercore"},{"Value":"kz-1","Help":"Kazakhstan","Provider":"Selectel"},{"Value":"uz-2","Help":"Uzbekistan","Provider":"Selectel"},{"Value":"uz-2","Help":"Tashkent, Uzbekistan","Provider":"Servercore"},{"Value":"kz-1","Help":"Almaty, Kazakhstan","Provider":"Servercore"},{"Value":"eu-001","Help":"Europe Region 1","Provider":"Synology"},{"Value":"eu-002","Help":"Europe Region 2","Provider":"Synology"},{"Value":"us-001","Help":"US Region 1","Provider":"Synology"},{"Value":"us-002","Help":"US Region 2","Provider":"Synology"},{"Value":"tw-001","Help":"Asia (Taiwan)","Provider":"Synology"},{"Value":"us-east-1","Help":"The default region.\nLeave location constraint empty.","Provider":"Zadara"},{"Value":"us-east-1","Help":"Indore, Madhya Pradesh, India","Provider":"Zata"},{"Value":"zero-fra1","Help":"Frankfurt 1","Provider":"ZeroServices"},{"Value":"zero-fra2","Help":"Frankfurt 2","Provider":"ZeroServices"},{"Value":"zero-eyl1","Help":"Eyl 1","Provider":"ZeroServices"}],"Exclusive":false},{"Name":"endpoint","Help":"Endpoint for S3 API.\n\nRequired when using an S3 clone.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"oss-accelerate.aliyuncs.com","Help":"Global Accelerate","Provider":"Alibaba"},{"Value":"oss-accelerate-overseas.aliyuncs.com","Help":"Global Accelerate (outside mainland China)","Provider":"Alibaba"},{"Value":"oss-cn-hangzhou.aliyuncs.com","Help":"East China 1 (Hangzhou)","Provider":"Alibaba"},{"Value":"oss-cn-shanghai.aliyuncs.com","Help":"East China 2 (Shanghai)","Provider":"Alibaba"},{"Value":"oss-cn-qingdao.aliyuncs.com","Help":"North China 1 (Qingdao)","Provider":"Alibaba"},{"Value":"oss-cn-beijing.aliyuncs.com","Help":"North China 2 (Beijing)","Provider":"Alibaba"},{"Value":"oss-cn-zhangjiakou.aliyuncs.com","Help":"North China 3 (Zhangjiakou)","Provider":"Alibaba"},{"Value":"oss-cn-huhehaote.aliyuncs.com","Help":"North China 5 (Hohhot)","Provider":"Alibaba"},{"Value":"oss-cn-wulanchabu.aliyuncs.com","Help":"North China 6 (Ulanqab)","Provider":"Alibaba"},{"Value":"oss-cn-shenzhen.aliyuncs.com","Help":"South China 1 (Shenzhen)","Provider":"Alibaba"},{"Value":"oss-cn-heyuan.aliyuncs.com","Help":"South China 2 (Heyuan)","Provider":"Alibaba"},{"Value":"oss-cn-guangzhou.aliyuncs.com","Help":"South China 3 (Guangzhou)","Provider":"Alibaba"},{"Value":"oss-cn-chengdu.aliyuncs.com","Help":"West China 1 (Chengdu)","Provider":"Alibaba"},{"Value":"oss-cn-hongkong.aliyuncs.com","Help":"Hong Kong (Hong Kong)","Provider":"Alibaba"},{"Value":"oss-us-west-1.aliyuncs.com","Help":"US West 1 (Silicon Valley)","Provider":"Alibaba"},{"Value":"oss-us-east-1.aliyuncs.com","Help":"US East 1 (Virginia)","Provider":"Alibaba"},{"Value":"oss-ap-southeast-1.aliyuncs.com","Help":"Southeast Asia Southeast 1 (Singapore)","Provider":"Alibaba"},{"Value":"oss-ap-southeast-2.aliyuncs.com","Help":"Asia Pacific Southeast 2 (Sydney)","Provider":"Alibaba"},{"Value":"oss-ap-southeast-3.aliyuncs.com","Help":"Southeast Asia Southeast 3 (Kuala Lumpur)","Provider":"Alibaba"},{"Value":"oss-ap-southeast-5.aliyuncs.com","Help":"Asia Pacific Southeast 5 (Jakarta)","Provider":"Alibaba"},{"Value":"oss-ap-northeast-1.aliyuncs.com","Help":"Asia Pacific Northeast 1 (Japan)","Provider":"Alibaba"},{"Value":"oss-ap-south-1.aliyuncs.com","Help":"Asia Pacific South 1 (Mumbai)","Provider":"Alibaba"},{"Value":"oss-eu-central-1.aliyuncs.com","Help":"Central Europe 1 (Frankfurt)","Provider":"Alibaba"},{"Value":"oss-eu-west-1.aliyuncs.com","Help":"West Europe (London)","Provider":"Alibaba"},{"Value":"oss-me-east-1.aliyuncs.com","Help":"Middle East 1 (Dubai)","Provider":"Alibaba"},{"Value":"s3.ir-thr-at1.arvanstorage.ir","Help":"The default endpoint - a good choice if you are unsure.\nTehran Iran (Simin)","Provider":"ArvanCloud"},{"Value":"s3.ir-tbz-sh1.arvanstorage.ir","Help":"Tabriz Iran (Shahriar)","Provider":"ArvanCloud"},{"Value":"s3.auto-drive.autonomys.xyz","Help":"Auto Drive mainnet S3 endpoint","Provider":"Autonomys"},{"Value":"hn.ss.bfcplatform.vn","Help":"Hanoi endpoint","Provider":"BizflyCloud"},{"Value":"hcm.ss.bfcplatform.vn","Help":"Ho Chi Minh endpoint","Provider":"BizflyCloud"},{"Value":"cellar-c2.services.clever-cloud.com","Help":"Paris, France","Provider":"Cellar"},{"Value":"eos-wuxi-1.cmecloud.cn","Help":"The default endpoint - a good choice if you are unsure.\nEast China (Suzhou)","Provider":"ChinaMobile"},{"Value":"eos-jinan-1.cmecloud.cn","Help":"East China (Jinan)","Provider":"ChinaMobile"},{"Value":"eos-ningbo-1.cmecloud.cn","Help":"East China (Hangzhou)","Provider":"ChinaMobile"},{"Value":"eos-shanghai-1.cmecloud.cn","Help":"East China (Shanghai-1)","Provider":"ChinaMobile"},{"Value":"eos-zhengzhou-1.cmecloud.cn","Help":"Central China (Zhengzhou)","Provider":"ChinaMobile"},{"Value":"eos-hunan-1.cmecloud.cn","Help":"Central China (Changsha-1)","Provider":"ChinaMobile"},{"Value":"eos-zhuzhou-1.cmecloud.cn","Help":"Central China (Changsha-2)","Provider":"ChinaMobile"},{"Value":"eos-guangzhou-1.cmecloud.cn","Help":"South China (Guangzhou-2)","Provider":"ChinaMobile"},{"Value":"eos-dongguan-1.cmecloud.cn","Help":"South China (Guangzhou-3)","Provider":"ChinaMobile"},{"Value":"eos-beijing-1.cmecloud.cn","Help":"North China (Beijing-1)","Provider":"ChinaMobile"},{"Value":"eos-beijing-2.cmecloud.cn","Help":"North China (Beijing-2)","Provider":"ChinaMobile"},{"Value":"eos-beijing-4.cmecloud.cn","Help":"North China (Beijing-3)","Provider":"ChinaMobile"},{"Value":"eos-huhehaote-1.cmecloud.cn","Help":"North China (Huhehaote)","Provider":"ChinaMobile"},{"Value":"eos-chengdu-1.cmecloud.cn","Help":"Southwest China (Chengdu)","Provider":"ChinaMobile"},{"Value":"eos-chongqing-1.cmecloud.cn","Help":"Southwest China (Chongqing)","Provider":"ChinaMobile"},{"Value":"eos-guiyang-1.cmecloud.cn","Help":"Southwest China (Guiyang)","Provider":"ChinaMobile"},{"Value":"eos-xian-1.cmecloud.cn","Help":"Nouthwest China (Xian)","Provider":"ChinaMobile"},{"Value":"eos-yunnan.cmecloud.cn","Help":"Yunnan China (Kunming)","Provider":"ChinaMobile"},{"Value":"eos-yunnan-2.cmecloud.cn","Help":"Yunnan China (Kunming-2)","Provider":"ChinaMobile"},{"Value":"eos-tianjin-1.cmecloud.cn","Help":"Tianjin China (Tianjin)","Provider":"ChinaMobile"},{"Value":"eos-jilin-1.cmecloud.cn","Help":"Jilin China (Changchun)","Provider":"ChinaMobile"},{"Value":"eos-hubei-1.cmecloud.cn","Help":"Hubei China (Xiangyan)","Provider":"ChinaMobile"},{"Value":"eos-jiangxi-1.cmecloud.cn","Help":"Jiangxi China (Nanchang)","Provider":"ChinaMobile"},{"Value":"eos-gansu-1.cmecloud.cn","Help":"Gansu China (Lanzhou)","Provider":"ChinaMobile"},{"Value":"eos-shanxi-1.cmecloud.cn","Help":"Shanxi China (Taiyuan)","Provider":"ChinaMobile"},{"Value":"eos-liaoning-1.cmecloud.cn","Help":"Liaoning China (Shenyang)","Provider":"ChinaMobile"},{"Value":"eos-hebei-1.cmecloud.cn","Help":"Hebei China (Shijiazhuang)","Provider":"ChinaMobile"},{"Value":"eos-fujian-1.cmecloud.cn","Help":"Fujian China (Xiamen)","Provider":"ChinaMobile"},{"Value":"eos-guangxi-1.cmecloud.cn","Help":"Guangxi China (Nanning)","Provider":"ChinaMobile"},{"Value":"eos-anhui-1.cmecloud.cn","Help":"Anhui China (Huainan)","Provider":"ChinaMobile"},{"Value":"s3.cubbit.eu","Help":"Cubbit DS3 Object Storage endpoint","Provider":"Cubbit"},{"Value":"s3.{tenant_name}.cubbit.eu","Help":"Multi-tenant endpoint - replace {tenant_name} with your actual tenant name. Do not select this directly","Provider":"Cubbit"},{"Value":"syd1.digitaloceanspaces.com","Help":"DigitalOcean Spaces Sydney 1","Provider":"DigitalOcean"},{"Value":"sfo3.digitaloceanspaces.com","Help":"DigitalOcean Spaces San Francisco 3","Provider":"DigitalOcean"},{"Value":"sfo2.digitaloceanspaces.com","Help":"DigitalOcean Spaces San Francisco 2","Provider":"DigitalOcean"},{"Value":"fra1.digitaloceanspaces.com","Help":"DigitalOcean Spaces Frankfurt 1","Provider":"DigitalOcean"},{"Value":"nyc3.digitaloceanspaces.com","Help":"DigitalOcean Spaces New York 3","Provider":"DigitalOcean"},{"Value":"ams3.digitaloceanspaces.com","Help":"DigitalOcean Spaces Amsterdam 3","Provider":"DigitalOcean"},{"Value":"sgp1.digitaloceanspaces.com","Help":"DigitalOcean Spaces Singapore 1","Provider":"DigitalOcean"},{"Value":"lon1.digitaloceanspaces.com","Help":"DigitalOcean Spaces London 1","Provider":"DigitalOcean"},{"Value":"tor1.digitaloceanspaces.com","Help":"DigitalOcean Spaces Toronto 1","Provider":"DigitalOcean"},{"Value":"blr1.digitaloceanspaces.com","Help":"DigitalOcean Spaces Bangalore 1","Provider":"DigitalOcean"},{"Value":"objects-us-east-1.dream.io","Help":"Dream Objects endpoint","Provider":"Dreamhost"},{"Value":"au-east-1.object.fastlystorage.app","Help":"AU East 1","Provider":"Fastly"},{"Value":"eu-central.object.fastlystorage.app","Help":"EU Central","Provider":"Fastly"},{"Value":"eu-central-1.object.fastlystorage.app","Help":"EU Central 1","Provider":"Fastly"},{"Value":"eu-south-1.object.fastlystorage.app","Help":"EU South 1","Provider":"Fastly"},{"Value":"eu-west-1.object.fastlystorage.app","Help":"EU West 1","Provider":"Fastly"},{"Value":"jp-central-1.object.fastlystorage.app","Help":"JP Central 1","Provider":"Fastly"},{"Value":"uk-east-1.object.fastlystorage.app","Help":"UK East 1","Provider":"Fastly"},{"Value":"us-central-1.object.fastlystorage.app","Help":"US Central 1","Provider":"Fastly"},{"Value":"us-east.object.fastlystorage.app","Help":"US East","Provider":"Fastly"},{"Value":"us-east-1.object.fastlystorage.app","Help":"US East 1","Provider":"Fastly"},{"Value":"us-west.object.fastlystorage.app","Help":"US West","Provider":"Fastly"},{"Value":"us-west-1.object.fastlystorage.app","Help":"US West 1","Provider":"Fastly"},{"Value":"s5lu.com","Help":"Global FileLu S5 endpoint","Provider":"FileLu"},{"Value":"us.s5lu.com","Help":"North America (US-East) region endpoint","Provider":"FileLu"},{"Value":"eu.s5lu.com","Help":"Europe (EU-Central) region endpoint","Provider":"FileLu"},{"Value":"ap.s5lu.com","Help":"Asia Pacific (AP-Southeast) region endpoint","Provider":"FileLu"},{"Value":"me.s5lu.com","Help":"Middle East (ME-Central) region endpoint","Provider":"FileLu"},{"Value":"https://storage.googleapis.com","Help":"Google Cloud Storage endpoint","Provider":"GCS"},{"Value":"hel1.your-objectstorage.com","Help":"Helsinki","Provider":"Hetzner"},{"Value":"fsn1.your-objectstorage.com","Help":"Falkenstein","Provider":"Hetzner"},{"Value":"nbg1.your-objectstorage.com","Help":"Nuremberg","Provider":"Hetzner"},{"Value":"obs.af-north-1.myhuaweicloud.com","Help":"AF-Cairo","Provider":"HuaweiOBS"},{"Value":"obs.af-south-1.myhuaweicloud.com","Help":"AF-Johannesburg","Provider":"HuaweiOBS"},{"Value":"obs.ap-southeast-1.myhuaweicloud.com","Help":"CN-Hong Kong","Provider":"HuaweiOBS"},{"Value":"obs.ap-southeast-2.myhuaweicloud.com","Help":"AP-Bangkok","Provider":"HuaweiOBS"},{"Value":"obs.ap-southeast-3.myhuaweicloud.com","Help":"AP-Singapore","Provider":"HuaweiOBS"},{"Value":"obs.ap-southeast-4.myhuaweicloud.com","Help":"AP-Jakarta","Provider":"HuaweiOBS"},{"Value":"obs.ap-southeast-5.myhuaweicloud.com","Help":"AP-Manila","Provider":"HuaweiOBS"},{"Value":"obs.cn-east-2.myhuaweicloud.com","Help":"CN East-Shanghai2","Provider":"HuaweiOBS"},{"Value":"obs.cn-east-3.myhuaweicloud.com","Help":"CN East-Shanghai1","Provider":"HuaweiOBS"},{"Value":"obs.cn-east-4.myhuaweicloud.com","Help":"CN East-Qingdao","Provider":"HuaweiOBS"},{"Value":"obs.cn-east-5.myhuaweicloud.com","Help":"CN East-Suzhou","Provider":"HuaweiOBS"},{"Value":"obs.cn-north-1.myhuaweicloud.com","Help":"CN North-Beijing1","Provider":"HuaweiOBS"},{"Value":"obs.cn-north-2.myhuaweicloud.com","Help":"CN North-Beijing2","Provider":"HuaweiOBS"},{"Value":"obs.cn-north-4.myhuaweicloud.com","Help":"CN North-Beijing4","Provider":"HuaweiOBS"},{"Value":"obs.cn-north-9.myhuaweicloud.com","Help":"CN North-Ulanqab","Provider":"HuaweiOBS"},{"Value":"obs.cn-north-11.myhuaweicloud.com","Help":"CN North-Hebei","Provider":"HuaweiOBS"},{"Value":"obs.cn-north-12.myhuaweicloud.com","Help":"CN North-Hohhot","Provider":"HuaweiOBS"},{"Value":"obs.cn-south-1.myhuaweicloud.com","Help":"CN South-Guangzhou","Provider":"HuaweiOBS"},{"Value":"obs.cn-south-2.myhuaweicloud.com","Help":"CN South-Shenzhen","Provider":"HuaweiOBS"},{"Value":"obs.cn-south-4.myhuaweicloud.com","Help":"CN South-Guangzhou-InvitationOnly","Provider":"HuaweiOBS"},{"Value":"obs.cn-southwest-2.myhuaweicloud.com","Help":"CN Southwest-Guiyang1","Provider":"HuaweiOBS"},{"Value":"obs.cn-southwest-3.myhuaweicloud.com","Help":"CN Southwest-Chongqing","Provider":"HuaweiOBS"},{"Value":"obs.eu-west-101.myhuaweicloud.eu","Help":"EU-Dublin","Provider":"HuaweiOBS"},{"Value":"obs.la-north-2.myhuaweicloud.com","Help":"LA-Mexico City2","Provider":"HuaweiOBS"},{"Value":"obs.la-south-2.myhuaweicloud.com","Help":"LA-Santiago","Provider":"HuaweiOBS"},{"Value":"obs.me-east-1.myhuaweicloud.com","Help":"ME-Riyadh","Provider":"HuaweiOBS"},{"Value":"obs.na-mexico-1.myhuaweicloud.com","Help":"LA-Mexico City1","Provider":"HuaweiOBS"},{"Value":"obs.ru-northwest-2.myhuaweicloud.com","Help":"RU-Moscow2","Provider":"HuaweiOBS"},{"Value":"obs.sa-argentina-1.myhuaweicloud.com","Help":"LA-Buenos Aires1","Provider":"HuaweiOBS"},{"Value":"obs.sa-brazil-1.myhuaweicloud.com","Help":"LA-Sao Paulo1","Provider":"HuaweiOBS"},{"Value":"obs.sa-chile-1.myhuaweicloud.com","Help":"LA-Santiago2","Provider":"HuaweiOBS"},{"Value":"obs.sa-peru-1.myhuaweicloud.com","Help":"LA-Lima1","Provider":"HuaweiOBS"},{"Value":"obs.tr-west-1.myhuaweicloud.com","Help":"TR-Istanbul","Provider":"HuaweiOBS"},{"Value":"s3.us.cloud-object-storage.appdomain.cloud","Help":"US Cross Region Endpoint","Provider":"IBMCOS"},{"Value":"s3.dal.us.cloud-object-storage.appdomain.cloud","Help":"US Cross Region Dallas Endpoint","Provider":"IBMCOS"},{"Value":"s3.wdc.us.cloud-object-storage.appdomain.cloud","Help":"US Cross Region Washington DC Endpoint","Provider":"IBMCOS"},{"Value":"s3.sjc.us.cloud-object-storage.appdomain.cloud","Help":"US Cross Region San Jose Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.us.cloud-object-storage.appdomain.cloud","Help":"US Cross Region Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.dal.us.cloud-object-storage.appdomain.cloud","Help":"US Cross Region Dallas Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.wdc.us.cloud-object-storage.appdomain.cloud","Help":"US Cross Region Washington DC Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.sjc.us.cloud-object-storage.appdomain.cloud","Help":"US Cross Region San Jose Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.us-east.cloud-object-storage.appdomain.cloud","Help":"US Region East Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.us-east.cloud-object-storage.appdomain.cloud","Help":"US Region East Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.us-south.cloud-object-storage.appdomain.cloud","Help":"US Region South Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.us-south.cloud-object-storage.appdomain.cloud","Help":"US Region South Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.eu.cloud-object-storage.appdomain.cloud","Help":"EU Cross Region Endpoint","Provider":"IBMCOS"},{"Value":"s3.fra.eu.cloud-object-storage.appdomain.cloud","Help":"EU Cross Region Frankfurt Endpoint","Provider":"IBMCOS"},{"Value":"s3.mil.eu.cloud-object-storage.appdomain.cloud","Help":"EU Cross Region Milan Endpoint","Provider":"IBMCOS"},{"Value":"s3.ams.eu.cloud-object-storage.appdomain.cloud","Help":"EU Cross Region Amsterdam Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.eu.cloud-object-storage.appdomain.cloud","Help":"EU Cross Region Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.fra.eu.cloud-object-storage.appdomain.cloud","Help":"EU Cross Region Frankfurt Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.mil.eu.cloud-object-storage.appdomain.cloud","Help":"EU Cross Region Milan Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.ams.eu.cloud-object-storage.appdomain.cloud","Help":"EU Cross Region Amsterdam Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.eu-gb.cloud-object-storage.appdomain.cloud","Help":"Great Britain Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.eu-gb.cloud-object-storage.appdomain.cloud","Help":"Great Britain Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.eu-de.cloud-object-storage.appdomain.cloud","Help":"EU Region DE Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.eu-de.cloud-object-storage.appdomain.cloud","Help":"EU Region DE Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.ap.cloud-object-storage.appdomain.cloud","Help":"APAC Cross Regional Endpoint","Provider":"IBMCOS"},{"Value":"s3.tok.ap.cloud-object-storage.appdomain.cloud","Help":"APAC Cross Regional Tokyo Endpoint","Provider":"IBMCOS"},{"Value":"s3.hkg.ap.cloud-object-storage.appdomain.cloud","Help":"APAC Cross Regional Hong Kong Endpoint","Provider":"IBMCOS"},{"Value":"s3.seo.ap.cloud-object-storage.appdomain.cloud","Help":"APAC Cross Regional Seoul Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.ap.cloud-object-storage.appdomain.cloud","Help":"APAC Cross Regional Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.tok.ap.cloud-object-storage.appdomain.cloud","Help":"APAC Cross Regional Tokyo Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.hkg.ap.cloud-object-storage.appdomain.cloud","Help":"APAC Cross Regional Hong Kong Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.seo.ap.cloud-object-storage.appdomain.cloud","Help":"APAC Cross Regional Seoul Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.jp-tok.cloud-object-storage.appdomain.cloud","Help":"APAC Region Japan Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.jp-tok.cloud-object-storage.appdomain.cloud","Help":"APAC Region Japan Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.au-syd.cloud-object-storage.appdomain.cloud","Help":"APAC Region Australia Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.au-syd.cloud-object-storage.appdomain.cloud","Help":"APAC Region Australia Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.ams03.cloud-object-storage.appdomain.cloud","Help":"Amsterdam Single Site Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.ams03.cloud-object-storage.appdomain.cloud","Help":"Amsterdam Single Site Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.che01.cloud-object-storage.appdomain.cloud","Help":"Chennai Single Site Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.che01.cloud-object-storage.appdomain.cloud","Help":"Chennai Single Site Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.mel01.cloud-object-storage.appdomain.cloud","Help":"Melbourne Single Site Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.mel01.cloud-object-storage.appdomain.cloud","Help":"Melbourne Single Site Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.osl01.cloud-object-storage.appdomain.cloud","Help":"Oslo Single Site Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.osl01.cloud-object-storage.appdomain.cloud","Help":"Oslo Single Site Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.tor01.cloud-object-storage.appdomain.cloud","Help":"Toronto Single Site Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.tor01.cloud-object-storage.appdomain.cloud","Help":"Toronto Single Site Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.seo01.cloud-object-storage.appdomain.cloud","Help":"Seoul Single Site Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.seo01.cloud-object-storage.appdomain.cloud","Help":"Seoul Single Site Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.mon01.cloud-object-storage.appdomain.cloud","Help":"Montreal Single Site Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.mon01.cloud-object-storage.appdomain.cloud","Help":"Montreal Single Site Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.mex01.cloud-object-storage.appdomain.cloud","Help":"Mexico Single Site Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.mex01.cloud-object-storage.appdomain.cloud","Help":"Mexico Single Site Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.sjc04.cloud-object-storage.appdomain.cloud","Help":"San Jose Single Site Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.sjc04.cloud-object-storage.appdomain.cloud","Help":"San Jose Single Site Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.mil01.cloud-object-storage.appdomain.cloud","Help":"Milan Single Site Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.mil01.cloud-object-storage.appdomain.cloud","Help":"Milan Single Site Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.hkg02.cloud-object-storage.appdomain.cloud","Help":"Hong Kong Single Site Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.hkg02.cloud-object-storage.appdomain.cloud","Help":"Hong Kong Single Site Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.par01.cloud-object-storage.appdomain.cloud","Help":"Paris Single Site Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.par01.cloud-object-storage.appdomain.cloud","Help":"Paris Single Site Private Endpoint","Provider":"IBMCOS"},{"Value":"s3.sng01.cloud-object-storage.appdomain.cloud","Help":"Singapore Single Site Endpoint","Provider":"IBMCOS"},{"Value":"s3.private.sng01.cloud-object-storage.appdomain.cloud","Help":"Singapore Single Site Private Endpoint","Provider":"IBMCOS"},{"Value":"eu-central-2.storage.impossibleapi.net","Help":"Frankfurt, Germany","Provider":"ImpossibleCloud"},{"Value":"eu-west-1.storage.impossibleapi.net","Help":"Amsterdam, Netherlands","Provider":"ImpossibleCloud"},{"Value":"eu-west-2.storage.impossibleapi.net","Help":"London, UK","Provider":"ImpossibleCloud"},{"Value":"eu-west-3.storage.impossibleapi.net","Help":"Paris, France","Provider":"ImpossibleCloud"},{"Value":"eu-east-1.storage.impossibleapi.net","Help":"Poznań, Poland","Provider":"ImpossibleCloud"},{"Value":"eu-north-1.storage.impossibleapi.net","Help":"Copenhagen, Denmark","Provider":"ImpossibleCloud"},{"Value":"us-east-1.storage.impossibleapi.net","Help":"New York, USA","Provider":"ImpossibleCloud"},{"Value":"s3.swiss-backup01.infomaniak.com","Help":"Swiss Backup Location 01","Provider":"Infomaniak"},{"Value":"s3.swiss-backup02.infomaniak.com","Help":"Swiss Backup Location 02","Provider":"Infomaniak"},{"Value":"s3.swiss-backup03.infomaniak.com","Help":"Swiss Backup Location 03","Provider":"Infomaniak"},{"Value":"s3.swiss-backup04.infomaniak.com","Help":"Swiss Backup Location 04","Provider":"Infomaniak"},{"Value":"de-fra.i3storage.com","Help":"Frankfurt, Germany","Provider":"Intercolo"},{"Value":"s3.eu-central-1.ionoscloud.com","Help":"Frankfurt, Germany","Provider":"IONOS"},{"Value":"s3.eu-central-2.ionoscloud.com","Help":"Berlin, Germany","Provider":"IONOS"},{"Value":"s3.eu-central-3.ionoscloud.com","Help":"Berlin, Germany","Provider":"IONOS"},{"Value":"s3.eu-central-4.ionoscloud.com","Help":"Frankfurt, Germany","Provider":"IONOS"},{"Value":"s3.eu-south-2.ionoscloud.com","Help":"Logrono, Spain","Provider":"IONOS"},{"Value":"s3.us-central-1.ionoscloud.com","Help":"Lenexa, USA","Provider":"IONOS"},{"Value":"s3.leviia.com","Help":"The default endpoint\nLeviia","Provider":"Leviia"},{"Value":"storage.iran.liara.space","Help":"The default endpoint\nIran","Provider":"Liara"},{"Value":"nl-ams-1.linodeobjects.com","Help":"Amsterdam, NL (nl-ams-1)","Provider":"Linode"},{"Value":"us-southeast-1.linodeobjects.com","Help":"Atlanta, GA, US (us-southeast-1)","Provider":"Linode"},{"Value":"in-maa-1.linodeobjects.com","Help":"Chennai, IN (in-maa-1)","Provider":"Linode"},{"Value":"us-ord-1.linodeobjects.com","Help":"Chicago, IL, US (us-ord-1)","Provider":"Linode"},{"Value":"eu-central-1.linodeobjects.com","Help":"Frankfurt, DE (eu-central-1)","Provider":"Linode"},{"Value":"id-cgk-1.linodeobjects.com","Help":"Jakarta, ID (id-cgk-1)","Provider":"Linode"},{"Value":"gb-lon-1.linodeobjects.com","Help":"London 2, UK (gb-lon-1)","Provider":"Linode"},{"Value":"us-lax-1.linodeobjects.com","Help":"Los Angeles, CA, US (us-lax-1)","Provider":"Linode"},{"Value":"es-mad-1.linodeobjects.com","Help":"Madrid, ES (es-mad-1)","Provider":"Linode"},{"Value":"us-mia-1.linodeobjects.com","Help":"Miami, FL, US (us-mia-1)","Provider":"Linode"},{"Value":"it-mil-1.linodeobjects.com","Help":"Milan, IT (it-mil-1)","Provider":"Linode"},{"Value":"us-east-1.linodeobjects.com","Help":"Newark, NJ, US (us-east-1)","Provider":"Linode"},{"Value":"jp-osa-1.linodeobjects.com","Help":"Osaka, JP (jp-osa-1)","Provider":"Linode"},{"Value":"fr-par-1.linodeobjects.com","Help":"Paris, FR (fr-par-1)","Provider":"Linode"},{"Value":"br-gru-1.linodeobjects.com","Help":"Sao Paulo, BR (br-gru-1)","Provider":"Linode"},{"Value":"us-sea-1.linodeobjects.com","Help":"Seattle, WA, US (us-sea-1)","Provider":"Linode"},{"Value":"ap-south-1.linodeobjects.com","Help":"Singapore, SG (ap-south-1)","Provider":"Linode"},{"Value":"sg-sin-1.linodeobjects.com","Help":"Singapore 2, SG (sg-sin-1)","Provider":"Linode"},{"Value":"se-sto-1.linodeobjects.com","Help":"Stockholm, SE (se-sto-1)","Provider":"Linode"},{"Value":"jp-tyo-1.linodeobjects.com","Help":"Tokyo 3, JP (jp-tyo-1)","Provider":"Linode"},{"Value":"us-iad-10.linodeobjects.com","Help":"Washington, DC, US (us-iad-10)","Provider":"Linode"},{"Value":"s3.us-west-1.{account_name}.lyve.seagate.com","Help":"US West 1 - California","Provider":"LyveCloud"},{"Value":"s3.eu-west-1.{account_name}.lyve.seagate.com","Help":"EU West 1 - Ireland","Provider":"LyveCloud"},{"Value":"br-se1.magaluobjects.com","Help":"São Paulo, SP (BR), br-se1","Provider":"Magalu"},{"Value":"br-ne1.magaluobjects.com","Help":"Fortaleza, CE (BR), br-ne1","Provider":"Magalu"},{"Value":"s3.eu-luxembourg-1.megas4.com","Help":"Mega S4 Luxembourg 1","Provider":"Mega"},{"Value":"s3.eu-luxembourg-2.megas4.com","Help":"Mega S4 Luxembourg 2","Provider":"Mega"},{"Value":"s3.eu-amsterdam-1.megas4.com","Help":"Mega S4 Amsterdam 1","Provider":"Mega"},{"Value":"s3.eu-amsterdam-2.megas4.com","Help":"Mega S4 Amsterdam 2","Provider":"Mega"},{"Value":"s3.eu-paris-1.megas4.com","Help":"Mega S4 Paris 1","Provider":"Mega"},{"Value":"s3.eu-paris-2.megas4.com","Help":"Mega S4 Paris 2","Provider":"Mega"},{"Value":"s3.eu-barcelona-1.megas4.com","Help":"Mega S4 Barcelona 1","Provider":"Mega"},{"Value":"s3.eu-barcelona-2.megas4.com","Help":"Mega S4 Barcelona 2","Provider":"Mega"},{"Value":"s3.ca-montreal-1.megas4.com","Help":"Mega S4 Montreal 1","Provider":"Mega"},{"Value":"s3.ca-montreal-2.megas4.com","Help":"Mega S4 Montreal 2","Provider":"Mega"},{"Value":"s3.ca-vancouver-1.megas4.com","Help":"Mega S4 Vancouver 1","Provider":"Mega"},{"Value":"s3.ca-vancouver-2.megas4.com","Help":"Mega S4 Vancouver 2","Provider":"Mega"},{"Value":"s3.ap-tokyo-1.megas4.com","Help":"Mega S4 Tokyo 1","Provider":"Mega"},{"Value":"s3.ap-tokyo-2.megas4.com","Help":"Mega S4 Tokyo 2","Provider":"Mega"},{"Value":"oos.eu-west-2.outscale.com","Help":"Outscale EU West 2 (Paris)","Provider":"Outscale"},{"Value":"oos.us-east-2.outscale.com","Help":"Outscale US east 2 (New Jersey)","Provider":"Outscale"},{"Value":"oos.us-west-1.outscale.com","Help":"Outscale EU West 1 (California)","Provider":"Outscale"},{"Value":"oos.cloudgouv-eu-west-1.outscale.com","Help":"Outscale SecNumCloud (Paris)","Provider":"Outscale"},{"Value":"oos.ap-northeast-1.outscale.com","Help":"Outscale AP Northeast 1 (Japan)","Provider":"Outscale"},{"Value":"s3.gra.io.cloud.ovh.net","Help":"OVHcloud Gravelines, France","Provider":"OVHcloud"},{"Value":"s3.rbx.io.cloud.ovh.net","Help":"OVHcloud Roubaix, France","Provider":"OVHcloud"},{"Value":"s3.sbg.io.cloud.ovh.net","Help":"OVHcloud Strasbourg, France","Provider":"OVHcloud"},{"Value":"s3.eu-west-par.io.cloud.ovh.net","Help":"OVHcloud Paris, France (3AZ)","Provider":"OVHcloud"},{"Value":"s3.de.io.cloud.ovh.net","Help":"OVHcloud Frankfurt, Germany","Provider":"OVHcloud"},{"Value":"s3.uk.io.cloud.ovh.net","Help":"OVHcloud London, United Kingdom","Provider":"OVHcloud"},{"Value":"s3.waw.io.cloud.ovh.net","Help":"OVHcloud Warsaw, Poland","Provider":"OVHcloud"},{"Value":"s3.bhs.io.cloud.ovh.net","Help":"OVHcloud Beauharnois, Canada","Provider":"OVHcloud"},{"Value":"s3.ca-east-tor.io.cloud.ovh.net","Help":"OVHcloud Toronto, Canada","Provider":"OVHcloud"},{"Value":"s3.sgp.io.cloud.ovh.net","Help":"OVHcloud Singapore","Provider":"OVHcloud"},{"Value":"s3.ap-southeast-syd.io.cloud.ovh.net","Help":"OVHcloud Sydney, Australia","Provider":"OVHcloud"},{"Value":"s3.ap-south-mum.io.cloud.ovh.net","Help":"OVHcloud Mumbai, India","Provider":"OVHcloud"},{"Value":"s3.us-east-va.io.cloud.ovh.us","Help":"OVHcloud Vint Hill, Virginia, USA","Provider":"OVHcloud"},{"Value":"s3.us-west-or.io.cloud.ovh.us","Help":"OVHcloud Hillsboro, Oregon, USA","Provider":"OVHcloud"},{"Value":"s3.rbx-archive.io.cloud.ovh.net","Help":"OVHcloud Roubaix, France (Cold Archive)","Provider":"OVHcloud"},{"Value":"s3.petabox.io","Help":"US East (N. Virginia)","Provider":"Petabox"},{"Value":"s3.us-east-1.petabox.io","Help":"US East (N. Virginia)","Provider":"Petabox"},{"Value":"s3.eu-central-1.petabox.io","Help":"Europe (Frankfurt)","Provider":"Petabox"},{"Value":"s3.ap-southeast-1.petabox.io","Help":"Asia Pacific (Singapore)","Provider":"Petabox"},{"Value":"s3.me-south-1.petabox.io","Help":"Middle East (Bahrain)","Provider":"Petabox"},{"Value":"s3.sa-east-1.petabox.io","Help":"South America (São Paulo)","Provider":"Petabox"},{"Value":"s3-cn-east-1.qiniucs.com","Help":"East China Endpoint 1","Provider":"Qiniu"},{"Value":"s3-cn-east-2.qiniucs.com","Help":"East China Endpoint 2","Provider":"Qiniu"},{"Value":"s3-cn-north-1.qiniucs.com","Help":"North China Endpoint 1","Provider":"Qiniu"},{"Value":"s3-cn-south-1.qiniucs.com","Help":"South China Endpoint 1","Provider":"Qiniu"},{"Value":"s3-us-north-1.qiniucs.com","Help":"North America Endpoint 1","Provider":"Qiniu"},{"Value":"s3-ap-southeast-1.qiniucs.com","Help":"Southeast Asia Endpoint 1","Provider":"Qiniu"},{"Value":"s3-ap-northeast-1.qiniucs.com","Help":"Northeast Asia Endpoint 1","Provider":"Qiniu"},{"Value":"s3.us-east-1.rabata.io","Help":"US East (N. Virginia)","Provider":"Rabata"},{"Value":"s3.eu-west-1.rabata.io","Help":"EU West (Ireland)","Provider":"Rabata"},{"Value":"s3.eu-west-2.rabata.io","Help":"EU West (London)","Provider":"Rabata"},{"Value":"s3.rackcorp.com","Help":"Global (AnyCast) Endpoint","Provider":"RackCorp"},{"Value":"au.s3.rackcorp.com","Help":"Australia (Anycast) Endpoint","Provider":"RackCorp"},{"Value":"au-nsw.s3.rackcorp.com","Help":"Sydney (Australia) Endpoint","Provider":"RackCorp"},{"Value":"au-qld.s3.rackcorp.com","Help":"Brisbane (Australia) Endpoint","Provider":"RackCorp"},{"Value":"au-vic.s3.rackcorp.com","Help":"Melbourne (Australia) Endpoint","Provider":"RackCorp"},{"Value":"au-wa.s3.rackcorp.com","Help":"Perth (Australia) Endpoint","Provider":"RackCorp"},{"Value":"ph.s3.rackcorp.com","Help":"Manila (Philippines) Endpoint","Provider":"RackCorp"},{"Value":"th.s3.rackcorp.com","Help":"Bangkok (Thailand) Endpoint","Provider":"RackCorp"},{"Value":"hk.s3.rackcorp.com","Help":"HK (Hong Kong) Endpoint","Provider":"RackCorp"},{"Value":"mn.s3.rackcorp.com","Help":"Ulaanbaatar (Mongolia) Endpoint","Provider":"RackCorp"},{"Value":"kg.s3.rackcorp.com","Help":"Bishkek (Kyrgyzstan) Endpoint","Provider":"RackCorp"},{"Value":"id.s3.rackcorp.com","Help":"Jakarta (Indonesia) Endpoint","Provider":"RackCorp"},{"Value":"jp.s3.rackcorp.com","Help":"Tokyo (Japan) Endpoint","Provider":"RackCorp"},{"Value":"sg.s3.rackcorp.com","Help":"SG (Singapore) Endpoint","Provider":"RackCorp"},{"Value":"de.s3.rackcorp.com","Help":"Frankfurt (Germany) Endpoint","Provider":"RackCorp"},{"Value":"us.s3.rackcorp.com","Help":"USA (AnyCast) Endpoint","Provider":"RackCorp"},{"Value":"us-east-1.s3.rackcorp.com","Help":"New York (USA) Endpoint","Provider":"RackCorp"},{"Value":"us-west-1.s3.rackcorp.com","Help":"Freemont (USA) Endpoint","Provider":"RackCorp"},{"Value":"nz.s3.rackcorp.com","Help":"Auckland (New Zealand) Endpoint","Provider":"RackCorp"},{"Value":"s3-gw1.relaix.net","Help":"Aachen-1, Germany","Provider":"RelAix"},{"Value":"s3-gw2.relaix.net","Help":"Aachen-2, Germany","Provider":"RelAix"},{"Value":"s3.nl-ams.scw.cloud","Help":"Amsterdam Endpoint","Provider":"Scaleway"},{"Value":"s3.fr-par.scw.cloud","Help":"Paris Endpoint","Provider":"Scaleway"},{"Value":"s3.pl-waw.scw.cloud","Help":"Warsaw Endpoint","Provider":"Scaleway"},{"Value":"s3.it-mil.scw.cloud","Help":"Milan Endpoint","Provider":"Scaleway"},{"Value":"localhost:8333","Help":"SeaweedFS S3 localhost","Provider":"SeaweedFS"},{"Value":"s3.ru-1.storage.selcloud.ru","Help":"St. Petersburg","Provider":"Selectel"},{"Value":"s3.ru-3.storage.selcloud.ru","Help":"St. Petersburg","Provider":"Selectel"},{"Value":"s3.ru-7.storage.selcloud.ru","Help":"Moscow","Provider":"Selectel,Servercore"},{"Value":"s3.gis-1.storage.selcloud.ru","Help":"Moscow","Provider":"Selectel,Servercore"},{"Value":"s3.kz-1.storage.selcloud.ru","Help":"Kazakhstan","Provider":"Selectel"},{"Value":"s3.uz-2.storage.selcloud.ru","Help":"Uzbekistan","Provider":"Selectel"},{"Value":"s3.ru-1.storage.selcloud.ru","Help":"Saint Petersburg","Provider":"Servercore"},{"Value":"s3.uz-2.srvstorage.uz","Help":"Tashkent, Uzbekistan","Provider":"Servercore"},{"Value":"s3.kz-1.srvstorage.kz","Help":"Almaty, Kazakhstan","Provider":"Servercore"},{"Value":"gateway.storjshare.io","Help":"Global Hosted Gateway","Provider":"Storj"},{"Value":"eu-001.s3.synologyc2.net","Help":"EU Endpoint 1","Provider":"Synology"},{"Value":"eu-002.s3.synologyc2.net","Help":"EU Endpoint 2","Provider":"Synology"},{"Value":"us-001.s3.synologyc2.net","Help":"US Endpoint 1","Provider":"Synology"},{"Value":"us-002.s3.synologyc2.net","Help":"US Endpoint 2","Provider":"Synology"},{"Value":"tw-001.s3.synologyc2.net","Help":"TW Endpoint 1","Provider":"Synology"},{"Value":"cos.ap-beijing.myqcloud.com","Help":"Beijing Region","Provider":"TencentCOS"},{"Value":"cos.ap-nanjing.myqcloud.com","Help":"Nanjing Region","Provider":"TencentCOS"},{"Value":"cos.ap-shanghai.myqcloud.com","Help":"Shanghai Region","Provider":"TencentCOS"},{"Value":"cos.ap-guangzhou.myqcloud.com","Help":"Guangzhou Region","Provider":"TencentCOS"},{"Value":"cos.ap-chengdu.myqcloud.com","Help":"Chengdu Region","Provider":"TencentCOS"},{"Value":"cos.ap-chongqing.myqcloud.com","Help":"Chongqing Region","Provider":"TencentCOS"},{"Value":"cos.ap-hongkong.myqcloud.com","Help":"Hong Kong (China) Region","Provider":"TencentCOS"},{"Value":"cos.ap-singapore.myqcloud.com","Help":"Singapore Region","Provider":"TencentCOS"},{"Value":"cos.ap-mumbai.myqcloud.com","Help":"Mumbai Region","Provider":"TencentCOS"},{"Value":"cos.ap-seoul.myqcloud.com","Help":"Seoul Region","Provider":"TencentCOS"},{"Value":"cos.ap-bangkok.myqcloud.com","Help":"Bangkok Region","Provider":"TencentCOS"},{"Value":"cos.ap-tokyo.myqcloud.com","Help":"Tokyo Region","Provider":"TencentCOS"},{"Value":"cos.na-siliconvalley.myqcloud.com","Help":"Silicon Valley Region","Provider":"TencentCOS"},{"Value":"cos.na-ashburn.myqcloud.com","Help":"Virginia Region","Provider":"TencentCOS"},{"Value":"cos.na-toronto.myqcloud.com","Help":"Toronto Region","Provider":"TencentCOS"},{"Value":"cos.eu-frankfurt.myqcloud.com","Help":"Frankfurt Region","Provider":"TencentCOS"},{"Value":"cos.eu-moscow.myqcloud.com","Help":"Moscow Region","Provider":"TencentCOS"},{"Value":"cos.accelerate.myqcloud.com","Help":"Use Tencent COS Accelerate Endpoint","Provider":"TencentCOS"},{"Value":"s3-cn-bj.ufileos.com","Help":"North China (Beijing 2)","Provider":"US3"},{"Value":"s3-cn-wlcb.ufileos.com","Help":"North China (Ulanqab)","Provider":"US3"},{"Value":"s3-cn-sh2.ufileos.com","Help":"Shanghai","Provider":"US3"},{"Value":"s3-cn-gd.ufileos.com","Help":"South China (Guangzhou)","Provider":"US3"},{"Value":"s3-hk.ufileos.com","Help":"Hongkong","Provider":"US3"},{"Value":"s3-us-ca.ufileos.com","Help":"United States (Los Angeles)","Provider":"US3"},{"Value":"s3-sg.ufileos.com","Help":"Singapore","Provider":"US3"},{"Value":"s3-idn-jakarta.ufileos.com","Help":"Indonesia (Jakarta)","Provider":"US3"},{"Value":"s3-tw-tp.ufileos.com","Help":"Taiwan (Taipei)","Provider":"US3"},{"Value":"s3-afr-nigeria.ufileos.com","Help":"Nigeria (Lagos)","Provider":"US3"},{"Value":"s3-bra-saopaulo.ufileos.com","Help":"Brazil (São Paulo)","Provider":"US3"},{"Value":"s3-uae-dubai.ufileos.com","Help":"United Arab Emirates (Dubai)","Provider":"US3"},{"Value":"s3-ge-fra.ufileos.com","Help":"Germany (Frankfurt)","Provider":"US3"},{"Value":"s3-vn-sng.ufileos.com","Help":"Vietnam (Ho Chi Minh City)","Provider":"US3"},{"Value":"s3-us-ws.ufileos.com","Help":"United States (Washington)","Provider":"US3"},{"Value":"s3-ind-mumbai.ufileos.com","Help":"India (Mumbai)","Provider":"US3"},{"Value":"s3-kr-seoul.ufileos.com","Help":"Seoul (South Korea)","Provider":"US3"},{"Value":"s3-jpn-tky.ufileos.com","Help":"Japan (Tokyo)","Provider":"US3"},{"Value":"s3-th-bkk.ufileos.com","Help":"Bangkok (Thailand)","Provider":"US3"},{"Value":"s3-uk-london.ufileos.com","Help":"United Kingdom (London)","Provider":"US3"},{"Value":"s3-rus-mosc.ufileos.com","Help":"Russia (Moscow)","Provider":"US3"},{"Value":"s3-cn-guiyang1.ufileos.com","Help":"Guiyang 1","Provider":"US3"},{"Value":"s3-pk-khi.ufileos.com","Help":"Pakistan","Provider":"US3"},{"Value":"s3.wasabisys.com","Help":"Wasabi US East 1 (N. Virginia)","Provider":"Wasabi"},{"Value":"s3.us-east-2.wasabisys.com","Help":"Wasabi US East 2 (N. Virginia)","Provider":"Wasabi"},{"Value":"s3.us-central-1.wasabisys.com","Help":"Wasabi US Central 1 (Texas)","Provider":"Wasabi"},{"Value":"s3.us-west-1.wasabisys.com","Help":"Wasabi US West 1 (Oregon)","Provider":"Wasabi"},{"Value":"s3.ca-central-1.wasabisys.com","Help":"Wasabi CA Central 1 (Toronto)","Provider":"Wasabi"},{"Value":"s3.eu-central-1.wasabisys.com","Help":"Wasabi EU Central 1 (Amsterdam)","Provider":"Wasabi"},{"Value":"s3.eu-central-2.wasabisys.com","Help":"Wasabi EU Central 2 (Frankfurt)","Provider":"Wasabi"},{"Value":"s3.eu-west-1.wasabisys.com","Help":"Wasabi EU West 1 (London)","Provider":"Wasabi"},{"Value":"s3.eu-west-2.wasabisys.com","Help":"Wasabi EU West 2 (Paris)","Provider":"Wasabi"},{"Value":"s3.eu-south-1.wasabisys.com","Help":"Wasabi EU South 1 (Milan)","Provider":"Wasabi"},{"Value":"s3.ap-northeast-1.wasabisys.com","Help":"Wasabi AP Northeast 1 (Tokyo) endpoint","Provider":"Wasabi"},{"Value":"s3.ap-northeast-2.wasabisys.com","Help":"Wasabi AP Northeast 2 (Osaka) endpoint","Provider":"Wasabi"},{"Value":"s3.ap-southeast-1.wasabisys.com","Help":"Wasabi AP Southeast 1 (Singapore)","Provider":"Wasabi"},{"Value":"s3.ap-southeast-2.wasabisys.com","Help":"Wasabi AP Southeast 2 (Sydney)","Provider":"Wasabi"},{"Value":"idr01.zata.ai","Help":"South Asia Endpoint","Provider":"Zata"},{"Value":"fra1.s3.zeroservices.eu","Help":"Frankfurt 1","Provider":"ZeroServices"},{"Value":"fra.s3.zeroservices.eu","Help":"Frankfurt 2","Provider":"ZeroServices"},{"Value":"eyl1.s3.zeroservices.eu","Help":"Eyl 1","Provider":"ZeroServices"}],"Exclusive":false},{"Name":"location_constraint","Help":"Location constraint - must be set to match the Region.\n\nLeave blank if not sure. Used when creating buckets only.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"","Help":"Empty for US Region, Northern Virginia, or Pacific Northwest","Provider":"AWS"},{"Value":"us-east-2","Help":"US East (Ohio) Region","Provider":"AWS"},{"Value":"us-west-1","Help":"US West (Northern California) Region","Provider":"AWS"},{"Value":"us-west-2","Help":"US West (Oregon) Region","Provider":"AWS"},{"Value":"ca-central-1","Help":"Canada (Central) Region","Provider":"AWS"},{"Value":"eu-west-1","Help":"EU (Ireland) Region","Provider":"AWS"},{"Value":"eu-west-2","Help":"EU (London) Region","Provider":"AWS"},{"Value":"eu-west-3","Help":"EU (Paris) Region","Provider":"AWS"},{"Value":"eu-north-1","Help":"EU (Stockholm) Region","Provider":"AWS"},{"Value":"eu-south-1","Help":"EU (Milan) Region","Provider":"AWS"},{"Value":"EU","Help":"EU Region","Provider":"AWS"},{"Value":"ap-southeast-1","Help":"Asia Pacific (Singapore) Region","Provider":"AWS"},{"Value":"ap-southeast-2","Help":"Asia Pacific (Sydney) Region","Provider":"AWS"},{"Value":"ap-northeast-1","Help":"Asia Pacific (Tokyo) Region","Provider":"AWS"},{"Value":"ap-northeast-2","Help":"Asia Pacific (Seoul) Region","Provider":"AWS"},{"Value":"ap-northeast-3","Help":"Asia Pacific (Osaka-Local) Region","Provider":"AWS"},{"Value":"ap-south-1","Help":"Asia Pacific (Mumbai) Region","Provider":"AWS"},{"Value":"ap-east-1","Help":"Asia Pacific (Hong Kong) Region","Provider":"AWS"},{"Value":"sa-east-1","Help":"South America (Sao Paulo) Region","Provider":"AWS"},{"Value":"il-central-1","Help":"Israel (Tel Aviv) Region","Provider":"AWS"},{"Value":"me-south-1","Help":"Middle East (Bahrain) Region","Provider":"AWS"},{"Value":"af-south-1","Help":"Africa (Cape Town) Region","Provider":"AWS"},{"Value":"cn-north-1","Help":"China (Beijing) Region","Provider":"AWS"},{"Value":"cn-northwest-1","Help":"China (Ningxia) Region","Provider":"AWS"},{"Value":"us-gov-east-1","Help":"AWS GovCloud (US-East) Region","Provider":"AWS"},{"Value":"us-gov-west-1","Help":"AWS GovCloud (US) Region","Provider":"AWS"},{"Value":"ir-thr-at1","Help":"Tehran Iran (Simin)","Provider":"ArvanCloud"},{"Value":"ir-tbz-sh1","Help":"Tabriz Iran (Shahriar)","Provider":"ArvanCloud"},{"Value":"wuxi1","Help":"East China (Suzhou)","Provider":"ChinaMobile"},{"Value":"jinan1","Help":"East China (Jinan)","Provider":"ChinaMobile"},{"Value":"ningbo1","Help":"East China (Hangzhou)","Provider":"ChinaMobile"},{"Value":"shanghai1","Help":"East China (Shanghai-1)","Provider":"ChinaMobile"},{"Value":"zhengzhou1","Help":"Central China (Zhengzhou)","Provider":"ChinaMobile"},{"Value":"hunan1","Help":"Central China (Changsha-1)","Provider":"ChinaMobile"},{"Value":"zhuzhou1","Help":"Central China (Changsha-2)","Provider":"ChinaMobile"},{"Value":"guangzhou1","Help":"South China (Guangzhou-2)","Provider":"ChinaMobile"},{"Value":"dongguan1","Help":"South China (Guangzhou-3)","Provider":"ChinaMobile"},{"Value":"beijing1","Help":"North China (Beijing-1)","Provider":"ChinaMobile"},{"Value":"beijing2","Help":"North China (Beijing-2)","Provider":"ChinaMobile"},{"Value":"beijing4","Help":"North China (Beijing-3)","Provider":"ChinaMobile"},{"Value":"huhehaote1","Help":"North China (Huhehaote)","Provider":"ChinaMobile"},{"Value":"chengdu1","Help":"Southwest China (Chengdu)","Provider":"ChinaMobile"},{"Value":"chongqing1","Help":"Southwest China (Chongqing)","Provider":"ChinaMobile"},{"Value":"guiyang1","Help":"Southwest China (Guiyang)","Provider":"ChinaMobile"},{"Value":"xian1","Help":"Northwest China (Xian)","Provider":"ChinaMobile"},{"Value":"yunnan","Help":"Yunnan China (Kunming)","Provider":"ChinaMobile"},{"Value":"yunnan2","Help":"Yunnan China (Kunming-2)","Provider":"ChinaMobile"},{"Value":"tianjin1","Help":"Tianjin China (Tianjin)","Provider":"ChinaMobile"},{"Value":"jilin1","Help":"Jilin China (Changchun)","Provider":"ChinaMobile"},{"Value":"hubei1","Help":"Hubei China (Xiangyan)","Provider":"ChinaMobile"},{"Value":"jiangxi1","Help":"Jiangxi China (Nanchang)","Provider":"ChinaMobile"},{"Value":"gansu1","Help":"Gansu China (Lanzhou)","Provider":"ChinaMobile"},{"Value":"shanxi1","Help":"Shanxi China (Taiyuan)","Provider":"ChinaMobile"},{"Value":"liaoning1","Help":"Liaoning China (Shenyang)","Provider":"ChinaMobile"},{"Value":"hebei1","Help":"Hebei China (Shijiazhuang)","Provider":"ChinaMobile"},{"Value":"fujian1","Help":"Fujian China (Xiamen)","Provider":"ChinaMobile"},{"Value":"guangxi1","Help":"Guangxi China (Nanning)","Provider":"ChinaMobile"},{"Value":"anhui1","Help":"Anhui China (Huainan)","Provider":"ChinaMobile"},{"Value":"us-standard","Help":"US Cross Region Standard","Provider":"IBMCOS"},{"Value":"us-vault","Help":"US Cross Region Vault","Provider":"IBMCOS"},{"Value":"us-cold","Help":"US Cross Region Cold","Provider":"IBMCOS"},{"Value":"us-flex","Help":"US Cross Region Flex","Provider":"IBMCOS"},{"Value":"us-east-standard","Help":"US East Region Standard","Provider":"IBMCOS"},{"Value":"us-east-vault","Help":"US East Region Vault","Provider":"IBMCOS"},{"Value":"us-east-cold","Help":"US East Region Cold","Provider":"IBMCOS"},{"Value":"us-east-flex","Help":"US East Region Flex","Provider":"IBMCOS"},{"Value":"us-south-standard","Help":"US South Region Standard","Provider":"IBMCOS"},{"Value":"us-south-vault","Help":"US South Region Vault","Provider":"IBMCOS"},{"Value":"us-south-cold","Help":"US South Region Cold","Provider":"IBMCOS"},{"Value":"us-south-flex","Help":"US South Region Flex","Provider":"IBMCOS"},{"Value":"eu-standard","Help":"EU Cross Region Standard","Provider":"IBMCOS"},{"Value":"eu-vault","Help":"EU Cross Region Vault","Provider":"IBMCOS"},{"Value":"eu-cold","Help":"EU Cross Region Cold","Provider":"IBMCOS"},{"Value":"eu-flex","Help":"EU Cross Region Flex","Provider":"IBMCOS"},{"Value":"eu-gb-standard","Help":"Great Britain Standard","Provider":"IBMCOS"},{"Value":"eu-gb-vault","Help":"Great Britain Vault","Provider":"IBMCOS"},{"Value":"eu-gb-cold","Help":"Great Britain Cold","Provider":"IBMCOS"},{"Value":"eu-gb-flex","Help":"Great Britain Flex","Provider":"IBMCOS"},{"Value":"ap-standard","Help":"APAC Standard","Provider":"IBMCOS"},{"Value":"ap-vault","Help":"APAC Vault","Provider":"IBMCOS"},{"Value":"ap-cold","Help":"APAC Cold","Provider":"IBMCOS"},{"Value":"ap-flex","Help":"APAC Flex","Provider":"IBMCOS"},{"Value":"mel01-standard","Help":"Melbourne Standard","Provider":"IBMCOS"},{"Value":"mel01-vault","Help":"Melbourne Vault","Provider":"IBMCOS"},{"Value":"mel01-cold","Help":"Melbourne Cold","Provider":"IBMCOS"},{"Value":"mel01-flex","Help":"Melbourne Flex","Provider":"IBMCOS"},{"Value":"tor01-standard","Help":"Toronto Standard","Provider":"IBMCOS"},{"Value":"tor01-vault","Help":"Toronto Vault","Provider":"IBMCOS"},{"Value":"tor01-cold","Help":"Toronto Cold","Provider":"IBMCOS"},{"Value":"tor01-flex","Help":"Toronto Flex","Provider":"IBMCOS"},{"Value":"cn-east-1","Help":"East China Region 1","Provider":"Qiniu"},{"Value":"cn-east-2","Help":"East China Region 2","Provider":"Qiniu"},{"Value":"cn-north-1","Help":"North China Region 1","Provider":"Qiniu"},{"Value":"cn-south-1","Help":"South China Region 1","Provider":"Qiniu"},{"Value":"us-north-1","Help":"North America Region 1","Provider":"Qiniu"},{"Value":"ap-southeast-1","Help":"Southeast Asia Region 1","Provider":"Qiniu"},{"Value":"ap-northeast-1","Help":"Northeast Asia Region 1","Provider":"Qiniu"},{"Value":"us-east-1","Help":"US East (N. Virginia)","Provider":"Rabata"},{"Value":"eu-west-1","Help":"EU (Ireland)","Provider":"Rabata"},{"Value":"eu-west-2","Help":"EU (London)","Provider":"Rabata"},{"Value":"global","Help":"Global CDN Region","Provider":"RackCorp"},{"Value":"au","Help":"Australia (All locations)","Provider":"RackCorp"},{"Value":"au-nsw","Help":"NSW (Australia) Region","Provider":"RackCorp"},{"Value":"au-qld","Help":"QLD (Australia) Region","Provider":"RackCorp"},{"Value":"au-vic","Help":"VIC (Australia) Region","Provider":"RackCorp"},{"Value":"au-wa","Help":"Perth (Australia) Region","Provider":"RackCorp"},{"Value":"ph","Help":"Manila (Philippines) Region","Provider":"RackCorp"},{"Value":"th","Help":"Bangkok (Thailand) Region","Provider":"RackCorp"},{"Value":"hk","Help":"HK (Hong Kong) Region","Provider":"RackCorp"},{"Value":"mn","Help":"Ulaanbaatar (Mongolia) Region","Provider":"RackCorp"},{"Value":"kg","Help":"Bishkek (Kyrgyzstan) Region","Provider":"RackCorp"},{"Value":"id","Help":"Jakarta (Indonesia) Region","Provider":"RackCorp"},{"Value":"jp","Help":"Tokyo (Japan) Region","Provider":"RackCorp"},{"Value":"sg","Help":"SG (Singapore) Region","Provider":"RackCorp"},{"Value":"de","Help":"Frankfurt (Germany) Region","Provider":"RackCorp"},{"Value":"us","Help":"USA (AnyCast) Region","Provider":"RackCorp"},{"Value":"us-east-1","Help":"New York (USA) Region","Provider":"RackCorp"},{"Value":"us-west-1","Help":"Fremont (USA) Region","Provider":"RackCorp"},{"Value":"nz","Help":"Auckland (New Zealand) Region","Provider":"RackCorp"}],"Exclusive":false},{"Name":"acl","Help":"Canned ACL used when creating buckets and storing or copying objects.\n\nThis ACL is used for creating objects and if bucket_acl isn't set, for creating buckets too.\n\nFor more info visit https://docs.aws.amazon.com/AmazonS3/latest/dev/acl-overview.html#canned-acl\n\nNote that this ACL is applied when server-side copying objects as S3\ndoesn't copy the ACL from the source but rather writes a fresh one.\n\nIf the acl is an empty string then no X-Amz-Acl: header is added and\nthe default (private) will be used.\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"private","Help":"Owner gets FULL_CONTROL.\nNo one else has access rights (default).","Provider":"AWS,Alibaba,ArvanCloud,BizflyCloud,Cellar,Ceph,ChinaMobile,Cubbit,DigitalOcean,Dreamhost,Exaba,FileLu,GCS,HCP,Hetzner,HuaweiOBS,IDrive,ImpossibleCloud,Infomaniak,Intercolo,IONOS,Leviia,Liara,Linode,LyveCloud,Magalu,Minio,Netease,Outscale,OVHcloud,Petabox,Qiniu,RackCorp,RelAix,Scaleway,Scality,SeaweedFS,US3,Wasabi,Zata,ZeroServices,Other"},{"Value":"public-read","Help":"Owner gets FULL_CONTROL.\nThe AllUsers group gets READ access.","Provider":"AWS,Alibaba,ArvanCloud,BizflyCloud,Cellar,Ceph,ChinaMobile,Cubbit,DigitalOcean,Dreamhost,Exaba,FileLu,GCS,HCP,Hetzner,HuaweiOBS,IDrive,ImpossibleCloud,Infomaniak,Intercolo,IONOS,Leviia,Liara,Linode,LyveCloud,Magalu,Minio,Netease,Outscale,OVHcloud,Petabox,Qiniu,RackCorp,RelAix,Scaleway,Scality,SeaweedFS,TencentCOS,US3,Wasabi,Zata,ZeroServices,Other"},{"Value":"public-read-write","Help":"Owner gets FULL_CONTROL.\nThe AllUsers group gets READ and WRITE access.\nGranting this on a bucket is generally not recommended.","Provider":"AWS,Alibaba,ArvanCloud,BizflyCloud,Cellar,Ceph,ChinaMobile,Cubbit,DigitalOcean,Dreamhost,Exaba,FileLu,GCS,HCP,Hetzner,HuaweiOBS,IDrive,ImpossibleCloud,Infomaniak,Intercolo,IONOS,Leviia,Liara,Linode,LyveCloud,Magalu,Minio,Netease,Outscale,OVHcloud,Petabox,Qiniu,RackCorp,RelAix,Scaleway,Scality,SeaweedFS,TencentCOS,Wasabi,Zata,ZeroServices,Other"},{"Value":"authenticated-read","Help":"Owner gets FULL_CONTROL.\nThe AuthenticatedUsers group gets READ access.","Provider":"AWS,Alibaba,ArvanCloud,BizflyCloud,Cellar,Ceph,ChinaMobile,Cubbit,DigitalOcean,Dreamhost,Exaba,FileLu,GCS,HCP,Hetzner,HuaweiOBS,IDrive,ImpossibleCloud,Infomaniak,Intercolo,IONOS,Leviia,Liara,Linode,LyveCloud,Magalu,Minio,Netease,Outscale,OVHcloud,Petabox,Qiniu,RackCorp,RelAix,Scaleway,Scality,SeaweedFS,TencentCOS,Wasabi,Zata,ZeroServices,Other"},{"Value":"bucket-owner-read","Help":"Object owner gets FULL_CONTROL.\nBucket owner gets READ access.\nIf you specify this canned ACL when creating a bucket, Amazon S3 ignores it.","Provider":"AWS,Alibaba,ArvanCloud,BizflyCloud,Cellar,Ceph,Cubbit,DigitalOcean,Dreamhost,Exaba,FileLu,GCS,HCP,Hetzner,HuaweiOBS,IDrive,ImpossibleCloud,Infomaniak,Intercolo,IONOS,Leviia,Liara,Linode,LyveCloud,Magalu,Minio,Netease,Outscale,OVHcloud,Petabox,Qiniu,RackCorp,RelAix,Scaleway,Scality,SeaweedFS,TencentCOS,Wasabi,Zata,ZeroServices,Other"},{"Value":"bucket-owner-full-control","Help":"Both the object owner and the bucket owner get FULL_CONTROL over the object.\nIf you specify this canned ACL when creating a bucket, Amazon S3 ignores it.","Provider":"AWS,Alibaba,ArvanCloud,BizflyCloud,Cellar,Ceph,Cubbit,DigitalOcean,Dreamhost,Exaba,FileLu,GCS,HCP,Hetzner,HuaweiOBS,IDrive,ImpossibleCloud,Infomaniak,Intercolo,IONOS,Leviia,Liara,Linode,LyveCloud,Magalu,Minio,Netease,Outscale,OVHcloud,Petabox,Qiniu,RackCorp,RelAix,Scaleway,Scality,SeaweedFS,TencentCOS,Wasabi,Zata,ZeroServices,Other"},{"Value":"private","Help":"Owner gets FULL_CONTROL.\nNo one else has access rights (default).\nThis acl is available on IBM Cloud (Infra), IBM Cloud (Storage), On-Premise COS.","Provider":"IBMCOS"},{"Value":"public-read","Help":"Owner gets FULL_CONTROL.\nThe AllUsers group gets READ access.\nThis acl is available on IBM Cloud (Infra), IBM Cloud (Storage), On-Premise IBM COS.","Provider":"IBMCOS"},{"Value":"public-read-write","Help":"Owner gets FULL_CONTROL.\nThe AllUsers group gets READ and WRITE access.\nThis acl is available on IBM Cloud (Infra), On-Premise IBM COS.","Provider":"IBMCOS"},{"Value":"authenticated-read","Help":"Owner gets FULL_CONTROL.\nThe AuthenticatedUsers group gets READ access.\nNot supported on Buckets.\nThis acl is available on IBM Cloud (Infra) and On-Premise IBM COS.","Provider":"IBMCOS"},{"Value":"default","Help":"Owner gets Full_CONTROL.\nNo one else has access rights (default).","Provider":"TencentCOS"}],"Exclusive":false},{"Name":"server_side_encryption","Help":"The server-side encryption algorithm used when storing this object in S3.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"","Help":"None","Provider":"AWS,Ceph,ChinaMobile,Minio"},{"Value":"AES256","Help":"AES256","Provider":"AWS,Ceph,ChinaMobile,Minio"},{"Value":"aws:kms","Help":"aws:kms","Provider":"AWS,Ceph,Minio"}],"Exclusive":false},{"Name":"sse_kms_key_id","Help":"If using KMS ID you must provide the ARN of Key.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Examples":[{"Value":"","Help":"None"},{"Value":"arn:aws:kms:us-east-1:*","Help":"arn:aws:kms:*"}],"Exclusive":false},{"Name":"storage_class","Help":"The storage class to use when storing new objects in S3.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"","Help":"Default","Provider":"AWS,Alibaba,ChinaMobile,OVHcloud,TencentCOS,US3"},{"Value":"STANDARD","Help":"Standard storage class","Provider":"AWS,Alibaba,ArvanCloud,ChinaMobile,Liara,Magalu,OVHcloud,Qiniu,TencentCOS,US3"},{"Value":"REDUCED_REDUNDANCY","Help":"Reduced redundancy storage class","Provider":"AWS"},{"Value":"STANDARD_IA","Help":"Standard Infrequent Access storage class","Provider":"AWS,OVHcloud"},{"Value":"ONEZONE_IA","Help":"One Zone Infrequent Access storage class","Provider":"AWS"},{"Value":"GLACIER","Help":"Glacier Flexible Retrieval storage class","Provider":"AWS"},{"Value":"DEEP_ARCHIVE","Help":"Glacier Deep Archive storage class","Provider":"AWS"},{"Value":"INTELLIGENT_TIERING","Help":"Intelligent-Tiering storage class","Provider":"AWS"},{"Value":"GLACIER_IR","Help":"Glacier Instant Retrieval storage class","Provider":"AWS,Magalu"},{"Value":"GLACIER","Help":"Archive storage mode","Provider":"Alibaba,ChinaMobile,Qiniu"},{"Value":"STANDARD_IA","Help":"Infrequent access storage mode","Provider":"Alibaba,ChinaMobile,TencentCOS,US3"},{"Value":"EXPRESS_ONEZONE","Help":"High Performance storage class","Provider":"OVHcloud"},{"Value":"ONEZONE_IA","Help":"Standard Infrequent Access storage class","Provider":"OVHcloud"},{"Value":"GLACIER","Help":"Active Archive storage class","Provider":"OVHcloud"},{"Value":"GLACIER_IR","Help":"Active Archive storage class","Provider":"OVHcloud"},{"Value":"DEEP_ARCHIVE","Help":"Cold Archive storage class","Provider":"OVHcloud"},{"Value":"INTELLIGENT_TIERING","Help":"Standard storage class","Provider":"OVHcloud"},{"Value":"LINE","Help":"Infrequent access storage mode","Provider":"Qiniu"},{"Value":"DEEP_ARCHIVE","Help":"Deep archive storage mode","Provider":"Qiniu"},{"Value":"","Help":"Default.","Provider":"Scaleway"},{"Value":"STANDARD","Help":"The Standard class for any upload.\nSuitable for on-demand content like streaming or CDN.\nAvailable in all regions.","Provider":"Scaleway"},{"Value":"GLACIER","Help":"Archived storage.\nPrices are lower, but it needs to be restored first to be accessed.\nAvailable in the FR-PAR region only.","Provider":"Scaleway"},{"Value":"ONEZONE_IA","Help":"One Zone - Infrequent Access.\nA good choice for storing secondary backup copies or easily re-creatable data.\nAvailable in all regions.","Provider":"Scaleway"},{"Value":"ARCHIVE","Help":"Archive storage mode","Provider":"TencentCOS,US3"}],"Exclusive":false},{"Name":"ibm_api_key","Help":"IBM API Key to be used to obtain IAM token","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"ibm_resource_instance_id","Help":"IBM service instance id","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"bucket_object_lock_enabled","Help":"Enable Object Lock when creating new buckets.","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"sugarsync","Description":"Sugarsync","Options":[{"Name":"app_id","Help":"Sugarsync App ID.\n\nLeave blank to use rclone's.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"access_key_id","Help":"Sugarsync Access Key ID.\n\nLeave blank to use rclone's.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"private_access_key","Help":"Sugarsync Private Access Key.\n\nLeave blank to use rclone's.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"hard_delete","Help":"Permanently delete files if true\notherwise put them in the deleted files.","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"swift","Description":"OpenStack Swift (Rackspace Cloud Files, Blomp Cloud Storage, Memset Memstore, OVH)","Options":[{"Name":"env_auth","Help":"Get swift credentials from environment variables in standard OpenStack form.","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"false","Help":"Enter swift credentials in the next step."},{"Value":"true","Help":"Get swift credentials from environment vars.\nLeave other fields blank if using this."}],"Exclusive":false},{"Name":"user","Help":"User name to log in (OS_USERNAME).","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"key","Help":"API key or password (OS_PASSWORD).","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"auth","Help":"Authentication URL for server (OS_AUTH_URL).","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"https://auth.api.rackspacecloud.com/v1.0","Help":"Rackspace US"},{"Value":"https://lon.auth.api.rackspacecloud.com/v1.0","Help":"Rackspace UK"},{"Value":"https://identity.api.rackspacecloud.com/v2.0","Help":"Rackspace v2"},{"Value":"https://auth.storage.memset.com/v1.0","Help":"Memset Memstore UK"},{"Value":"https://auth.storage.memset.com/v2.0","Help":"Memset Memstore UK v2"},{"Value":"https://auth.cloud.ovh.net/v3","Help":"OVH"},{"Value":"https://authenticate.ain.net","Help":"Blomp Cloud Storage"},{"Value":"https://swiss-backup01.infomaniak.com/identity/v3","Help":"Infomaniak Swiss Backup Location 01"},{"Value":"https://swiss-backup02.infomaniak.com/identity/v3","Help":"Infomaniak Swiss Backup Location 02"},{"Value":"https://swiss-backup03.infomaniak.com/identity/v3","Help":"Infomaniak Swiss Backup Location 03"},{"Value":"https://swiss-backup04.infomaniak.com/identity/v3","Help":"Infomaniak Swiss Backup Location 04"}],"Exclusive":false},{"Name":"user_id","Help":"User ID to log in - optional - most swift systems use user and leave this blank (v3 auth) (OS_USER_ID).","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"domain","Help":"User domain - optional (v3 auth) (OS_USER_DOMAIN_NAME)","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"tenant","Help":"Tenant name - optional for v1 auth, this or tenant_id required otherwise (OS_TENANT_NAME or OS_PROJECT_NAME).","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"tenant_id","Help":"Tenant ID - optional for v1 auth, this or tenant required otherwise (OS_TENANT_ID).","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"tenant_domain","Help":"Tenant domain - optional (v3 auth) (OS_PROJECT_DOMAIN_NAME).","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"region","Help":"Region name - optional (OS_REGION_NAME).","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"storage_url","Help":"Storage URL - optional (OS_STORAGE_URL).","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"auth_token","Help":"Auth Token from alternate authentication - optional (OS_AUTH_TOKEN).","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"application_credential_id","Help":"Application Credential ID (OS_APPLICATION_CREDENTIAL_ID).","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"application_credential_name","Help":"Application Credential Name (OS_APPLICATION_CREDENTIAL_NAME).","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"application_credential_secret","Help":"Application Credential Secret (OS_APPLICATION_CREDENTIAL_SECRET).","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"auth_version","Help":"AuthVersion - optional - set to (1,2,3) if your auth URL has no version (ST_AUTH_VERSION).","Type":"int","Required":false,"DefaultStr":"0","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"endpoint_type","Help":"Endpoint type to choose from the service catalogue (OS_ENDPOINT_TYPE).","Type":"string","Required":false,"DefaultStr":"public","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"public","Help":"Public (default, choose this if not sure)"},{"Value":"internal","Help":"Internal (use internal service net)"},{"Value":"admin","Help":"Admin"}],"Exclusive":false},{"Name":"storage_policy","Help":"The storage policy to use when creating a new container.\n\nThis applies the specified storage policy when creating a new\ncontainer. The policy cannot be changed afterwards. The allowed\nconfiguration values and their meaning depend on your Swift storage\nprovider.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"","Help":"Default"},{"Value":"pcs","Help":"OVH Public Cloud Storage"},{"Value":"pca","Help":"OVH Public Cloud Archive"}],"Exclusive":false}]},{"Name":"union","Description":"Union merges the contents of several upstream fs","Options":[{"Name":"upstreams","Help":"List of space separated upstreams.\n\nCan be 'upstreama:test/dir upstreamb:', '\"upstreama:test/space:ro dir\" upstreamb:', etc.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"action_policy","Help":"Policy to choose upstream on ACTION category.","Type":"string","Required":false,"DefaultStr":"epall","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"create_policy","Help":"Policy to choose upstream on CREATE category.","Type":"string","Required":false,"DefaultStr":"epmfs","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"search_policy","Help":"Policy to choose upstream on SEARCH category.","Type":"string","Required":false,"DefaultStr":"ff","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"cache_time","Help":"Cache time of usage and free space (in seconds).\n\nThis option is only useful when a path preserving policy is used.","Type":"int","Required":false,"DefaultStr":"120","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"compress","Description":"Compress a remote","Options":[{"Name":"remote","Help":"Remote to compress.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"mode","Help":"Compression mode.","Type":"string","Required":false,"DefaultStr":"gzip","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"gzip","Help":"Standard gzip compression with fastest parameters."},{"Value":"zstd","Help":"Zstandard compression — fast modern algorithm offering adjustable speed-to-compression tradeoffs."}],"Exclusive":false},{"Name":"level","Help":"GZIP (levels -2 to 9):\n- -2 — Huffman encoding only. Only use if you know what you're doing.\n- -1 (default) — recommended; equivalent to level 5.\n- 0 — turns off compression.\n- 1–9 — increase compression at the cost of speed. Going past 6 generally offers very little return.\n \nZSTD (levels 0 to 4):\n- 0 — turns off compression entirely.\n- 1 — fastest compression with the lowest ratio.\n- 2 (default) — good balance of speed and compression.\n- 3 — better compression, but uses about 2–3x more CPU than the default.\n- 4 — best possible compression ratio (highest CPU cost).\n \nNotes:\n- Choose GZIP for wide compatibility; ZSTD for better speed/ratio tradeoffs.\n- Negative gzip levels: -2 = Huffman-only, -1 = default (≈ level 5).","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"dropbox","Description":"Dropbox","Options":[{"Name":"client_id","Help":"OAuth Client Id.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"OAuth Client Secret.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false}]},{"Name":"google photos","Description":"Google Photos","Options":[{"Name":"client_id","Help":"OAuth Client Id.\n\nCreating your own is now strongly recommended.\nIf you leave this blank rclone uses a shared client_id which is being retired and will stop working during 2026.\nSee https://rclone.org/googlephotos/#making-your-own-client-id for how to create your own.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"OAuth Client Secret.\n\nLeave blank to use rclone's shared client_id.\nIf you created your own client_id then enter its client secret here.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"read_only","Help":"Set to make the Google Photos backend read only.\n\nIf you choose read only then rclone will only request read only access\nto your photos, otherwise rclone will request full access.","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"hidrive","Description":"HiDrive","Options":[{"Name":"client_id","Help":"OAuth Client Id.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"OAuth Client Secret.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"scope_access","Help":"Access permissions that rclone should use when requesting access from HiDrive.","Type":"string","Required":false,"DefaultStr":"rw","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"rw","Help":"Read and write access to resources."},{"Value":"ro","Help":"Read-only access to resources."}],"Exclusive":false}]},{"Name":"huaweidrive","Description":"Huawei Drive","Options":[{"Name":"client_id","Help":"OAuth Client Id.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"OAuth Client Secret.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false}]},{"Name":"internxt","Description":"Internxt Drive","Options":[{"Name":"email","Help":"Email of your Internxt account.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"pass","Help":"Password.","Type":"string","Required":true,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false}]},{"Name":"jottacloud","Description":"Jottacloud","Options":[{"Name":"client_id","Help":"OAuth Client Id.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"OAuth Client Secret.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false}]},{"Name":"kdrive","Description":"Infomaniak kDrive","Options":[{"Name":"client_id","Help":"OAuth Client Id.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"drive_id","Help":"ID of the kDrive to use.\n\nWhen showing a folder on kdrive, you can find the drive_id here:\nhttps://ksuite.infomaniak.com/{account_id}/kdrive/app/drive/{drive_id}/files/...","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"mailru","Description":"Mail.ru Cloud","Options":[{"Name":"client_id","Help":"OAuth Client Id.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"OAuth Client Secret.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"user","Help":"User name (usually email).","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"pass","Help":"Password.\n\nThis must be an app password - rclone will not work with your normal\npassword. See the Configuration section in the docs for how to make an\napp password.\n","Type":"string","Required":true,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false},{"Name":"speedup_enable","Help":"Skip full upload if there is another file with same data hash.\n\nThis feature is called \"speedup\" or \"put by hash\". It is especially efficient\nin case of generally available files like popular books, video or audio clips,\nbecause files are searched by hash in all accounts of all mailru users.\nIt is meaningless and ineffective if source file is unique or encrypted.\nPlease note that rclone may need local memory and disk space to calculate\ncontent hash in advance and decide whether full upload is required.\nAlso, if rclone does not know file size in advance (e.g. in case of\nstreaming or partial uploads), it will not even try this optimization.","Type":"bool","Required":false,"DefaultStr":"true","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"true","Help":"Enable"},{"Value":"false","Help":"Disable"}],"Exclusive":false}]},{"Name":"onedrive","Description":"Microsoft OneDrive","Options":[{"Name":"client_id","Help":"OAuth Client Id.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"OAuth Client Secret.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"region","Help":"Choose national cloud region for OneDrive.","Type":"string","Required":false,"DefaultStr":"global","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"global","Help":"Microsoft Cloud Global"},{"Value":"us","Help":"Microsoft Cloud for US Government"},{"Value":"de","Help":"Microsoft Cloud Germany (deprecated - try global region first)."},{"Value":"cn","Help":"Azure and Office 365 operated by Vnet Group in China"}],"Exclusive":false},{"Name":"tenant","Help":"ID of the service principal's tenant. Also called its directory ID.\n\nSet this if using\n- Client Credential flow\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false}]},{"Name":"pcloud","Description":"Pcloud","Options":[{"Name":"client_id","Help":"OAuth Client Id.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"OAuth Client Secret.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false}]},{"Name":"pikpak","Description":"PikPak","Options":[{"Name":"user","Help":"Pikpak username.","Type":"string","Required":true,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"pass","Help":"Pikpak password.","Type":"string","Required":true,"DefaultStr":"","IsPassword":true,"Sensitive":false,"Exclusive":false}]},{"Name":"premiumizeme","Description":"premiumize.me","Options":[{"Name":"client_id","Help":"OAuth Client Id.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"OAuth Client Secret.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false}]},{"Name":"putio","Description":"Put.io","Options":[{"Name":"client_id","Help":"OAuth Client Id.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"OAuth Client Secret.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false}]},{"Name":"sharefile","Description":"Citrix Sharefile","Options":[{"Name":"client_id","Help":"OAuth Client Id.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"OAuth Client Secret.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"root_folder_id","Help":"ID of the root folder.\n\nLeave blank to access \"Personal Folders\".  You can use one of the\nstandard values here or any folder ID (long hex number ID).","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Examples":[{"Value":"","Help":"Access the Personal Folders (default)."},{"Value":"favorites","Help":"Access the Favorites folder."},{"Value":"allshared","Help":"Access all the shared folders."},{"Value":"connectors","Help":"Access all the individual connectors."},{"Value":"top","Help":"Access the home, favorites, and shared folders as well as the connectors."}],"Exclusive":false}]},{"Name":"yandex","Description":"Yandex Disk","Options":[{"Name":"client_id","Help":"OAuth Client Id.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"OAuth Client Secret.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false}]},{"Name":"zoho","Description":"Zoho","Options":[{"Name":"client_id","Help":"OAuth Client Id.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"OAuth Client Secret.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"region","Help":"Zoho region to connect to.\n\nYou'll have to use the region your organization is registered in. If\nnot sure use the same top level domain as you connect to in your\nbrowser.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"com","Help":"United states / Global"},{"Value":"eu","Help":"Europe"},{"Value":"in","Help":"India"},{"Value":"jp","Help":"Japan"},{"Value":"com.cn","Help":"China"},{"Value":"com.au","Help":"Australia"}],"Exclusive":false}]},{"Name":"box","Description":"Box","Options":[{"Name":"client_id","Help":"OAuth Client Id.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"OAuth Client Secret.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"box_config_file","Help":"Box App config.json location\n\nLeave blank normally.\n\nLeading `~` will be expanded in the file name as will environment variables such as `${RCLONE_CONFIG_DIR}`.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"access_token","Help":"Box App Primary Access Token\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"box_sub_type","Help":"","Type":"string","Required":false,"DefaultStr":"user","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"user","Help":"Rclone should act on behalf of a user."},{"Value":"enterprise","Help":"Rclone should act on behalf of a service account."}],"Exclusive":false}]},{"Name":"archive","Description":"Read archives","Options":[{"Name":"remote","Help":"Remote to wrap to read archives from.\n\nNormally should contain a ':' and a path, e.g. \"myremote:path/to/dir\",\n\"myremote:bucket\" or \"myremote:\".\n\nIf this is left empty, then the archive backend will use the root as\nthe remote.\n\nThis means that you can use :archive:remote:path and it will be\nequivalent to setting remote=\"remote:path\".\n","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"drive","Description":"Google Drive","Options":[{"Name":"client_id","Help":"Google Application Client Id\nLeave blank to use rclone's shared client_id, or if you are using a service account.\nThe shared client_id is being retired and will stop working during 2026, so creating your own is now strongly recommended.\nSee https://rclone.org/drive/#making-your-own-client-id for how to create your own.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"Google Application Client Secret\nLeave blank to use rclone's shared client_id, or if you are using a service account.\nIf you created your own client_id then enter its client secret here.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"scope","Help":"Comma separated list of scopes that rclone should use when requesting access from drive.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"drive","Help":"Full access all files, excluding Application Data Folder."},{"Value":"drive.readonly","Help":"Read-only access to file metadata and file contents."},{"Value":"drive.file","Help":"Access to files created by rclone only.\nThese are visible in the drive website.\nFile authorization is revoked when the user deauthorizes the app."},{"Value":"drive.appfolder","Help":"Allows read and write access to the Application Data folder.\nThis is not visible in the drive website."},{"Value":"drive.metadata.readonly","Help":"Allows read-only access to file metadata but\ndoes not allow any access to read or download file content."}],"Exclusive":false},{"Name":"service_account_file","Help":"Service Account Credentials JSON file path.\n\nLeave blank normally.\nNeeded only if you want use SA instead of interactive login.\n\nLeading `~` will be expanded in the file name as will environment variables such as `${RCLONE_CONFIG_DIR}`.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false}]},{"Name":"google cloud storage","Description":"Google Cloud Storage (this is not Google Drive)","Options":[{"Name":"client_id","Help":"OAuth Client Id.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"client_secret","Help":"OAuth Client Secret.\n\nLeave blank normally.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"project_number","Help":"Project number.\n\nOptional - needed only for list/create/delete buckets - see your developer console.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"user_project","Help":"User project.\n\nOptional - needed only for requester pays.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":true,"Exclusive":false},{"Name":"service_account_file","Help":"Service Account Credentials JSON file path.\n\nLeave blank normally.\nNeeded only if you want use SA instead of interactive login.\n\nLeading `~` will be expanded in the file name as will environment variables such as `${RCLONE_CONFIG_DIR}`.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"anonymous","Help":"Access public buckets and objects without credentials.\n\nSet to 'true' if you just want to download files and don't configure credentials.","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"object_acl","Help":"Access Control List for new objects.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"authenticatedRead","Help":"Object owner gets OWNER access.\nAll Authenticated Users get READER access."},{"Value":"bucketOwnerFullControl","Help":"Object owner gets OWNER access.\nProject team owners get OWNER access."},{"Value":"bucketOwnerRead","Help":"Object owner gets OWNER access.\nProject team owners get READER access."},{"Value":"private","Help":"Object owner gets OWNER access.\nDefault if left blank."},{"Value":"projectPrivate","Help":"Object owner gets OWNER access.\nProject team members get access according to their roles."},{"Value":"publicRead","Help":"Object owner gets OWNER access.\nAll Users get READER access."}],"Exclusive":false},{"Name":"bucket_acl","Help":"Access Control List for new buckets.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"authenticatedRead","Help":"Project team owners get OWNER access.\nAll Authenticated Users get READER access."},{"Value":"private","Help":"Project team owners get OWNER access.\nDefault if left blank."},{"Value":"projectPrivate","Help":"Project team members get access according to their roles."},{"Value":"publicRead","Help":"Project team owners get OWNER access.\nAll Users get READER access."},{"Value":"publicReadWrite","Help":"Project team owners get OWNER access.\nAll Users get WRITER access."}],"Exclusive":false},{"Name":"bucket_policy_only","Help":"Access checks should use bucket-level IAM policies.\n\nIf you want to upload objects to a bucket with Bucket Policy Only set\nthen you will need to set this.\n\nWhen it is set, rclone:\n\n- ignores ACLs set on buckets\n- ignores ACLs set on objects\n- creates buckets with Bucket Policy Only set\n\nDocs: https://cloud.google.com/storage/docs/bucket-policy-only\n","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Exclusive":false},{"Name":"location","Help":"Location for the newly created buckets.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"","Help":"Empty for default location (US)"},{"Value":"asia","Help":"Multi-regional location for Asia"},{"Value":"eu","Help":"Multi-regional location for Europe"},{"Value":"us","Help":"Multi-regional location for United States"},{"Value":"asia-east1","Help":"Taiwan"},{"Value":"asia-east2","Help":"Hong Kong"},{"Value":"asia-northeast1","Help":"Tokyo"},{"Value":"asia-northeast2","Help":"Osaka"},{"Value":"asia-northeast3","Help":"Seoul"},{"Value":"asia-south1","Help":"Mumbai"},{"Value":"asia-south2","Help":"Delhi"},{"Value":"asia-southeast1","Help":"Singapore"},{"Value":"asia-southeast2","Help":"Jakarta"},{"Value":"australia-southeast1","Help":"Sydney"},{"Value":"australia-southeast2","Help":"Melbourne"},{"Value":"europe-north1","Help":"Finland"},{"Value":"europe-west1","Help":"Belgium"},{"Value":"europe-west2","Help":"London"},{"Value":"europe-west3","Help":"Frankfurt"},{"Value":"europe-west4","Help":"Netherlands"},{"Value":"europe-west6","Help":"Zürich"},{"Value":"europe-central2","Help":"Warsaw"},{"Value":"us-central1","Help":"Iowa"},{"Value":"us-east1","Help":"South Carolina"},{"Value":"us-east4","Help":"Northern Virginia"},{"Value":"us-east5","Help":"Ohio"},{"Value":"us-west1","Help":"Oregon"},{"Value":"us-west2","Help":"California"},{"Value":"us-west3","Help":"Salt Lake City"},{"Value":"us-west4","Help":"Las Vegas"},{"Value":"northamerica-northeast1","Help":"Montréal"},{"Value":"northamerica-northeast2","Help":"Toronto"},{"Value":"southamerica-east1","Help":"São Paulo"},{"Value":"southamerica-west1","Help":"Santiago"},{"Value":"asia1","Help":"Dual region: asia-northeast1 and asia-northeast2."},{"Value":"eur4","Help":"Dual region: europe-north1 and europe-west4."},{"Value":"nam4","Help":"Dual region: us-central1 and us-east1."}],"Exclusive":false},{"Name":"storage_class","Help":"The storage class to use when storing objects in Google Cloud Storage.","Type":"string","Required":false,"DefaultStr":"","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"","Help":"Default"},{"Value":"MULTI_REGIONAL","Help":"Multi-regional storage class"},{"Value":"REGIONAL","Help":"Regional storage class"},{"Value":"NEARLINE","Help":"Nearline storage class"},{"Value":"COLDLINE","Help":"Coldline storage class"},{"Value":"ARCHIVE","Help":"Archive storage class"},{"Value":"DURABLE_REDUCED_AVAILABILITY","Help":"Durable reduced availability storage class"}],"Exclusive":false},{"Name":"env_auth","Help":"Get GCP IAM credentials from runtime (environment variables or instance meta data if no env vars).\n\nOnly applies if service_account_file and service_account_credentials is blank.","Type":"bool","Required":false,"DefaultStr":"false","IsPassword":false,"Sensitive":false,"Examples":[{"Value":"false","Help":"Enter credentials in the next step."},{"Value":"true","Help":"Get GCP IAM credentials from the environment (env vars or IAM)."}],"Exclusive":false}]}];
 const demoDrafts=new Map();
 const demoTasks=[{ID:'1',Source:'/',Item:{Path:'data/rclone/示例.txt',Dir:false},Destination:'WebDAV:',TargetDir:'',Status:'interrupted',Bytes:0,Total:0,Speed:0}];
+demoTasks.push(
+ {ID:'2',Kind:'download',Source:'WebDAV:',Item:{Path:'README.txt'},Destination:'/',TargetDir:'mnt/usb0',Status:'rest-paused',SourceWait:'remote-unavailable',TargetWait:'usb-missing',Bytes:0,Total:0},
+ {ID:'3',Kind:'copy',Source:'/',Item:{Path:'data/rclone/示例.txt'},Destination:'WebDAV:',TargetDir:'Archive',Status:'rest-paused',TargetWait:'changed',TargetCandidate:'demo',Bytes:0,Total:0}
+);
 async function rc(method,b={}) {
  const files=stores[b.fs], now=new Date().toISOString();
  switch(method){
@@ -2011,6 +2557,11 @@ async function rc(method,b={}) {
  case 'ps5/preview':return {text:files[b.remote]};
  case 'operations/copyfile':stores[b.dstFs][b.dstRemote]=stores[b.srcFs][b.srcRemote];return {jobid:1};
  case 'sync/copy':{const split=s=>{const key=s.startsWith('/')?'/':s.slice(0,s.indexOf(':')+1);return [stores[key],s.slice(key.length)]};const [src,a]=split(b.srcFs),[dst,z]=split(b.dstFs);for(const [k,v] of Object.entries(src)){if(k===a||k.startsWith(a+'/'))dst[z+k.slice(a.length)]=v}return {jobid:1};}
+ case 'ps5/tasks/confirm-storage':{
+   const t=demoTasks.find(t=>t.ID===b.id && t.Status==='rest-paused');
+   if(!t || b.side!=='target' || t.TargetCandidate!==b.candidate)throw Error('Storage changed');
+   t.Status='queued';t.TargetWait='';return {};
+ }
  case 'ps5/tasks/retry':{
    const old=demoTasks.find(t=>t.ID===b.id);
    if(!old.RetryID){old.RetryID=String(demoTasks.length+1);demoTasks.push({...old,ID:old.RetryID,RetryID:'',Status:'queued',Bytes:0,Total:0,Speed:0});}
@@ -2119,8 +2670,12 @@ function updateButtons() {
     $(p.el, ".more").disabled = !count || !p.ready || p.busy;
     const side = p === panes[0] ? tr("右侧") : tr("左侧");
     const single = !other || other.el.hidden;
-    $(p.el, ".copy").textContent = single ? tr("复制到…") : tr("复制到{0}", side);
-    $(p.el, 'footer [data-op="move"]').textContent = single ? tr("移动到…") : tr("移动到{0}", side);
+    $(p.el, ".copy").textContent = single
+      ? tr("复制到…")
+      : tr("复制到{0}", side);
+    $(p.el, 'footer [data-op="move"]').textContent = single
+      ? tr("移动到…")
+      : tr("移动到{0}", side);
     $(p.el, ".destination").textContent = single
       ? tr("操作时输入目标目录")
       : tr("目标") + " · " + side + " · " + other.fs + other.path;
@@ -2347,13 +2902,61 @@ async function copy(p, dst, kind = "copy") {
 }
 
 const statuses = {
-  queued: tr("排队中"),
-  "rest-paused": tr("休眠暂停 · 等待原存储"),
-  running: tr("复制中"),
-  done: tr("已完成"),
-  failed: tr("失败"),
-  interrupted: tr("已中断"),
+  queued: "排队中",
+  "rest-paused": "休眠暂停 · 等待原存储",
+  running: "复制中",
+  done: "已完成",
+  failed: "失败",
+  interrupted: "已中断",
 };
+const waitLabels = {
+  "remote-unavailable": "网盘暂不可达，正在重试",
+  "usb-missing": "等待原 USB 盘接入",
+  "usb-wrong": "当前 USB 盘与原盘不符",
+  "usb-unverified": "无法验证 USB 卷标记",
+  "path-unavailable": "路径暂不可用",
+  changed: "存储身份需要确认",
+  unverified: "无法验证原存储",
+};
+
+function appendWaitReasons(row, task) {
+  for (const side of ["source", "target"]) {
+    const source = side === "source";
+    const reason = source ? task.SourceWait : task.TargetWait;
+    if (!waitLabels[reason]) continue;
+    const label = tr(source ? "源" : "目标");
+    const location = source
+      ? task.Source + task.Item.Path
+      : task.Destination + task.TargetDir;
+    const line = document.createElement("small");
+    line.textContent =
+      label + " · " + location + " · " + tr(waitLabels[reason]);
+    row.append(line);
+    if (reason !== "changed") continue;
+    const button = document.createElement("button");
+    button.textContent = label + " · " + tr("确认使用当前存储");
+    button.dataset.retry = task.ID + "-" + side;
+    button.onclick = async () => {
+      if (
+        !(await fileQuestion(
+          tr("确认将任务的{0}设为 {1} 并继续？", label, location),
+        ))
+      )
+        return;
+      try {
+        await rc("ps5/tasks/confirm-storage", {
+          id: task.ID,
+          side,
+          candidate: source ? task.SourceCandidate : task.TargetCandidate,
+        });
+      } catch (error) {
+        notice.textContent = message(error);
+      }
+      await refreshTasks();
+    };
+    row.append(button);
+  }
+}
 let lastTasks = new Map();
 let readingTasks = false;
 const pendingRetries = new Set();
@@ -2391,7 +2994,7 @@ async function refreshTasks() {
         " · " +
         t.Item.Path.split("/").pop() +
         " · " +
-        statuses[t.Status];
+        tr(statuses[t.Status] || t.Status);
       const paths = document.createElement("small");
       paths.textContent =
         t.Source +
@@ -2429,6 +3032,7 @@ async function refreshTasks() {
         .join(" · ");
       row.dataset.status = t.Status;
       row.append(title, paths, bar, detail);
+      if (t.Status === "rest-paused") appendWaitReasons(row, t);
       if (
         t.Kind !== "upload" &&
         (t.Status === "failed" || t.Status === "interrupted")

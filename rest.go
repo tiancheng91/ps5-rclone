@@ -4,11 +4,15 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
+
+	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/rclone/rclone/fs/rc"
 	"io"
 	"os"
 	"path/filepath"
+
 	"strings"
 	"syscall"
 	"time"
@@ -66,6 +70,32 @@ func usbKey(full string, enroll bool) string {
 	return fmt.Sprintf("usb:%x", sha256.Sum256(b))
 }
 
+// For common services select the account, endpoint, namespace and root fields.
+// For other backends retain their own section conservatively.
+func identityOption(backend, key string) bool {
+	if key == "type" || key == "token" {
+		return true
+	}
+	var fields string
+	switch backend {
+	case "drive":
+		fields = " client_id team_drive root_folder_id service_account_file service_account_credentials impersonate env_auth shared_with_me app_folder resource_key "
+	case "onedrive":
+		fields = " client_id drive_id drive_type root_folder_id region tenant tenant_id "
+	case "webdav":
+		fields = " url vendor user bearer_token bearer_token_command headers "
+	case "sftp", "ftp":
+		fields = " host port user shell_type path_override "
+	case "s3":
+		fields = " provider endpoint region access_key_id profile env_auth shared_credentials_file role_arn directory_bucket "
+	case "dropbox":
+		fields = " client_id impersonate shared_files shared_folders root_namespace_id "
+	default:
+		return true
+	}
+	return strings.Contains(fields, " "+key+" ")
+}
+
 func storageKey(root, path string, enroll bool) string {
 	if filepath.IsAbs(root) {
 		full, err := filepath.EvalSymlinks(filepath.Join(root, path))
@@ -85,13 +115,28 @@ func storageKey(root, path string, enroll bool) string {
 	if !strings.HasSuffix(root, ":") {
 		return ""
 	}
-	data, err := os.ReadFile(config.GetConfigPath())
-	if err != nil {
-		return ""
-	}
 	name := strings.TrimSuffix(root, ":")
-	backend, _ := config.FileGetValue(name, "type")
-	fingerprint := fmt.Sprintf("remote:%x", sha256.Sum256(data))
+	section := config.LoadedData()
+	keys := section.GetKeyList(name)
+
+	backend, _ := section.GetValue(name, "type")
+	fields := map[string]string{}
+	for _, k := range keys {
+		if !identityOption(backend, k) {
+			continue
+		}
+		v, _ := section.GetValue(name, k)
+		if k == "token" {
+			v = tokenAccount(v)
+			if v == "" {
+				continue
+			}
+		}
+		fields[k] = v
+	}
+
+	data, _ := json.Marshal(fields)
+	fingerprint := fmt.Sprintf("remote2:%x", sha256.Sum256(data))
 	switch backend {
 	case "alias":
 		base, _ := config.FileGetValue(name, "remote")
@@ -110,24 +155,128 @@ func storageKey(root, path string, enroll bool) string {
 	return fingerprint
 }
 
-func endpointReady(ctx context.Context, root, path, key string, dir bool) bool {
-	if key == "" || storageKey(root, path, false) != key {
-		return false
+func usbMount(root, path string) string {
+	if strings.HasSuffix(root, ":") {
+		name := strings.TrimSuffix(root, ":")
+		kind, _ := config.FileGetValue(name, "type")
+		if kind != "alias" {
+			return ""
+		}
+		root, _ = config.FileGetValue(name, "remote")
+	}
+	full := filepath.Join(root, path)
+	if resolved, err := filepath.EvalSymlinks(full); err == nil {
+		full = resolved
+	}
+	if !strings.HasPrefix(full, "/mnt/usb") {
+		return ""
+	}
+	return "/mnt/" + strings.Split(strings.TrimPrefix(full, "/mnt/"), "/")[0]
+}
+
+func endpointReason(ctx context.Context, root, path, key string, dir bool) (reason, candidate string) {
+	mount := usbMount(root, path)
+	if mount != "" {
+		volume, parentErr := os.Stat(filepath.Dir(mount))
+		disk, err := os.Stat(mount)
+		if err != nil || parentErr != nil || disk.Sys().(*syscall.Stat_t).Dev == volume.Sys().(*syscall.Stat_t).Dev {
+			return "usb-missing", ""
+		}
+		actual := usbKey(mount, false)
+		if idx := strings.Index(key, "usb:"); idx >= 0 && actual != key[idx:] {
+			if actual == "" {
+				return "usb-unverified", ""
+			}
+			return "usb-wrong", ""
+		}
+	}
+	current := storageKey(root, path, false)
+	if current == "" {
+		if filepath.IsAbs(root) {
+			return "path-unavailable", ""
+		}
+		if _, ok := config.FileGetValue(strings.TrimSuffix(root, ":"), "type"); !ok {
+			return "remote-unavailable", ""
+		}
+		return "unverified", ""
+	}
+	if key != current {
+		// Upgrade an old whole-file fingerprint only with matching evidence.
+		if strings.HasPrefix(key, "remote:") {
+			data, err := os.ReadFile(config.GetConfigPath())
+			old := fmt.Sprintf("remote:%x", sha256.Sum256(data))
+			suffix := ""
+			if idx := strings.Index(current[len("remote2:"):], ":"); idx >= 0 {
+				suffix = current[len("remote2:")+idx:]
+			}
+			if err == nil && key == old+suffix {
+				return "upgrade", current
+			}
+		}
+		return "changed", current
 	}
 	if filepath.IsAbs(root) {
 		info, err := os.Stat(filepath.Join(root, path))
-		return err == nil && info.IsDir() == dir
+		if err != nil || info.IsDir() != dir {
+			return "path-unavailable", ""
+		}
+		return "", ""
 	}
 	f, err := cache.Get(ctx, root)
+	if err == nil {
+		if dir {
+			_, err = f.List(ctx, path)
+		} else {
+			_, err = f.NewObject(ctx, path)
+		}
+	}
 	if err != nil {
-		return false
+		return "remote-unavailable", ""
 	}
-	if dir {
-		_, err = f.List(ctx, path)
-	} else {
-		_, err = f.NewObject(ctx, path)
+	return "", ""
+}
+
+func confirmStorage(_ context.Context, in rc.Params) (rc.Params, error) {
+	id, err := in.GetString("id")
+	if err != nil {
+		return nil, err
 	}
-	return err == nil
+	side, err := in.GetString("side")
+	if err != nil {
+		return nil, err
+	}
+	expected, err := in.GetString("candidate")
+	if err != nil {
+		return nil, err
+	}
+	queue.Lock()
+	defer queue.Unlock()
+	for i := range queue.tasks {
+		t := &queue.tasks[i]
+		if t.ID != id || t.Status != "rest-paused" {
+			continue
+		}
+		root, path, key, reason, candidate := t.Source, t.Item.Path, &t.SourceKey, &t.SourceWait, &t.SourceCandidate
+		if side == "target" {
+			root, path, key, reason, candidate = t.Destination, t.TargetDir, &t.TargetKey, &t.TargetWait, &t.TargetCandidate
+		} else if side != "source" {
+			break
+		}
+		if *reason != "changed" || expected == "" || expected != *candidate || expected != storageKey(root, path, false) {
+			break
+		}
+		old := *t
+		*key = expected
+		*reason = ""
+		*candidate = ""
+		if err := queue.save(); err != nil {
+			*t = old
+			return nil, err
+		}
+		cache.Clear()
+		return rc.Params{}, nil
+	}
+	return nil, errors.New("storage changed; refresh the task list")
 }
 
 // Called with q locked. A repeated standby sample must not cancel twice.
@@ -161,25 +310,46 @@ func (q *taskQueue) pauseForRest() {
 func (q *taskQueue) recoverOne(paused []copyTask, epoch uint64, read func() int) {
 	for _, t := range paused {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-		ready := endpointReady(ctx, t.Source, t.Item.Path, t.SourceKey, t.Item.Dir) && endpointReady(ctx, t.Destination, t.TargetDir, t.TargetKey, true)
+		src, sc := endpointReason(ctx, t.Source, t.Item.Path, t.SourceKey, t.Item.Dir)
 		cancel()
-		if !ready {
-			continue
-		}
+		ctx, cancel = context.WithTimeout(context.Background(), 15*time.Second)
+		dst, dc := endpointReason(ctx, t.Destination, t.TargetDir, t.TargetKey, true)
+		cancel()
 		q.Lock()
-		defer q.Unlock()
 		if q.resting || epoch != q.epoch || q.working || read() != 1000 {
+			q.Unlock()
 			return
 		}
 		for i := range q.tasks {
-			if q.tasks[i].ID == t.ID && q.tasks[i].Status == "rest-paused" {
+			live := &q.tasks[i]
+			if live.ID == t.ID && live.Status == "rest-paused" && live.SourceKey == t.SourceKey && live.TargetKey == t.TargetKey {
+				prior := *live
+				if src == "upgrade" {
+					live.SourceKey = sc
+				}
+				if dst == "upgrade" {
+					live.TargetKey = dc
+				}
+				if src == "upgrade" || dst == "upgrade" {
+					if err := q.save(); err != nil {
+						*live = prior
+						fmt.Fprintln(os.Stderr, "migrate task identity:", err)
+					}
+					break
+				}
+				live.SourceWait, live.TargetWait, live.SourceCandidate, live.TargetCandidate = src, dst, sc, dc
+				if src != "" || dst != "" {
+					break
+				}
 				fmt.Fprintln(os.Stderr, "[rest] endpoints ready; resuming task", t.ID)
 				q.tasks[i].Status = "queued"
 				q.working = true
 				go q.run()
+				q.Unlock()
 				return
 			}
 		}
+		q.Unlock()
 	}
 }
 

@@ -20,6 +20,10 @@ function demoSections(text){
 const demoProviders=DEMO_PROVIDERS;
 const demoDrafts=new Map();
 const demoTasks=[{ID:'1',Source:'/',Item:{Path:'data/rclone/示例.txt',Dir:false},Destination:'WebDAV:',TargetDir:'',Status:'interrupted',Bytes:0,Total:0,Speed:0}];
+demoTasks.push(
+ {ID:'2',Kind:'download',Source:'WebDAV:',Item:{Path:'README.txt'},Destination:'/',TargetDir:'mnt/usb0',Status:'rest-paused',SourceWait:'remote-unavailable',TargetWait:'usb-missing',Bytes:0,Total:0},
+ {ID:'3',Kind:'copy',Source:'/',Item:{Path:'data/rclone/示例.txt'},Destination:'WebDAV:',TargetDir:'Archive',Status:'rest-paused',TargetWait:'changed',TargetCandidate:'demo',Bytes:0,Total:0}
+);
 async function rc(method,b={}) {
  const files=stores[b.fs], now=new Date().toISOString();
  switch(method){
@@ -76,6 +80,11 @@ async function rc(method,b={}) {
  case 'ps5/preview':return {text:files[b.remote]};
  case 'operations/copyfile':stores[b.dstFs][b.dstRemote]=stores[b.srcFs][b.srcRemote];return {jobid:1};
  case 'sync/copy':{const split=s=>{const key=s.startsWith('/')?'/':s.slice(0,s.indexOf(':')+1);return [stores[key],s.slice(key.length)]};const [src,a]=split(b.srcFs),[dst,z]=split(b.dstFs);for(const [k,v] of Object.entries(src)){if(k===a||k.startsWith(a+'/'))dst[z+k.slice(a.length)]=v}return {jobid:1};}
+ case 'ps5/tasks/confirm-storage':{
+   const t=demoTasks.find(t=>t.ID===b.id && t.Status==='rest-paused');
+   if(!t || b.side!=='target' || t.TargetCandidate!==b.candidate)throw Error('Storage changed');
+   t.Status='queued';t.TargetWait='';return {};
+ }
  case 'ps5/tasks/retry':{
    const old=demoTasks.find(t=>t.ID===b.id);
    if(!old.RetryID){old.RetryID=String(demoTasks.length+1);demoTasks.push({...old,ID:old.RetryID,RetryID:'',Status:'queued',Bytes:0,Total:0,Speed:0});}
