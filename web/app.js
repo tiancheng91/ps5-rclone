@@ -1,4 +1,5 @@
 const translations = {
+  "跟随系统":["System default","システムに従う"],
   "名称":["Name","名前"],"大小":["Size","サイズ"],
   "十字键移动 · × 确认 · ○ 返回":["D-pad to navigate · × confirm · ○ back","方向キーで移動 · × 決定 · ○ 戻る"],
   "显示尺寸":["Display size","表示サイズ"],"标准":["Standard","標準"],"电视大字":["TV large text","テレビ用大文字"],
@@ -36,9 +37,9 @@ const translations = {
     "Language",
     "言語"
   ],
-  "跟随浏览器": [
-    "Browser language",
-    "ブラウザーに合わせる"
+  "自动": [
+    "Automatic",
+    "自動"
   ],
   "主题色": [
     "Accent colour",
@@ -315,8 +316,10 @@ const prefs={
   setItem(key,value){memoryPrefs.set(key,value);try{localStorage.setItem(key,value);}catch{}}
 };
 const preference = prefs.getItem('ps5-language') || 'auto';
-const browserLanguages = navigator.languages?.length ? navigator.languages : [navigator.language];
-const language = preference === 'auto' ? (browserLanguages.map(value=>value.toLowerCase().split('-')[0]).find(value=>['zh','en','ja'].includes(value)) || 'en') : preference;
+const browserTag = navigator.languages?.[0] || navigator.language || '';
+const primaryLanguage = browserTag.toLowerCase().split(/[-_]/)[0];
+const automaticLanguage = ['zh','ja'].includes(primaryLanguage) ? primaryLanguage : 'en';
+const language = ['zh','en','ja'].includes(preference) ? preference : automaticLanguage;
 function tr(key,...args) {
   const translated = language === 'zh' ? key : translations[key]?.[language==='ja'?1:0] ?? key;
   return translated.replace(/\{(\d+)\}/g,(_,i)=>String(args[i]));
@@ -334,7 +337,7 @@ function localize(root) {
 document.documentElement.lang=language;
 document.documentElement.dataset.theme=prefs.getItem('ps5-theme')||'red';
 document.documentElement.dataset.scale=prefs.getItem('ps5-scale')||(/PlayStation/i.test(navigator.userAgent)?'tv':'normal');
-document.documentElement.dataset.navigation=prefs.getItem('ps5-navigation')||'native';
+document.documentElement.dataset.navigation=/PlayStation/i.test(navigator.userAgent) ? 'directional' : 'native';
 localize(document);
 localize(document.querySelector('#pane').content);
 const $ = (root, selector) => root.querySelector(selector);
@@ -674,7 +677,6 @@ const options=settings.querySelector('form');
 const controls=options.elements;
 document.querySelector('#settings-open').onclick=async()=>{
   controls.scale.value=document.documentElement.dataset.scale;
-  controls.navigation.value=document.documentElement.dataset.navigation;
   controls.language.value=preference;
   controls.theme.value=document.documentElement.dataset.theme;
   controls.address.value='';
@@ -690,13 +692,8 @@ options.onsubmit=async event=>{
   save.disabled=true;
   try{
     if(controls.address.value.trim()!==controls.address.defaultValue)await rc('ps5/settings/save',{address:controls.address.value.trim()});
-    for(const key of ['scale','navigation']){
-      prefs.setItem('ps5-'+key,controls[key].value);
-      document.documentElement.dataset[key]=controls[key].value;
-    }
-    prefs.setItem('ps5-theme',controls.theme.value);
-    prefs.setItem('ps5-language',controls.language.value);
-    syncPadPolling();
+    prefs.setItem('ps5-scale',controls.scale.value);
+    document.documentElement.dataset.scale=controls.scale.value;
     document.documentElement.dataset.theme=controls.theme.value;
     settings.close();
     if(controls.language.value!==preference) location.reload();

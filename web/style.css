@@ -50,3 +50,5 @@ output{display:block;white-space:pre-wrap}output:not(:empty){margin-top:10px}.pa
 @media(max-width:760px){header{height:auto;min-height:60px;flex-wrap:wrap;gap:8px 15px;padding-block:6px}.rail{order:3;width:100%;height:auto}.rail a{padding:3px 0}main{padding-block:20px}#panes{grid-template-columns:1fr}.page-head{align-items:start;flex-wrap:wrap}.list{height:220px}.tools{margin-inline:8px}footer{flex-wrap:wrap}}
 :root[data-scale=tv] .tools button[aria-label]{width:auto;padding-inline:9px}
 :root[data-scale=tv] .tools button[aria-label]:after{content:attr(aria-label)}
+
+.setting-info{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;color:var(--muted)}
