@@ -547,15 +547,35 @@ document.querySelector("#add").onclick = async () => {
     catalog = providers
       .filter((p) => !p.Hide)
       .sort((a, b) => a.Name.localeCompare(b.Name));
-    fields.type.replaceChildren(
-      ...catalog.map((p) => new Option(p.Name + " — " + p.Description, p.Name)),
-    );
-    fields.type.value = "webdav";
-    switchType();
+    filterProviders("webdav");
   } catch (error) {
     $(form, "output").textContent = message(error);
   } finally {
-    submitConfig.disabled = !catalog;
+    submitConfig.disabled = !fields.type.value;
+  }
+};
+function filterProviders(selected = fields.type.value) {
+  if (!catalog || pending) return;
+  const terms = fields.providerSearch.value.toLowerCase().trim().split(/\s+/);
+  const matches = catalog.filter((p) =>
+    terms.every((term) =>
+      (p.Name + " " + p.Description).toLowerCase().includes(term),
+    ),
+  );
+  fields.type.replaceChildren(
+    ...matches.map((p) => new Option(p.Name + " — " + p.Description, p.Name)),
+  );
+  fields.type.value = matches.some((p) => p.Name === selected)
+    ? selected
+    : matches[0]?.Name || "";
+  submitConfig.disabled = !matches.length;
+  switchType();
+}
+fields.providerSearch.oninput = () => filterProviders();
+fields.providerSearch.onkeydown = (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    fields.type.focus();
   }
 };
 function switchType() {
@@ -571,13 +591,21 @@ function switchType() {
   fields.url.disabled = !dav;
   fields.host.required = ssh;
   step.hidden = ssh || drive || dav;
+  submitConfig.textContent = tr(step.hidden ? "创建配置" : "开始配置");
   step.textContent = step.hidden
     ? ""
-    : tr("按 rclone 提示逐步配置。关闭窗口后可在本次页面中继续。");
+    : tr(
+        type
+          ? "填写配置名称后，选择「开始配置」在此逐项填写。"
+          : "没有匹配的类型",
+      );
 }
 function askBackend(result) {
   pending = result;
-  fields.type.disabled = fields.namedItem("name").readOnly = true;
+  fields.providerSearch.disabled =
+    fields.type.disabled =
+    fields.namedItem("name").readOnly =
+      true;
   for (const group of ["#ssh", "#drive", "#account", "#endpoint"])
     $(form, group).hidden = true;
   step.hidden = false;
@@ -633,8 +661,11 @@ dialog.addEventListener("cancel", (event) => {
 dialog.onclose = () => {
   if (pending) return;
   form.reset();
-  if (catalog) fields.type.value = "webdav";
-  fields.type.disabled = fields.namedItem("name").readOnly = false;
+  if (catalog) filterProviders("webdav");
+  fields.providerSearch.disabled =
+    fields.type.disabled =
+    fields.namedItem("name").readOnly =
+      false;
   submitConfig.textContent = tr("创建配置");
   $(form, "output").textContent = "";
   switchType();

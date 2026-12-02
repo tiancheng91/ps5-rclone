@@ -1,4 +1,11 @@
 const translations = {
+  搜索存储类型: ["Search storage types", "ストレージの種類を検索"],
+  没有匹配的类型: ["No matching storage types", "一致する種類がありません"],
+  开始配置: ["Start setup", "設定を開始"],
+  "填写配置名称后，选择「开始配置」在此逐项填写。": [
+    "Enter a configuration name, then select Start setup to answer the questions here.",
+    "設定名を入力し、「設定を開始」を選ぶと、この画面で項目を入力できます。",
+  ],
   管理存储: ["Manage storage", "ストレージ管理"],
   可视化: ["Visual editor", "フォーム"],
   保存配置: ["Save configuration", "設定を保存"],

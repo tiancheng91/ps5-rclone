@@ -853,6 +853,11 @@ dialog .actions,
           required
           pattern="[A-Za-z0-9_-]+"
           title="使用字母、数字、下划线或连字符" /></label
+      ><label
+        >搜索存储类型<input
+          type="search"
+          name="providerSearch"
+          autocomplete="off" /></label
       ><label>类型<select name="type" size="4" required></select></label
       ><label id="endpoint"
         >服务地址<input
@@ -916,6 +921,13 @@ dialog .actions,
     <button class="close">关闭</button>
   </dialog>
   <script>const translations = {
+  搜索存储类型: ["Search storage types", "ストレージの種類を検索"],
+  没有匹配的类型: ["No matching storage types", "一致する種類がありません"],
+  开始配置: ["Start setup", "設定を開始"],
+  "填写配置名称后，选择「开始配置」在此逐项填写。": [
+    "Enter a configuration name, then select Start setup to answer the questions here.",
+    "設定名を入力し、「設定を開始」を選ぶと、この画面で項目を入力できます。",
+  ],
   管理存储: ["Manage storage", "ストレージ管理"],
   可视化: ["Visual editor", "フォーム"],
   保存配置: ["Save configuration", "設定を保存"],
@@ -1664,7 +1676,9 @@ async function rc(method,b={}) {
  for(const key of Object.keys(stores))if(key!=='/' && !Object.hasOwn(sections,key.slice(0,-1)))delete stores[key];
  for(const n of Object.keys(sections))stores[n+':']??={};
  demoConfig=next;demoRevision++;return {};}
- case 'config/create':stores[b.name+':']={};demoConfig+='\n['+b.name+']\ntype = '+b.type+'\n';demoRevision++;return {};
+ case 'config/create':
+ if(b.opt?.all && !b.opt.continue)return {State:'demo',Option:{Name:b.type==='alias'?'remote':'demo_value',Help:'Demo · Enter a sample value',Type:'string',Required:true}};
+ stores[b.name+':']={};demoConfig+='\n['+b.name+']\ntype = '+b.type+'\n';demoRevision++;return {};
  case 'operations/list':{const prefix=b.remote?b.remote+'/':'';return {list:Object.entries(files).filter(([k])=>k.startsWith(prefix)&&k!==prefix&&!k.slice(prefix.length).includes('/')).map(([k,v])=>({Name:k.slice(prefix.length),Path:k,IsDir:v===null,Size:v===null?0:new Blob([v]).size,ModTime:now}))};}
  case 'ps5/preview':return {text:files[b.remote]};
  case 'operations/copyfile':stores[b.dstFs][b.dstRemote]=stores[b.srcFs][b.srcRemote];return {jobid:1};
@@ -2210,15 +2224,35 @@ document.querySelector("#add").onclick = async () => {
     catalog = providers
       .filter((p) => !p.Hide)
       .sort((a, b) => a.Name.localeCompare(b.Name));
-    fields.type.replaceChildren(
-      ...catalog.map((p) => new Option(p.Name + " — " + p.Description, p.Name)),
-    );
-    fields.type.value = "webdav";
-    switchType();
+    filterProviders("webdav");
   } catch (error) {
     $(form, "output").textContent = message(error);
   } finally {
-    submitConfig.disabled = !catalog;
+    submitConfig.disabled = !fields.type.value;
+  }
+};
+function filterProviders(selected = fields.type.value) {
+  if (!catalog || pending) return;
+  const terms = fields.providerSearch.value.toLowerCase().trim().split(/\s+/);
+  const matches = catalog.filter((p) =>
+    terms.every((term) =>
+      (p.Name + " " + p.Description).toLowerCase().includes(term),
+    ),
+  );
+  fields.type.replaceChildren(
+    ...matches.map((p) => new Option(p.Name + " — " + p.Description, p.Name)),
+  );
+  fields.type.value = matches.some((p) => p.Name === selected)
+    ? selected
+    : matches[0]?.Name || "";
+  submitConfig.disabled = !matches.length;
+  switchType();
+}
+fields.providerSearch.oninput = () => filterProviders();
+fields.providerSearch.onkeydown = (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    fields.type.focus();
   }
 };
 function switchType() {
@@ -2234,13 +2268,21 @@ function switchType() {
   fields.url.disabled = !dav;
   fields.host.required = ssh;
   step.hidden = ssh || drive || dav;
+  submitConfig.textContent = tr(step.hidden ? "创建配置" : "开始配置");
   step.textContent = step.hidden
     ? ""
-    : tr("按 rclone 提示逐步配置。关闭窗口后可在本次页面中继续。");
+    : tr(
+        type
+          ? "填写配置名称后，选择「开始配置」在此逐项填写。"
+          : "没有匹配的类型",
+      );
 }
 function askBackend(result) {
   pending = result;
-  fields.type.disabled = fields.namedItem("name").readOnly = true;
+  fields.providerSearch.disabled =
+    fields.type.disabled =
+    fields.namedItem("name").readOnly =
+      true;
   for (const group of ["#ssh", "#drive", "#account", "#endpoint"])
     $(form, group).hidden = true;
   step.hidden = false;
@@ -2296,8 +2338,11 @@ dialog.addEventListener("cancel", (event) => {
 dialog.onclose = () => {
   if (pending) return;
   form.reset();
-  if (catalog) fields.type.value = "webdav";
-  fields.type.disabled = fields.namedItem("name").readOnly = false;
+  if (catalog) filterProviders("webdav");
+  fields.providerSearch.disabled =
+    fields.type.disabled =
+    fields.namedItem("name").readOnly =
+      false;
   submitConfig.textContent = tr("创建配置");
   $(form, "output").textContent = "";
   switchType();
