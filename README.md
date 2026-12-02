@@ -10,7 +10,7 @@
 
 ## Linux 本地测试
 
-GitHub Releases 提供 Linux x86-64 测试包，Actions 也会构建同名压缩包。使用普通用户解压并启动：
+GitHub Actions 的 linux 作业提供 Linux x86-64 测试包。从该次运行的 Artifacts 下载 ps5-rclone-linux-amd64，解开 ZIP 后得到下列压缩包。使用普通用户解压并启动：
 
 ```sh
 tar -xzf ps5-rclone-linux-amd64.tar.gz
