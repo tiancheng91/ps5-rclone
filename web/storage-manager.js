@@ -98,6 +98,19 @@ export function initStorageManager(rc, refresh) {
               await visual();
             }),
           );
+          list.append(
+            button(tr("删除存储"), async () => {
+              if (
+                !confirm(
+                  tr("移除存储「{0}」的连接配置？远程文件会保留。", name),
+                )
+              )
+                return;
+              await rc("config/delete", { name });
+              await refresh();
+              await visual();
+            }),
+          );
         }),
       );
     }
@@ -128,6 +141,16 @@ export function initStorageManager(rc, refresh) {
   dialog.querySelector("#visual-mode").onclick = () => run(visual);
   dialog.querySelector("#code-mode").onclick = () => {
     if (panel.hidden || revision === undefined) run(code);
+  };
+  panel.querySelector("#format-ini").onclick = () => {
+    if (editor.disabled) return;
+    // Only normalize simple assignment delimiters. Quoted keys, comments,
+    // section order and the contents of values remain as entered.
+    editor.value = editor.value.replace(
+      /^([ \t]*[A-Za-z0-9_.-]+)[ \t]*=[ \t]*/gm,
+      "$1 = ",
+    );
+    editor.focus();
   };
   panel.querySelector("#save-code").onclick = () =>
     run(async () => {

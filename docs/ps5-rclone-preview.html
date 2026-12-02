@@ -692,6 +692,14 @@ dialog .actions,
   display: block;
   margin-bottom: 0.75rem;
 }
+
+.icon-close {
+  width: var(--hit);
+  height: var(--hit);
+  padding: 0;
+  font-size: 1.5rem;
+  line-height: 1;
+}
 </style>
   <svg aria-hidden="true" style="display: none">
     <symbol id="i-files" viewBox="0 0 24 24">
@@ -839,7 +847,14 @@ dialog .actions,
     <form>
       <div class="dialog-heading">
         <h2>设置</h2>
-        <button type="button" class="close">关闭</button>
+        <button
+          type="button"
+          class="close icon-close"
+          aria-label="关闭"
+          title="关闭"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
       </div>
       <label
         >语言<select name="language">
@@ -892,7 +907,9 @@ dialog .actions,
   <dialog id="storage-manager">
     <div class="dialog-heading">
       <h2 id="storage-title">管理存储</h2>
-      <button class="close">关闭</button>
+      <button class="close icon-close" aria-label="关闭" title="关闭">
+        <span aria-hidden="true">×</span>
+      </button>
     </div>
     <div class="mode-switch" role="group" aria-labelledby="storage-title">
       <button id="visual-mode" aria-controls="remote-list" aria-pressed="true">
@@ -909,8 +926,11 @@ dialog .actions,
         rows="14"
         autocomplete="off"
         spellcheck="false"
-      ></textarea
-      ><button id="save-code">保存配置</button>
+      ></textarea>
+      <div class="storage-actions">
+        <button id="format-ini">格式化 INI</button
+        ><button id="save-code" class="primary">保存配置</button>
+      </div>
     </section>
     <output role="status"></output>
   </dialog>
@@ -1010,12 +1030,20 @@ dialog .actions,
   <dialog id="viewer">
     <div class="dialog-heading">
       <h2></h2>
-      <button class="close">关闭</button>
+      <button class="close icon-close" aria-label="关闭" title="关闭">
+        <span aria-hidden="true">×</span>
+      </button>
     </div>
     <p></p>
     <pre></pre>
   </dialog>
   <script>const translations = {
+  "格式化 INI": ["Format INI", "INI を整形"],
+  删除存储: ["Remove storage", "ストレージを削除"],
+  "移除存储「{0}」的连接配置？远程文件会保留。": [
+    "Remove the connection settings for {0}? Remote files will be kept.",
+    "「{0}」の接続設定を削除しますか？リモートのファイルは保持されます。",
+  ],
   搜索存储类型: ["Search storage types", "ストレージの種類を検索"],
   没有匹配的类型: ["No matching storage types", "一致する種類がありません"],
   开始配置: ["Start setup", "設定を開始"],
@@ -1667,6 +1695,19 @@ function initStorageManager(rc, refresh) {
               await visual();
             }),
           );
+          list.append(
+            button(tr("删除存储"), async () => {
+              if (
+                !confirm(
+                  tr("移除存储「{0}」的连接配置？远程文件会保留。", name),
+                )
+              )
+                return;
+              await rc("config/delete", { name });
+              await refresh();
+              await visual();
+            }),
+          );
         }),
       );
     }
@@ -1697,6 +1738,16 @@ function initStorageManager(rc, refresh) {
   dialog.querySelector("#visual-mode").onclick = () => run(visual);
   dialog.querySelector("#code-mode").onclick = () => {
     if (panel.hidden || revision === undefined) run(code);
+  };
+  panel.querySelector("#format-ini").onclick = () => {
+    if (editor.disabled) return;
+    // Only normalize simple assignment delimiters. Quoted keys, comments,
+    // section order and the contents of values remain as entered.
+    editor.value = editor.value.replace(
+      /^([ \t]*[A-Za-z0-9_.-]+)[ \t]*=[ \t]*/gm,
+      "$1 = ",
+    );
+    editor.focus();
   };
   panel.querySelector("#save-code").onclick = () =>
     run(async () => {
@@ -1772,6 +1823,9 @@ async function rc(method,b={}) {
  case 'config/paths':return {config:'/data/rclone/rclone.conf'};
  case 'config/providers':return {providers:demoProviders};
  case 'config/listremotes':return {remotes:Object.keys(stores).filter(x=>x.endsWith(':')).map(x=>x.slice(0,-1))};
+ case 'config/delete':{
+ const sections=demoSections(demoConfig);delete sections[b.name];delete stores[b.name+':'];
+ demoConfig=Object.entries(sections).map(([n,v])=>'['+n+']\n'+Object.entries(v).map(([k,x])=>k+' = '+x).join('\n')).join('\n\n');demoRevision++;return {};}
  case 'config/get':return demoSections(demoConfig)[b.name]||{};
  case 'ps5/config/text':{
  if(b.revision===undefined)return {text:demoConfig,revision:String(demoRevision)};

@@ -1,4 +1,10 @@
 const translations = {
+  "格式化 INI": ["Format INI", "INI を整形"],
+  删除存储: ["Remove storage", "ストレージを削除"],
+  "移除存储「{0}」的连接配置？远程文件会保留。": [
+    "Remove the connection settings for {0}? Remote files will be kept.",
+    "「{0}」の接続設定を削除しますか？リモートのファイルは保持されます。",
+  ],
   搜索存储类型: ["Search storage types", "ストレージの種類を検索"],
   没有匹配的类型: ["No matching storage types", "一致する種類がありません"],
   开始配置: ["Start setup", "設定を開始"],

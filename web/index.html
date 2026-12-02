@@ -154,7 +154,14 @@
     <form>
       <div class="dialog-heading">
         <h2>设置</h2>
-        <button type="button" class="close">关闭</button>
+        <button
+          type="button"
+          class="close icon-close"
+          aria-label="关闭"
+          title="关闭"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
       </div>
       <label
         >语言<select name="language">
@@ -207,7 +214,9 @@
   <dialog id="storage-manager">
     <div class="dialog-heading">
       <h2 id="storage-title">管理存储</h2>
-      <button class="close">关闭</button>
+      <button class="close icon-close" aria-label="关闭" title="关闭">
+        <span aria-hidden="true">×</span>
+      </button>
     </div>
     <div class="mode-switch" role="group" aria-labelledby="storage-title">
       <button id="visual-mode" aria-controls="remote-list" aria-pressed="true">
@@ -224,8 +233,11 @@
         rows="14"
         autocomplete="off"
         spellcheck="false"
-      ></textarea
-      ><button id="save-code">保存配置</button>
+      ></textarea>
+      <div class="storage-actions">
+        <button id="format-ini">格式化 INI</button
+        ><button id="save-code" class="primary">保存配置</button>
+      </div>
     </section>
     <output role="status"></output>
   </dialog>
@@ -325,7 +337,9 @@
   <dialog id="viewer">
     <div class="dialog-heading">
       <h2></h2>
-      <button class="close">关闭</button>
+      <button class="close icon-close" aria-label="关闭" title="关闭">
+        <span aria-hidden="true">×</span>
+      </button>
     </div>
     <p></p>
     <pre></pre>

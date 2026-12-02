@@ -41,6 +41,9 @@ async function rc(method,b={}) {
  case 'config/paths':return {config:'/data/rclone/rclone.conf'};
  case 'config/providers':return {providers:demoProviders};
  case 'config/listremotes':return {remotes:Object.keys(stores).filter(x=>x.endsWith(':')).map(x=>x.slice(0,-1))};
+ case 'config/delete':{
+ const sections=demoSections(demoConfig);delete sections[b.name];delete stores[b.name+':'];
+ demoConfig=Object.entries(sections).map(([n,v])=>'['+n+']\\n'+Object.entries(v).map(([k,x])=>k+' = '+x).join('\\n')).join('\\n\\n');demoRevision++;return {};}
  case 'config/get':return demoSections(demoConfig)[b.name]||{};
  case 'ps5/config/text':{
  if(b.revision===undefined)return {text:demoConfig,revision:String(demoRevision)};
