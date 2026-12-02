@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	_ "github.com/rclone/rclone/backend/local"
+	"github.com/rclone/rclone/fs/accounting"
 	"github.com/rclone/rclone/fs/config"
 	"github.com/rclone/rclone/fs/rc"
 	_ "github.com/rclone/rclone/fs/sync"
@@ -218,6 +219,38 @@ func TestTransferConflicts(t *testing.T) {
 					t.Fatal("skipped source removed")
 				}
 			}
+		}
+	}
+}
+
+func TestNestedTypeConflict(t *testing.T) {
+	for _, overwrite := range []bool{false, true} {
+		root := t.TempDir()
+		src := filepath.Join(root, "src")
+		dst := filepath.Join(root, "dst")
+		if err := os.MkdirAll(filepath.Join(src, "folder", "conflict"), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.MkdirAll(filepath.Join(dst, "folder"), 0700); err != nil {
+			t.Fatal(err)
+		}
+		for file, data := range map[string]string{filepath.Join(src, "folder", "conflict", "child"): "child", filepath.Join(src, "folder", "next"): "next", filepath.Join(dst, "folder", "conflict"): "keep"} {
+			if err := os.WriteFile(file, []byte(data), 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		task := copyTask{Kind: "copy", Source: src, Destination: dst, Item: copyItem{Dir: true, Path: "folder"}, Overwrite: overwrite}
+		ctx := accounting.WithStatsGroup(context.Background(), root)
+		err := transfer(ctx, &task)
+		paths := task.Skipped
+		if overwrite {
+			paths = task.Failed
+		}
+		if (err != nil) != overwrite || len(paths) != 1 || paths[0] != "folder/conflict" {
+			t.Fatal(err, task)
+		}
+		if b, err := os.ReadFile(filepath.Join(dst, "folder", "next")); err != nil || string(b) != "next" {
+			t.Fatal(string(b), err)
 		}
 	}
 }

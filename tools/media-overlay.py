@@ -49,7 +49,25 @@ sync_copy = out / "sync.go"
 sync_copy.write_text(sync_text.replace(anchor, anchor + guard).replace(
     "s.logger(ctx, operations.TransferError, src.(fs.ObjectInfo), dst.(fs.ObjectInfo), err)",
     "s.logger(ctx, operations.TransferError, src, dst, err)"))
+# Some backends allow a directory and an object to share a name. Keep
+# upstream matching for CLI calls; the file manager uses one visible namespace.
+march_source = Path(sys.argv[1]) / "fs/march/march.go"
+march_text = march_source.read_text()
+anchor = "dstType := fs.DirEntryType(dst)"
+if march_text.count(anchor) != 1:
+    raise RuntimeError("Unexpected upstream directory comparison")
+sort_anchor = "// Suffix entries to make identically named files"
+if march_text.count(sort_anchor) != 1:
+    raise RuntimeError("Unexpected upstream directory sort key")
+march_text = march_text.replace(sort_anchor, 'if m.Ctx.Value("ps5-rclone.match-entry-types") == true { return name }\n\t' + sort_anchor)
+march_copy = out / "march.go"
+march_copy.write_text(march_text.replace(anchor, anchor + """
+            if m.Ctx.Value("ps5-rclone.match-entry-types") == true {
+                dstType = srcType
+            }
+"""))
 (out / "overlay.json").write_text(json.dumps({"Replace": {
+    str(march_source.resolve()): str(march_copy.resolve()),
     str(sync_source.resolve()): str(sync_copy.resolve()),
     str(source.resolve()): str(compiled.resolve()),
     str(oauth.resolve()): str(oauth_copy.resolve()),

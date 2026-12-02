@@ -414,6 +414,7 @@ func transfer(ctx context.Context, t *copyTask) error {
 		return err
 	}
 	defer func() { <-transferSlot }()
+	ctx = context.WithValue(ctx, "ps5-rclone.match-entry-types", true)
 	ctx, cfg := fs.AddConfig(ctx)
 	cfg.IgnoreExisting = !t.Overwrite
 	cfg.IgnoreTimes = t.Overwrite
@@ -448,6 +449,7 @@ func transfer(ctx context.Context, t *copyTask) error {
 		}
 	}
 	skipped, failed := map[string]bool{}, map[string]bool{}
+	newPaths := map[string]bool{}
 	var mu sync.Mutex
 	ctx = operations.WithLogger(ctx, func(_ context.Context, sigil operations.Sigil, src, dst fs.DirEntry, problem error) {
 		if problem == fs.ErrorIsDir {
@@ -461,7 +463,10 @@ func transfer(ctx context.Context, t *copyTask) error {
 		}
 		mu.Lock()
 		defer mu.Unlock()
-		if sigil == operations.Match && !t.Overwrite && src != nil && dst != nil {
+		if sigil == operations.MissingOnDst && src != nil {
+			newPaths[name] = true
+		}
+		if sigil == operations.Match && !newPaths[name] && !t.Overwrite && src != nil && dst != nil {
 			skipped[name] = true
 		}
 		if sigil == operations.TransferError && problem != nil {
