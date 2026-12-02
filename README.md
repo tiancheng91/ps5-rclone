@@ -64,3 +64,9 @@ PS5 构建使用 SDK v0.50 的 CRT 和外部链接器，把 Go 入口、文件�
 - ps5-payload-dev/sdk 提供原生入口、编译工具和系统库接口。https://github.com/ps5-payload-dev/sdk
 
 项目原创代码采用 GPL-3.0-only。随附的第三方代码和素材各自保留上游许可与署名，详见 [第三方说明](licenses/README.md)。
+
+静态预览的通用向导从当前构建的 `config/providers` 生成各后端的基础配置项。启动本地 Web UI 后，可在项目根目录执行以下命令更新预览。预览中的输入仅用于演示；实际授权和后端动态问答由运行中的 rclone 处理。
+
+```sh
+curl -fsS -u "$RCLONE_RC_USER:$RCLONE_RC_PASS" -X POST http://127.0.0.1:7466/config/providers | python3 tools/build-preview.py
+```
