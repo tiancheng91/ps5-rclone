@@ -30,7 +30,27 @@ oauth_copy = out / "oauthutil.go"
 oauth_copy.write_text(text.replace(anchor, replacement))
 identity = out / "ps5identity.go"
 identity.write_text((Path(__file__).resolve().parents[1] / "oauthidentity.go").read_text().replace("package main", "package oauthutil", 1))
+# Keep type conflicts non-destructive and report their actual entries. The
+# pinned upstream's error logger casts a directory to fs.ObjectInfo here.
+sync_source = Path(sys.argv[1]) / "fs/sync/sync.go"
+sync_text = sync_source.read_text()
+anchor = "func (s *syncCopyMove) Match(ctx context.Context, dst, src fs.DirEntry) (recurse bool) {"
+if sync_text.count(anchor) != 1:
+    raise RuntimeError("Unexpected upstream sync matcher")
+guard = """
+    _, srcDir := src.(fs.Directory)
+    _, dstDir := dst.(fs.Directory)
+    if srcDir != dstDir && s.ci.IgnoreExisting {
+        s.logger(ctx, operations.Match, src, dst, nil)
+        return false
+    }
+"""
+sync_copy = out / "sync.go"
+sync_copy.write_text(sync_text.replace(anchor, anchor + guard).replace(
+    "s.logger(ctx, operations.TransferError, src.(fs.ObjectInfo), dst.(fs.ObjectInfo), err)",
+    "s.logger(ctx, operations.TransferError, src, dst, err)"))
 (out / "overlay.json").write_text(json.dumps({"Replace": {
+    str(sync_source.resolve()): str(sync_copy.resolve()),
     str(source.resolve()): str(compiled.resolve()),
     str(oauth.resolve()): str(oauth_copy.resolve()),
     str(oauth.with_name("ps5identity.go").resolve()): str(identity.resolve()),

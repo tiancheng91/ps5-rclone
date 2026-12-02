@@ -86,8 +86,10 @@
         <svg class="icon" aria-hidden="true"><use href="#i-tasks" /></svg>
         <h2>传输任务</h2>
       </div>
+      <button id="clear-completed">清除已完成</button>
       <output id="task-error" role="status"></output>
       <div id="task-list">正在读取…</div>
+      <button id="older-tasks" hidden>显示更多</button>
     </aside>
     <small class="pad-help">十字键移动 · △ 文件操作 · × 确认 · ○ 返回</small>
   </main>
@@ -179,6 +181,9 @@
   <dialog id="file-question">
     <form method="dialog">
       <label><span></span><input autocomplete="off" /></label>
+      <label id="conflict-option" hidden
+        ><input type="checkbox" />覆盖同名文件（默认跳过）</label
+      >
       <div class="actions">
         <button value="cancel" formnovalidate>取消</button
         ><button class="primary" value="ok">确定</button>

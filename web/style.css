@@ -673,9 +673,9 @@ dialog .actions,
   background: #dbe5f0;
   color: #14181d;
 }
-#panes.local-only {
-  grid-template-columns: minmax(0, 1fr);
-}
+#conflict-option { display: flex; gap: .6rem; align-items: center; }
+#conflict-option[hidden] { display: none; }
+#conflict-option input { width: auto; }
 
 
 .view-switch {

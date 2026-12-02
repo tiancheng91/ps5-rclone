@@ -17,8 +17,12 @@ import (
 	"syscall"
 	"time"
 
+	webdavapi "github.com/rclone/rclone/backend/webdav/api"
+	"github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/cache"
 	"github.com/rclone/rclone/fs/config"
+	"golang.org/x/oauth2"
+	"google.golang.org/api/googleapi"
 )
 
 func (t copyTask) resumable() bool { return t.Kind == "copy" || t.Kind == "download" }
@@ -196,7 +200,7 @@ func endpointReason(ctx context.Context, root, path, key string, dir bool) (reas
 			return "path-unavailable", ""
 		}
 		if _, ok := config.FileGetValue(strings.TrimSuffix(root, ":"), "type"); !ok {
-			return "remote-unavailable", ""
+			return "remote-missing", ""
 		}
 		return "unverified", ""
 	}
@@ -229,6 +233,17 @@ func endpointReason(ctx context.Context, root, path, key string, dir bool) (reas
 		} else {
 			_, err = f.NewObject(ctx, path)
 		}
+	}
+	if errors.Is(err, fs.ErrorObjectNotFound) || errors.Is(err, fs.ErrorDirNotFound) {
+		return "entry-missing", ""
+	}
+	var oauthErr *oauth2.RetrieveError
+	var apiErr *googleapi.Error
+	var davErr *webdavapi.Error
+	if errors.Is(err, fs.ErrorPermissionDenied) || errors.Is(err, os.ErrPermission) || (errors.As(err, &davErr) && (davErr.StatusCode == 401 || davErr.StatusCode == 403)) ||
+		(errors.As(err, &oauthErr) && (oauthErr.ErrorCode == "invalid_grant" || oauthErr.Response != nil && oauthErr.Response.StatusCode == 401)) ||
+		(errors.As(err, &apiErr) && apiErr.Code == 401) {
+		return "auth-required", ""
 	}
 	if err != nil {
 		return "remote-unavailable", ""
@@ -338,6 +353,17 @@ func (q *taskQueue) recoverOne(paused []copyTask, epoch uint64, read func() int)
 					break
 				}
 				live.SourceWait, live.TargetWait, live.SourceCandidate, live.TargetCandidate = src, dst, sc, dc
+				permanent := func(reason string) bool {
+					return reason == "entry-missing" || reason == "remote-missing" || reason == "auth-required"
+				}
+				if permanent(src) || permanent(dst) {
+					live.Status = "failed"
+					if err := q.save(); err != nil {
+						*live = prior
+						fmt.Fprintln(os.Stderr, "save recovery result:", err)
+					}
+					break
+				}
 				if src != "" || dst != "" {
 					break
 				}

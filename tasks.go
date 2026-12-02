@@ -7,11 +7,13 @@ import (
 	"errors"
 	"fmt"
 	"github.com/rclone/rclone/fs"
+	"github.com/rclone/rclone/fs/cache"
 	"github.com/rclone/rclone/fs/fserrors"
 	"io"
 	"os"
 	"path"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"syscall"
@@ -29,7 +31,10 @@ type copyItem struct {
 }
 
 type copyTask struct {
-	SourceWait, TargetWait, SourceCandidate, TargetCandidate string `json:",omitempty"`
+	Overwrite                                                bool     `json:",omitempty"`
+	Skipped, Failed                                          []string `json:",omitempty"`
+	Cleared                                                  bool     `json:",omitempty"`
+	SourceWait, TargetWait, SourceCandidate, TargetCandidate string   `json:",omitempty"`
 	ID, Source, Destination, TargetDir                       string
 	SourceKey, TargetKey                                     string `json:",omitempty"`
 	Kind                                                     string `json:",omitempty"`
@@ -48,6 +53,7 @@ type taskQueue struct {
 	resting  bool
 	epoch    uint64
 	cancel   context.CancelFunc
+	active   map[string]context.CancelFunc
 	working  bool
 }
 
@@ -86,6 +92,7 @@ func (q *taskQueue) open() error {
 		}
 	}
 	q.tasks = history
+	q.compact()
 	if err = q.save(); err != nil {
 		lock.Close()
 		return err
@@ -166,7 +173,7 @@ func enqueue(_ context.Context, in rc.Params) (rc.Params, error) {
 		if !relative(item.Path) || (src == dst && (target == item.Path || item.Dir && strings.HasPrefix(target, item.Path+"/"))) {
 			return nil, errors.New("invalid copy destination or source path")
 		}
-		batch = append(batch, copyTask{ID: rand.Text(), Kind: kind, Source: src, Destination: dst, TargetDir: dir, Item: item, Status: "queued"})
+		batch = append(batch, copyTask{Overwrite: in["overwrite"] == true, ID: rand.Text(), Kind: kind, Source: src, Destination: dst, TargetDir: dir, Item: item, Status: "queued"})
 	}
 	queue.Lock()
 	defer queue.Unlock()
@@ -185,7 +192,7 @@ func (q *taskQueue) append(batch []copyTask) error {
 		return errors.New("console entering rest mode")
 	}
 	for i := range batch {
-		if batch[i].resumable() {
+		if batch[i].resumable() && batch[i].Status == "queued" {
 			batch[i].SourceKey = storageKey(batch[i].Source, batch[i].Item.Path, true)
 			batch[i].TargetKey = storageKey(batch[i].Destination, batch[i].TargetDir, true)
 		}
@@ -226,7 +233,12 @@ func retryTask(_ context.Context, in rc.Params) (rc.Params, error) {
 		if original.Kind == "upload" {
 			return nil, errors.New("select the browser file again to upload")
 		}
-		next := copyTask{Kind: original.Kind, ID: rand.Text(), Source: original.Source, Destination: original.Destination, TargetDir: original.TargetDir, Item: original.Item, Status: "queued"}
+		next := copyTask{Overwrite: original.Overwrite, Kind: original.Kind, ID: rand.Text(), Source: original.Source, Destination: original.Destination, TargetDir: original.TargetDir, Item: original.Item, Status: "queued"}
+		if original.resumable() && (original.SourceWait != "" || original.TargetWait != "") {
+			next.SourceKey = original.SourceKey
+			next.TargetKey = original.TargetKey
+			next.Status = "rest-paused"
+		}
 		queue.tasks[i].RetryID = next.ID
 		if err = queue.append([]copyTask{next}); err != nil {
 			queue.tasks[i].RetryID = ""
@@ -246,29 +258,42 @@ func (t *copyTask) progress(ctx context.Context) {
 	}
 }
 
-func taskList(ctx context.Context, _ rc.Params) (rc.Params, error) {
+func taskList(ctx context.Context, in rc.Params) (rc.Params, error) {
 	queue.Lock()
 	defer queue.Unlock()
 	if err := queue.open(); err != nil {
 		return nil, err
 	}
-	out := make([]copyTask, 0, len(queue.tasks))
+	limit, _ := in.GetInt64("limit")
+	count := 0
+	out := []copyTask{}
 	for i := len(queue.tasks) - 1; i >= 0; i-- {
 		t := queue.tasks[i]
+		if t.Cleared {
+			continue
+		}
+		count++
+		if limit > 0 && int64(len(out)) >= limit && !canCancel(t.Status) {
+			continue
+		}
 		if t.Status == "running" && t.Kind != "upload" {
 			t.progress(ctx)
 		}
 		out = append(out, t)
 	}
-	return rc.Params{"tasks": out}, nil
+	return rc.Params{"tasks": out, "total": count}, nil
 }
 
 // RC copy calls perform low-level retries internally. Use the configured
 // high-level retry budget here, with accounting scoped to this queue item.
-func runCopy(ctx context.Context, method string, params rc.Params) error {
+func runCopy(ctx context.Context, method string, params rc.Params, beginAttempt func()) error {
 	stats := accounting.Stats(ctx)
 	cfg := fs.GetConfig(ctx)
 	for attempt := 1; ; attempt++ {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		beginAttempt()
 		_, err := rc.Calls.Get(method).Fn(ctx, params)
 		if err == nil {
 			err = stats.GetLastError()
@@ -293,6 +318,175 @@ func runCopy(ctx context.Context, method string, params rc.Params) error {
 	}
 }
 
+func canCancel(status string) bool {
+	return status == "running" || status == "queued" || status == "rest-paused"
+}
+func (q *taskQueue) track(id string, cancel context.CancelFunc) {
+	if q.active == nil {
+		q.active = map[string]context.CancelFunc{}
+	}
+	q.active[id] = cancel
+}
+
+func cancelTask(_ context.Context, in rc.Params) (rc.Params, error) {
+	id, err := in.GetString("id")
+	if err != nil {
+		return nil, err
+	}
+	queue.Lock()
+	defer queue.Unlock()
+	if err := queue.open(); err != nil {
+		return nil, err
+	}
+	for i := range queue.tasks {
+		t := &queue.tasks[i]
+		if t.ID != id {
+			continue
+		}
+		if t.Status == "cancelled" {
+			return rc.Params{}, nil
+		}
+		if !canCancel(t.Status) {
+			return nil, errors.New("task already finished")
+		}
+		old := *t
+		t.Status = "cancelled"
+		t.Speed = 0
+		if err := queue.save(); err != nil {
+			*t = old
+			return nil, err
+		}
+		if stop := queue.active[id]; stop != nil {
+			stop()
+		}
+		return rc.Params{}, nil
+	}
+	return nil, errors.New("task not found")
+}
+
+// Workers hold slice indices until their final status is saved.
+func (q *taskQueue) compact() {
+	if q.working || len(q.active) > 0 {
+		return
+	}
+	kept := q.tasks[:0]
+	for _, t := range q.tasks {
+		if !t.Cleared {
+			kept = append(kept, t)
+		}
+	}
+	q.tasks = kept
+}
+func clearCompleted(_ context.Context, _ rc.Params) (rc.Params, error) {
+	queue.Lock()
+	defer queue.Unlock()
+	if err := queue.open(); err != nil {
+		return nil, err
+	}
+	old := append([]copyTask(nil), queue.tasks...)
+	for i := range queue.tasks {
+		if queue.tasks[i].Status == "done" {
+			queue.tasks[i].Cleared = true
+		}
+	}
+	queue.compact()
+	if err := queue.save(); err != nil {
+		queue.tasks = old
+		return nil, err
+	}
+	return rc.Params{}, nil
+}
+
+// Serialize destination mutations from this service, including concurrent browser uploads.
+var transferSlot = make(chan struct{}, 1)
+
+func acquireTransfer(ctx context.Context) error {
+	select {
+	case transferSlot <- struct{}{}:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+func transfer(ctx context.Context, t *copyTask) error {
+	if err := acquireTransfer(ctx); err != nil {
+		return err
+	}
+	defer func() { <-transferSlot }()
+	ctx, cfg := fs.AddConfig(ctx)
+	cfg.IgnoreExisting = !t.Overwrite
+	cfg.IgnoreTimes = t.Overwrite
+	cfg.NoCheckDest = false
+	target := path.Join(t.TargetDir, path.Base(t.Item.Path))
+	dstFS, err := cache.Get(ctx, t.Destination)
+	if err != nil {
+		return err
+	}
+	existing, err := operations.StatJSON(ctx, dstFS, target, &operations.ListJSONOpt{})
+	if err != nil {
+		return err
+	}
+	if existing != nil && (!t.Item.Dir || !existing.IsDir) && !t.Overwrite {
+		t.Skipped = []string{t.Item.Path}
+		return nil
+	}
+	if existing != nil && existing.IsDir != t.Item.Dir {
+		return errors.New("destination type differs from source")
+	}
+	meth := "operations/copyfile"
+	if t.Kind == "move" {
+		meth = "operations/movefile"
+	}
+	params := rc.Params{"srcFs": t.Source, "srcRemote": t.Item.Path, "dstFs": t.Destination, "dstRemote": target}
+	if t.Item.Dir {
+		meth = "sync/copy"
+		params = rc.Params{"srcFs": fspath.JoinRootPath(t.Source, t.Item.Path), "dstFs": fspath.JoinRootPath(t.Destination, target), "createEmptySrcDirs": true}
+		if t.Kind == "move" {
+			meth = "sync/move"
+			params["deleteEmptySrcDirs"] = true
+		}
+	}
+	skipped, failed := map[string]bool{}, map[string]bool{}
+	var mu sync.Mutex
+	ctx = operations.WithLogger(ctx, func(_ context.Context, sigil operations.Sigil, src, dst fs.DirEntry, problem error) {
+		if problem == fs.ErrorIsDir {
+			return
+		}
+		name := t.Item.Path
+		if src != nil && t.Item.Dir {
+			name = path.Join(name, src.Remote())
+		} else if dst != nil && t.Item.Dir {
+			name = path.Join(name, dst.Remote())
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		if sigil == operations.Match && !t.Overwrite && src != nil && dst != nil {
+			skipped[name] = true
+		}
+		if sigil == operations.TransferError && problem != nil {
+			failed[name] = true
+		}
+	})
+	err = runCopy(ctx, meth, params, func() { clear(failed) })
+	t.Skipped = nil
+	t.Failed = nil
+	for k := range skipped {
+		t.Skipped = append(t.Skipped, k)
+	}
+	if err != nil {
+		for k := range failed {
+			t.Failed = append(t.Failed, k)
+		}
+		if len(t.Failed) == 0 {
+			t.Failed = []string{t.Item.Path}
+		}
+	}
+	sort.Strings(t.Skipped)
+	sort.Strings(t.Failed)
+	return err
+}
+
 func (q *taskQueue) run() {
 	q.Lock()
 	defer func() { q.working = false; q.Unlock() }()
@@ -309,45 +503,35 @@ func (q *taskQueue) run() {
 			continue
 		}
 		base, cancel := context.WithCancel(context.Background())
+		q.track(t.ID, cancel)
 		if t.resumable() {
 			q.cancel = cancel
 		}
 		q.Unlock()
 		ctx := accounting.WithStatsGroup(base, t.ID)
-		target := path.Join(t.TargetDir, path.Base(t.Item.Path))
-		method := "operations/copyfile"
-		params := rc.Params{"srcFs": t.Source, "srcRemote": t.Item.Path, "dstFs": t.Destination, "dstRemote": target}
-		if t.Item.Dir {
-			method = "sync/copy"
-			params = rc.Params{"srcFs": fspath.JoinRootPath(t.Source, t.Item.Path), "dstFs": fspath.JoinRootPath(t.Destination, target), "createEmptySrcDirs": true}
-		}
-		var err error
-		if t.Kind == "move" {
-			var stat rc.Params
-			stat, err = rc.Calls.Get("operations/stat").Fn(ctx, rc.Params{"fs": t.Destination, "remote": target})
-			if item, _ := stat["item"].(*operations.ListJSONItem); err == nil && item != nil {
-				err = fmt.Errorf("destination already exists: %s", target)
-			}
-			if t.Item.Dir {
-				method = "sync/move"
-				params["deleteEmptySrcDirs"] = true
-			} else {
-				method = "operations/movefile"
-			}
-		}
-		if err == nil {
-			err = runCopy(ctx, method, params)
-		}
+		err := transfer(ctx, &t)
 		t.progress(ctx)
 		t.Speed = 0
 		t.Status = "done"
 		if err != nil {
 			t.Status = "failed"
 			t.Error = err.Error()
+			if len(t.Failed) == 0 {
+				t.Failed = []string{t.Item.Path}
+			}
 		}
 		cancel()
 		q.Lock()
 		q.cancel = nil
+		delete(q.active, t.ID)
+		if len(t.Skipped) > 0 && err == nil {
+			t.Status = "skipped"
+		}
+		if q.tasks[i].Status == "cancelled" {
+			t.Status = "cancelled"
+			t.Error = ""
+			t.Failed = nil
+		}
 		if q.tasks[i].Status == "rest-paused" && err != nil {
 			t.Status = "rest-paused"
 			t.Error = ""
@@ -374,6 +558,25 @@ func (r uploadReader) Read(b []byte) (int, error) {
 	return n, err
 }
 
+// Rcat treats io.ErrUnexpectedEOF during its initial buffer fill as a small
+// file. Preserve malformed multipart and premature EOF as transfer errors.
+type uploadPart struct {
+	io.ReadCloser
+	expected, read int64
+}
+
+func (p *uploadPart) Read(b []byte) (int, error) {
+	n, err := p.ReadCloser.Read(b)
+	p.read += int64(n)
+	if err != nil && err != io.EOF {
+		return n, fmt.Errorf("read upload: %w", err)
+	}
+	if p.expected >= 0 && (p.read > p.expected || err == io.EOF && p.read != p.expected) {
+		return n, fmt.Errorf("upload length %d, expected %d", p.read, p.expected)
+	}
+	return n, err
+}
+
 func taskUpload(ctx context.Context, in rc.Params) (rc.Params, error) {
 	request, err := in.GetHTTPRequest()
 	if err != nil {
@@ -391,6 +594,16 @@ func taskUpload(ctx context.Context, in rc.Params) (rc.Params, error) {
 	if err != nil {
 		return nil, err
 	}
+	if !relative(name) || path.Base(name) != name || dir != "" && !relative(dir) {
+		return nil, errors.New("invalid upload path")
+	}
+	size, sizeErr := in.GetInt64("size")
+	if sizeErr != nil {
+		size = -1
+	}
+	overwrite, _ := in.GetBool("overwrite")
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
 	queue.Lock()
 	if err = queue.open(); err != nil {
 		queue.Unlock()
@@ -403,24 +616,82 @@ func taskUpload(ctx context.Context, in rc.Params) (rc.Params, error) {
 		queue.Unlock()
 		return nil, err
 	}
+	id := queue.tasks[i].ID
+	queue.track(id, cancel)
 	queue.Unlock()
+	body := request.Body
+	stopClose := context.AfterFunc(ctx, func() { body.Close() })
+	defer stopClose()
 	request.Body = uploadReader{request.Body, i}
-	result, err := rc.Calls.Get("operations/uploadfile").Fn(ctx, in)
+	var skipped bool
+	err = acquireTransfer(ctx)
+	if err == nil {
+		func() {
+			defer func() { <-transferSlot }()
+			var f fs.Fs
+			f, err = cache.Get(ctx, dst)
+			if err != nil {
+				return
+			}
+			target := path.Join(dir, name)
+			info, statErr := operations.StatJSON(ctx, f, target, &operations.ListJSONOpt{})
+			if statErr != nil {
+				err = statErr
+				return
+			}
+			if info != nil && !overwrite {
+				skipped = true
+				return
+			}
+			if info != nil && info.IsDir {
+				err = errors.New("destination is a directory")
+				return
+			}
+			reader, e := request.MultipartReader()
+			if e != nil {
+				err = e
+				return
+			}
+			part, e := reader.NextPart()
+			if e != nil {
+				err = e
+				return
+			}
+			defer part.Close()
+			if part.FileName() != name {
+				err = errors.New("upload filename mismatch")
+				return
+			}
+			_, err = operations.Rcat(ctx, f, target, &uploadPart{ReadCloser: part, expected: size}, time.Now(), nil)
+		}()
+	}
+
 	queue.Lock()
 	defer queue.Unlock()
+	delete(queue.active, id)
 	t := &queue.tasks[i]
+	if t.Status == "cancelled" {
+		return rc.Params{"status": "cancelled"}, nil
+	}
 	t.Status = "done"
+	if skipped {
+		t.Status = "skipped"
+		t.Skipped = []string{name}
+	}
 	if err != nil {
 		t.Status = "failed"
 		t.Error = err.Error()
+		t.Failed = []string{name}
 	}
 	if saveErr := queue.save(); saveErr != nil && err == nil {
 		err = saveErr
 	}
-	return result, err
+	return rc.Params{"status": t.Status}, err
 }
 
 func init() {
+	rc.Add(rc.Call{Path: "ps5/tasks/cancel", Title: "Cancel transfer", Fn: cancelTask})
+	rc.Add(rc.Call{Path: "ps5/tasks/clear-completed", Title: "Clear completed history", Fn: clearCompleted})
 	rc.Add(rc.Call{Path: "ps5/tasks/confirm-storage", Title: "Confirm changed storage identity", Fn: confirmStorage})
 	rc.Add(rc.Call{Path: "ps5/tasks/upload", Title: "Upload and track a browser file", NeedsRequest: true, Fn: taskUpload})
 	rc.Add(rc.Call{Path: "ps5/tasks/add", Title: "Queue local copy tasks", Fn: enqueue})

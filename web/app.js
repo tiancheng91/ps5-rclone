@@ -106,16 +106,11 @@ function updateButtons() {
     const count = p.selected.size;
     $(p.el, ".more").disabled = !count || !p.ready || p.busy;
     const side = p === panes[0] ? tr("右侧") : tr("左侧");
-    const single = !other || other.el.hidden;
-    $(p.el, ".copy").textContent = single
-      ? tr("复制到…")
-      : tr("复制到{0}", side);
-    $(p.el, 'footer [data-op="move"]').textContent = single
-      ? tr("移动到…")
-      : tr("移动到{0}", side);
-    $(p.el, ".destination").textContent = single
-      ? tr("操作时输入目标目录")
-      : tr("目标") + " · " + side + " · " + other.fs + other.path;
+    $(p.el, ".copy").textContent = tr("复制到{0}", side);
+    $(p.el, 'footer [data-op="move"]').textContent = tr("移动到{0}", side);
+    $(p.el, ".destination").textContent = other
+      ? tr("目标") + " · " + side + " · " + other.fs + other.path
+      : "";
     for (const button of p.el.querySelectorAll("[data-op]")) {
       const op = button.dataset.op;
       button.disabled =
@@ -123,14 +118,14 @@ function updateButtons() {
         p.busy ||
         (op === "rename" && count !== 1) ||
         (["move", "delete"].includes(op) && !count) ||
-        (op === "move" && !other.el.hidden && (!other.ready || other.busy));
+        (op === "move" && (!other?.ready || other.busy));
     }
     $(p.el, ".copy").disabled =
       p.busy ||
-      (!single && other.busy) ||
+      other?.busy ||
       !p.selected.size ||
       !p.ready ||
-      (!single && !other.ready) ||
+      !other?.ready ||
       copying;
   }
 }
@@ -226,12 +221,15 @@ async function list(p) {
   updateButtons();
 }
 
-function fileQuestion(title, initial) {
+function fileQuestion(title, initial, transfer = false) {
   const box = document.querySelector("#file-question"),
     field = box.querySelector("input");
   box.querySelector("label span").textContent = title;
   field.hidden = initial === undefined;
   field.value = initial ?? "";
+  const conflict = box.querySelector("#conflict-option");
+  conflict.hidden = !transfer;
+  conflict.querySelector("input").checked = false;
   box.returnValue = "cancel";
   box.showModal();
   if (!field.hidden) {
@@ -244,9 +242,11 @@ function fileQuestion(title, initial) {
       () =>
         resolve(
           box.returnValue === "ok"
-            ? initial === undefined
-              ? true
-              : field.value
+            ? transfer
+              ? { overwrite: conflict.querySelector("input").checked }
+              : initial === undefined
+                ? true
+                : field.value
             : null,
         ),
       { once: true },
@@ -305,23 +305,22 @@ async function copy(p, dst, kind = "copy") {
     notice.textContent = tr("请选择其他目标目录。");
     return;
   }
-  if (
-    !(await fileQuestion(
-      tr(
-        kind === "move"
-          ? "将 {0} 项移动到 {1}？目标中同名文件可能被覆盖。"
-          : "复制 {0} 项到 {1}？目标中同名文件可能被覆盖。",
-        items.length,
-        fsPath(target.fs, target.path),
-      ),
-    ))
-  )
-    return;
+  const policy = await fileQuestion(
+    tr(
+      kind === "move" ? "将 {0} 项移动到 {1}？" : "复制 {0} 项到 {1}？",
+      items.length,
+      fsPath(target.fs, target.path),
+    ),
+    undefined,
+    true,
+  );
+  if (!policy) return;
   copying = true;
   updateButtons();
   try {
     await rc("ps5/tasks/add", {
       kind,
+      overwrite: policy.overwrite,
       srcFs: source,
       dstFs: target.fs,
       targetDir: target.path,
@@ -339,6 +338,8 @@ async function copy(p, dst, kind = "copy") {
 }
 
 const statuses = {
+  cancelled: "已取消",
+  skipped: "已跳过同名项",
   queued: "排队中",
   "rest-paused": "休眠暂停 · 等待原存储",
   running: "复制中",
@@ -347,6 +348,9 @@ const statuses = {
   interrupted: "已中断",
 };
 const waitLabels = {
+  "remote-missing": "存储配置已移除",
+  "entry-missing": "文件或目录不存在",
+  "auth-required": "请检查存储授权或访问权限",
   "remote-unavailable": "网盘暂不可达，正在重试",
   "usb-missing": "等待原 USB 盘接入",
   "usb-wrong": "当前 USB 盘与原盘不符",
@@ -369,7 +373,13 @@ function appendWaitReasons(row, task) {
     line.textContent =
       label + " · " + location + " · " + tr(waitLabels[reason]);
     row.append(line);
-    if (reason !== "changed") continue;
+    if (["auth-required", "remote-missing"].includes(reason)) {
+      const button = document.createElement("button");
+      button.textContent = tr("管理存储");
+      button.onclick = () => document.querySelector("#manage-storage").click();
+      row.append(button);
+    }
+    if (reason !== "changed" || task.Status !== "rest-paused") continue;
     const button = document.createElement("button");
     button.textContent = label + " · " + tr("确认使用当前存储");
     button.dataset.retry = task.ID + "-" + side;
@@ -411,16 +421,48 @@ async function retryCopy(id, button) {
     await refreshTasks();
   }
 }
+let historyLimit = 50;
+const renderKeys = new Map();
+document.querySelector("#older-tasks").onclick = () => {
+  historyLimit += 50;
+  refreshTasks();
+};
+document.querySelector("#clear-completed").onclick = async () => {
+  if (!(await fileQuestion(tr("清除已完成") + "?"))) return;
+  try {
+    await rc("ps5/tasks/clear-completed");
+    await refreshTasks();
+  } catch (error) {
+    document.querySelector("#task-error").textContent = message(error);
+  }
+};
 async function refreshTasks() {
   if (readingTasks) return;
   readingTasks = true;
   const area = document.querySelector("#task-list");
   try {
-    const { tasks } = await rc("ps5/tasks/list");
-    const rows = document.createDocumentFragment();
+    const { tasks, total } = await rc("ps5/tasks/list", {
+      limit: historyLimit,
+    });
+    document.querySelector("#older-tasks").hidden = !(total > tasks.length);
+    const existing = new Map(
+      Array.from(area.children, (node) => [node.dataset.id, node]),
+    );
+    if (!area.children.length) area.textContent = "";
+    const focused = document.activeElement?.dataset.retry;
+    let previous = null;
     const changed = new Set();
     for (const t of tasks) {
+      const key = JSON.stringify([language, t]);
+      const old = existing.get(t.ID);
+      existing.delete(t.ID);
+      if (old && renderKeys.get(t.ID) === key) {
+        previous = old;
+        continue;
+      }
       const row = document.createElement("article");
+      row.dataset.id = t.ID;
+      renderKeys.set(t.ID, key);
       const title = document.createElement("strong");
       title.textContent =
         tr(
@@ -469,7 +511,8 @@ async function refreshTasks() {
         .join(" · ");
       row.dataset.status = t.Status;
       row.append(title, paths, bar, detail);
-      if (t.Status === "rest-paused") appendWaitReasons(row, t);
+      if (["rest-paused", "failed"].includes(t.Status))
+        appendWaitReasons(row, t);
       if (
         t.Kind !== "upload" &&
         (t.Status === "failed" || t.Status === "interrupted")
@@ -481,8 +524,50 @@ async function refreshTasks() {
         retry.onclick = () => retryCopy(t.ID, retry);
         row.append(retry);
       }
-      rows.append(row);
-      if (completed && lastTasks.get(t.ID) !== "done") {
+      if (["queued", "running", "rest-paused"].includes(t.Status)) {
+        const button = document.createElement("button");
+        button.dataset.retry = t.ID + "-cancel";
+        button.textContent = tr("取消");
+        button.onclick = async () => {
+          if (!(await fileQuestion(tr("取消") + " · " + t.Item.Path + "?")))
+            return;
+          try {
+            await rc("ps5/tasks/cancel", { id: t.ID });
+            await refreshTasks();
+          } catch (error) {
+            document.querySelector("#task-error").textContent = message(error);
+          }
+        };
+        row.append(button);
+      }
+      for (const [label, files] of [
+        ["已跳过同名项", t.Skipped],
+        ["失败", t.Failed],
+      ]) {
+        if (files?.length) {
+          const box = document.createElement("details"),
+            summary = document.createElement("summary");
+          summary.textContent = tr(label) + " · " + files.length;
+          box.append(summary);
+          for (const name of files) {
+            const entry = document.createElement("div");
+            entry.textContent = name;
+            box.append(entry);
+          }
+          row.append(box);
+        }
+      }
+      if (old) old.replaceWith(row);
+      else
+        area.insertBefore(
+          row,
+          previous ? previous.nextSibling : area.firstChild,
+        );
+      previous = row;
+      if (
+        ["done", "skipped", "failed", "cancelled"].includes(t.Status) &&
+        lastTasks.get(t.ID) !== t.Status
+      ) {
         for (const pane of panes)
           if (
             (pane.fs === t.Destination && pane.path === t.TargetDir) ||
@@ -493,8 +578,12 @@ async function refreshTasks() {
             changed.add(pane);
       }
     }
-    const focused = document.activeElement?.dataset.retry;
-    area.replaceChildren(rows);
+    for (const [id, node] of existing) {
+      if (["running", "queued"].includes(lastTasks.get(id)))
+        panes.forEach((p) => changed.add(p));
+      node.remove();
+      renderKeys.delete(id);
+    }
     if (focused)
       Array.from(area.querySelectorAll("button:enabled"))
         .find((b) => b.dataset.retry === focused)
@@ -511,12 +600,18 @@ async function refreshTasks() {
   }
 }
 
-async function uploadTo(fs, remote, file) {
+async function uploadTo(fs, remote, file, overwrite) {
   const form = new FormData();
   form.append("file", file, file.name);
   const response = await fetch(
     "/ps5/tasks/upload?" +
-      new URLSearchParams({ fs, remote, filename: file.name }),
+      new URLSearchParams({
+        fs,
+        remote,
+        filename: file.name,
+        size: file.size,
+        overwrite,
+      }),
     { method: "POST", body: form },
   );
   if (!response.ok)
@@ -527,22 +622,27 @@ async function uploadSelection(p, input) {
   input.value = "";
   if (!files.length) return;
   const { fs, path } = p;
+  const policy = await fileQuestion(
+    tr("上传") + " · " + fs + path,
+    undefined,
+    true,
+  );
+  if (!policy) return;
   p.busy = true;
   updateButtons();
-  let done = 0;
+  const failures = [];
   try {
     for (const file of files) {
-      const existing = await rc("operations/stat", {
-        fs,
-        remote: join(path, file.name),
-      });
-      if (existing.item) throw Error(tr("目标已存在") + ": " + file.name);
-      await uploadTo(fs, path, file);
-      done++;
+      try {
+        await uploadTo(fs, path, file, policy.overwrite);
+      } catch (error) {
+        failures.push(file.name + " · " + message(error));
+      }
     }
-    notice.textContent = tr("已处理 {0} 项", done);
-  } catch (error) {
-    notice.textContent = tr("已处理 {0} 项", done) + " · " + message(error);
+    notice.textContent = [tr("已处理 {0} 项", files.length), ...failures].join(
+      " · ",
+    );
+    await refreshTasks();
   } finally {
     p.busy = false;
     await list(p);
@@ -552,20 +652,12 @@ async function uploadSelection(p, input) {
 async function manageFiles(p, other, op) {
   const source = { fs: p.fs, path: p.path };
   if (op === "move" || op === "copy") {
-    let dest = other;
-    if (
-      other.el.hidden ||
-      (other.fs === local && p.fs === local && other.path === p.path)
-    ) {
-      const path = await fileQuestion(tr("目标本地目录"), "/" + p.path);
-      if (!path) return;
-      if (!path.startsWith("/")) {
-        notice.textContent = tr("请输入绝对路径");
-        return;
-      }
-      dest = { fs: local, path: path.replace(/^\/+|\/+$/g, "") };
+    if (other.fs === p.fs && other.path === p.path) {
+      notice.textContent = tr("请在另一栏打开目标目录。");
+      other.el.querySelector(".up").focus();
+      return;
     }
-    return copy(p, dest, op);
+    return copy(p, other, op);
   }
   const target = source;
   const items = [...p.selected];
@@ -730,9 +822,6 @@ async function storage(initial = false) {
     });
   }
   const { remotes } = await rc("config/listremotes");
-  document
-    .querySelector("#panes")
-    .classList.toggle("local-only", !remotes?.length);
   for (const [i, p] of panes.entries()) {
     const select = $(p.el, ".storage");
     select.replaceChildren(
@@ -749,11 +838,6 @@ async function storage(initial = false) {
     }
     prefs.setItem("ps5-storage-" + i, p.fs);
     select.value = p.fs;
-    p.el.hidden = i === 1 && !remotes?.length;
-    if (p.el.hidden && p.el.classList.contains("active")) {
-      p.el.classList.remove("active");
-      panes[0].el.classList.add("active");
-    }
   }
 }
 
@@ -1119,7 +1203,17 @@ storage(true)
   .finally(() => panes.forEach(list));
 
 refreshTasks();
-setInterval(refreshTasks, 1500);
+async function pollTasks() {
+  await refreshTasks();
+  setTimeout(
+    pollTasks,
+    document.hidden || document.querySelector("#tasks").hidden ? 10000 : 1500,
+  );
+}
+setTimeout(pollTasks, 1500);
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#tasks") refreshTasks();
+});
 
 initSettings(rc, message, () => {
   panes.forEach((p, i) => {

@@ -5,6 +5,7 @@ import (
 	_ "github.com/rclone/rclone/backend/local"
 	"github.com/rclone/rclone/fs/config"
 	"github.com/rclone/rclone/fs/rc"
+	_ "github.com/rclone/rclone/fs/sync"
 	"os"
 	"path/filepath"
 	"testing"
@@ -141,5 +142,82 @@ func TestConfirmOnlyObservedEndpoint(t *testing.T) {
 	task := queue.tasks[0]
 	if task.SourceKey != "source-key" || task.TargetKey != current || task.Status != "rest-paused" {
 		t.Fatal("confirmation bypassed endpoint checks")
+	}
+}
+
+func TestCancellationSurvivesWakeAndRestart(t *testing.T) {
+	queue.file = filepath.Join(t.TempDir(), "history.json")
+	if err := queue.open(); err != nil {
+		t.Fatal(err)
+	}
+	ctx, stop := context.WithCancel(context.Background())
+	queue.track("running", stop)
+	for _, state := range []string{"running", "rest-paused", "queued"} {
+		queue.tasks = append(queue.tasks, copyTask{ID: state, Kind: "copy", Status: state})
+		if _, err := cancelTask(ctx, rc.Params{"id": state}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if ctx.Err() == nil {
+		t.Fatal("running context not cancelled")
+	}
+	queue.pauseForRest()
+	queue.lockFile.Close()
+	reopened := taskQueue{file: queue.file}
+	queue.tasks = nil
+	queue.lockFile = nil
+	queue.active = nil
+	queue.resting = false
+	if err := reopened.open(); err != nil {
+		t.Fatal(err)
+	}
+	defer reopened.lockFile.Close()
+	for _, task := range reopened.tasks {
+		if task.Status != "cancelled" {
+			t.Fatal(task.Status)
+		}
+	}
+}
+
+func TestTransferConflicts(t *testing.T) {
+	for _, kind := range []string{"copy", "move"} {
+		for _, overwrite := range []bool{false, true} {
+			root := t.TempDir()
+			src := filepath.Join(root, "src")
+			dst := filepath.Join(root, "dst")
+			for _, dir := range []string{src, dst} {
+				if err := os.MkdirAll(filepath.Join(dir, "folder"), 0700); err != nil {
+					t.Fatal(err)
+				}
+			}
+			original := filepath.Join(src, "folder", "same")
+			target := filepath.Join(dst, "folder", "same")
+			for file, data := range map[string]string{original: "new", target: "old", filepath.Join(src, "folder", "other"): "other"} {
+				if err := os.WriteFile(file, []byte(data), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			task := copyTask{Kind: kind, Source: src, Destination: dst, Item: copyItem{Dir: true, Path: "folder"}, Overwrite: overwrite}
+			if err := transfer(context.Background(), &task); err != nil {
+				t.Fatal(err)
+			}
+			expected := "old"
+			if overwrite {
+				expected = "new"
+			} else if len(task.Skipped) != 1 || task.Skipped[0] != "folder/same" {
+				t.Fatal(task.Skipped)
+			}
+			if b, err := os.ReadFile(target); err != nil || string(b) != expected {
+				t.Fatal(kind, overwrite, string(b), err)
+			}
+			if _, err := os.Stat(filepath.Join(dst, "folder", "other")); err != nil {
+				t.Fatal(err)
+			}
+			if kind == "move" && !overwrite {
+				if _, err := os.Stat(original); err != nil {
+					t.Fatal("skipped source removed")
+				}
+			}
+		}
 	}
 }

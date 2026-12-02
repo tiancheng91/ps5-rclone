@@ -19,7 +19,7 @@ function demoSections(text){
 }
 const demoProviders=DEMO_PROVIDERS;
 const demoDrafts=new Map();
-const demoTasks=[{ID:'1',Source:'/',Item:{Path:'data/rclone/示例.txt',Dir:false},Destination:'WebDAV:',TargetDir:'',Status:'interrupted',Bytes:0,Total:0,Speed:0}];
+let demoID=3;const demoTasks=[{ID:'1',Source:'/',Item:{Path:'data/rclone/示例.txt',Dir:false},Destination:'WebDAV:',TargetDir:'',Status:'interrupted',Bytes:0,Total:0,Speed:0}];
 demoTasks.push(
  {ID:'2',Kind:'download',Source:'WebDAV:',Item:{Path:'README.txt'},Destination:'/',TargetDir:'mnt/usb0',Status:'rest-paused',SourceWait:'remote-unavailable',TargetWait:'usb-missing',Bytes:0,Total:0},
  {ID:'3',Kind:'copy',Source:'/',Item:{Path:'data/rclone/示例.txt'},Destination:'WebDAV:',TargetDir:'Archive',Status:'rest-paused',TargetWait:'changed',TargetCandidate:'demo',Bytes:0,Total:0}
@@ -85,13 +85,15 @@ async function rc(method,b={}) {
    if(!t || b.side!=='target' || t.TargetCandidate!==b.candidate)throw Error('Storage changed');
    t.Status='queued';t.TargetWait='';return {};
  }
+ case 'ps5/tasks/cancel':{const t=demoTasks.find(t=>t.ID===b.id);if(t)t.Status='cancelled';return {}}
+ case 'ps5/tasks/clear-completed':{for(let i=demoTasks.length-1;i>=0;i--)if(demoTasks[i].Status==='done')demoTasks.splice(i,1);return {}}
  case 'ps5/tasks/retry':{
    const old=demoTasks.find(t=>t.ID===b.id);
-   if(!old.RetryID){old.RetryID=String(demoTasks.length+1);demoTasks.push({...old,ID:old.RetryID,RetryID:'',Status:'queued',Bytes:0,Total:0,Speed:0});}
+   if(!old.RetryID){old.RetryID=String(++demoID);demoTasks.push({...old,ID:old.RetryID,RetryID:'',Status:'queued',Bytes:0,Total:0,Speed:0});}
    return {id:old.RetryID};
  }
  case 'ps5/tasks/add':{
-   for(const item of b.items) demoTasks.push({ID:String(demoTasks.length+1),Kind:b.kind==='move'?'move':b.srcFs!=='/'&&b.dstFs==='/'?'download':'copy',Item:item,Source:b.srcFs,Destination:b.dstFs,TargetDir:b.targetDir,Status:'queued',Bytes:0,Total:0,Speed:0});
+   for(const item of b.items) demoTasks.push({ID:String(++demoID),Overwrite:b.overwrite===true,Kind:b.kind==='move'?'move':b.srcFs!=='/'&&b.dstFs==='/'?'download':'copy',Item:item,Source:b.srcFs,Destination:b.dstFs,TargetDir:b.targetDir,Status:'queued',Bytes:0,Total:0,Speed:0});
    return {count:b.items.length};
  }
  case 'ps5/tasks/list':{
@@ -101,12 +103,18 @@ async function rc(method,b={}) {
      task.Speed=1024*1024;task.Bytes=Math.min(task.Total,(Date.now()-task.start)*task.Speed/1000);
      if(task.Bytes>=task.Total){
        const dest=[task.TargetDir,task.Item.Path.split('/').pop()].filter(Boolean).join('/');
-       if(task.Item.Dir) await rc(task.Kind==='move'?'sync/move':'sync/copy',{srcFs:task.Source+task.Item.Path,dstFs:task.Destination+dest});
-       else await rc(task.Kind==='move'?'operations/movefile':'operations/copyfile',{srcFs:task.Source,srcRemote:task.Item.Path,dstFs:task.Destination,dstRemote:dest});
-       task.Status='done';task.Speed=0;
+       const src=stores[task.Source],dst=stores[task.Destination],start=task.Item.Path;
+       task.Skipped=[];
+       for(const key of Object.keys(src).filter(k=>k===start || task.Item.Dir && k.startsWith(start+'/'))){
+        const end=dest+key.slice(start.length),value=src[key];
+        if(Object.hasOwn(dst,end) && (value!==null || dst[end]!==null) && !task.Overwrite){task.Skipped.push(key);continue}
+        dst[end]=value;if(task.Kind==='move' && value!==null)delete src[key];
+       }
+       if(task.Kind==='move')for(const key of Object.keys(src).sort().reverse())if((key===start||key.startsWith(start+'/'))&&src[key]===null&&!Object.keys(src).some(k=>k.startsWith(key+'/')))delete src[key];
+       task.Status=task.Skipped.length?'skipped':'done';task.Speed=0;
      }
    }
-   return {tasks:[...demoTasks].reverse()};
+   return {tasks:[...demoTasks].reverse().slice(0,b.limit||Infinity),total:demoTasks.length};
  }
  case 'job/status':return {finished:true,success:true};
  default:throw Error(method);
@@ -126,7 +134,7 @@ for provider in json.load(sys.stdin)["providers"]:
 snapshot = json.dumps(providers, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
 mock = mock.replace("DEMO_PROVIDERS", snapshot)
 app=app[:app.index('async function rc(')]+mock+app[app.index('function size('):]
-app=app[:app.index('async function uploadTo(')]+'''async function uploadTo(fs,remote,file){stores[fs][join(remote,file.name)]=await file.text();demoTasks.push({ID:String(demoTasks.length+1),Kind:'upload',Item:{Path:file.name},Source:'',Destination:fs,TargetDir:remote,Status:'done',Bytes:file.size,Total:file.size});}
+app=app[:app.index('async function uploadTo(')]+'''async function uploadTo(fs,remote,file,overwrite){const key=join(remote,file.name),skip=!overwrite && Object.hasOwn(stores[fs],key);if(!skip)stores[fs][key]=await file.text();demoTasks.push({ID:String(++demoID),Kind:'upload',Item:{Path:file.name},Source:'',Destination:fs,TargetDir:remote,Status:skip?'skipped':'done',Skipped:skip?[file.name]:[],Bytes:file.size,Total:file.size});}
 '''+app[app.index('async function uploadSelection'): ]
 import re
 # Static media fixtures stay in the browser; the live app streams from rclone.
