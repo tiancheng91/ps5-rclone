@@ -675,7 +675,7 @@ dialog .actions,
 #panes.local-only {
   grid-template-columns: minmax(0, 1fr);
 }
-#panes.local-only :is(.copy, .destination, [data-op="move"]) {
+#panes.local-only :is(.copy, .destination) {
   display: none;
 }
 
@@ -754,7 +754,7 @@ dialog .actions,
   </header>
   <main>
     <nav class="view-switch">
-      <a href="#files">文件管理器</a><a href="#tasks">本地复制任务</a>
+      <a href="#files">文件管理器</a><a href="#tasks">传输任务</a>
     </nav>
     <div id="files">
       <div class="page-head">
@@ -776,7 +776,7 @@ dialog .actions,
     <aside id="tasks" hidden>
       <div class="task-head">
         <svg class="icon" aria-hidden="true"><use href="#i-tasks" /></svg>
-        <h2>本地复制任务</h2>
+        <h2>传输任务</h2>
       </div>
       <output id="task-error" role="status"></output>
       <div id="task-list">正在读取…</div>
@@ -821,7 +821,7 @@ dialog .actions,
           <svg class="icon" aria-hidden="true">
             <use href="#i-rename" />
           </svg></button
-        ><button data-op="move" title="移动到对侧" aria-label="移动到对侧">
+        ><button data-op="move" title="移动" aria-label="移动">
           <svg class="icon" aria-hidden="true">
             <use href="#i-move" />
           </svg></button
@@ -867,16 +867,27 @@ dialog .actions,
         </select></label
       ><label
         >显示尺寸<select name="scale">
+          <option value="auto">跟随系统</option>
           <option value="normal">标准</option>
           <option value="tv">电视大字</option>
         </select></label
       >
-      <div class="setting-info">
-        <span>导航方式</span><strong>跟随系统</strong>
-      </div>
+      <label
+        >导航方式<select name="navigation">
+          <option value="auto">跟随系统</option>
+          <option value="native">浏览器原生</option>
+          <option value="directional">方向键与手柄</option>
+        </select></label
+      >
       <section class="network-settings">
         <label
-          >监听地址<input name="address" required placeholder="0.0.0.0:7466"
+          >访问范围<select name="scope">
+            <option value="127.0.0.1">仅本机</option>
+            <option value="0.0.0.0">局域网</option>
+          </select></label
+        >
+        <label
+          >端口<input name="port" type="number" min="1" max="65535" required
         /></label>
         <p>监听地址在下次启动 Web UI 时生效。命令行和环境变量可覆盖此设置。</p>
         <output role="status"></output>
@@ -1032,6 +1043,21 @@ dialog .actions,
     <pre></pre>
   </dialog>
   <script>const translations = {
+  传输任务: ["Transfers", "転送タスク"],
+  下载: ["Download", "ダウンロード"],
+  移动: ["Move", "移動"],
+  复制: ["Copy", "コピー"],
+  "已加入 {0} 个传输任务。": [
+    "Queued {0} transfers.",
+    "{0} 件の転送を登録しました。",
+  ],
+  暂无传输任务: ["No transfers yet", "転送タスクはありません"],
+  等待存储确认: ["Waiting for storage confirmation", "保存先の確認待ち"],
+  目标本地目录: ["Destination folder on this device", "本体の移動先フォルダー"],
+  请输入绝对路径: ["Enter an absolute path", "絶対パスを入力してください"],
+  访问范围: ["Network access", "アクセス範囲"],
+  仅本机: ["This device only", "この端末のみ"],
+  局域网: ["Local network", "ローカルネットワーク"],
   删除存储: ["Remove storage", "ストレージを削除"],
   "移除存储「{0}」的连接配置？远程文件会保留。": [
     "Remove the connection settings for {0}? Remote files will be kept.",
@@ -1293,14 +1319,31 @@ function localize(root) {
 }
 document.documentElement.lang = language;
 document.documentElement.dataset.theme = prefs.getItem("ps5-theme") || "red";
-document.documentElement.dataset.scale =
-  prefs.getItem("ps5-scale") ||
-  (/PlayStation/i.test(navigator.userAgent) ? "tv" : "normal");
-document.documentElement.dataset.navigation = /PlayStation/i.test(
-  navigator.userAgent,
-)
-  ? "directional"
-  : "native";
+function applySystemPreferences() {
+  const consoleUI =
+    /PlayStation/i.test(navigator.userAgent) || matchMedia("tv").matches;
+  let hasPad = false;
+  try {
+    hasPad = Array.from(navigator.getGamepads?.() || []).some(
+      (p) => p?.mapping === "standard",
+    );
+  } catch {}
+  const scale = prefs.getItem("ps5-scale") || "auto",
+    navigation = prefs.getItem("ps5-navigation") || "auto";
+  document.documentElement.dataset.scale =
+    scale === "auto" ? (consoleUI ? "tv" : "normal") : scale;
+  document.documentElement.dataset.navigation =
+    navigation === "auto"
+      ? consoleUI || hasPad
+        ? "directional"
+        : "native"
+      : navigation;
+  document.dispatchEvent(new Event("navigationchange"));
+}
+applySystemPreferences();
+for (const event of ["gamepadconnected", "gamepaddisconnected", "pageshow"])
+  window.addEventListener(event, applySystemPreferences);
+matchMedia("tv").addEventListener?.("change", applySystemPreferences);
 localize(document);
 
 function setLanguage(value) {
@@ -1453,6 +1496,7 @@ function readPad(time) {
   padFrame = requestAnimationFrame(readPad);
 }
 document.addEventListener("visibilitychange", syncPadPolling);
+document.addEventListener("navigationchange", syncPadPolling);
 syncPadPolling();
 
 function selectView() {
@@ -1521,23 +1565,31 @@ function initSettings(rc, message, onLanguageChange) {
       }
     };
   }
+  let savedAddress = "";
+  function addressValue() {
+    return controls.scope.value + ":" + controls.port.value;
+  }
+  function lockAddress(locked) {
+    controls.scope.disabled = controls.port.disabled = locked;
+  }
   function updateSave() {
     saveAddress.disabled =
-      controls.address.disabled ||
-      !controls.address.value.trim() ||
-      controls.address.value.trim() === controls.address.defaultValue;
+      controls.scope.disabled ||
+      !controls.port.checkValidity() ||
+      addressValue() === savedAddress;
   }
-  controls.address.oninput = () => {
-    status.textContent = "";
-    updateSave();
-  };
-  for (const key of ["theme", "scale"]) {
-    controls[key].onchange = () => {
-      const value = controls[key].value;
-      prefs.setItem("ps5-" + key, value);
-      document.documentElement.dataset[key] = value;
+  for (const key of ["scope", "port"])
+    controls[key].oninput = () => {
+      status.textContent = "";
+      updateSave();
     };
-  }
+  for (const key of ["theme", "scale", "navigation"])
+    controls[key].onchange = () => {
+      prefs.setItem("ps5-" + key, controls[key].value);
+      if (key === "theme")
+        document.documentElement.dataset.theme = controls.theme.value;
+      else applySystemPreferences();
+    };
   controls.language.onchange = () => {
     setLanguage(controls.language.value);
     paintIcon();
@@ -1545,11 +1597,12 @@ function initSettings(rc, message, onLanguageChange) {
   };
   document.querySelector("#settings-open").onclick = async () => {
     const session = ++settingsSession;
-    controls.scale.value = document.documentElement.dataset.scale;
+    for (const key of ["scale", "navigation"])
+      controls[key].value = prefs.getItem("ps5-" + key) || "auto";
     controls.language.value = preference;
     controls.theme.value = document.documentElement.dataset.theme;
-    controls.address.value = "";
-    controls.address.disabled = true;
+    controls.port.value = "";
+    lockAddress(true);
     updateSave();
     status.textContent = "";
     settings.showModal();
@@ -1562,8 +1615,18 @@ function initSettings(rc, message, onLanguageChange) {
       if (session !== settingsSession) return;
       settings.querySelector("#build-id").textContent =
         [version, commit].filter(Boolean).join(" · ") || "—";
-      controls.address.defaultValue = controls.address.value = address;
-      controls.address.disabled = false;
+      savedAddress = address;
+      const split = address.lastIndexOf(":"),
+        host = address.slice(0, split);
+      controls.scope.querySelector("[data-custom]")?.remove();
+      if (!["127.0.0.1", "0.0.0.0"].includes(host)) {
+        const o = new Option(host, host);
+        o.dataset.custom = "true";
+        controls.scope.add(o);
+      }
+      controls.scope.value = host;
+      controls.port.value = address.slice(split + 1);
+      lockAddress(false);
       updateSave();
     } catch (error) {
       if (session === settingsSession) status.textContent = message(error);
@@ -1573,19 +1636,19 @@ function initSettings(rc, message, onLanguageChange) {
     event.preventDefault();
     if (saveAddress.disabled) return;
     const session = settingsSession;
-    const address = controls.address.value.trim();
-    controls.address.disabled = true;
+    const address = addressValue();
+    lockAddress(true);
     updateSave();
     try {
       await rc("ps5/settings/save", { address });
       if (session !== settingsSession) return;
-      controls.address.defaultValue = controls.address.value = address;
+      savedAddress = address;
       status.textContent = tr("已保存，重启后生效");
     } catch (error) {
       if (session === settingsSession) status.textContent = message(error);
     } finally {
       if (session === settingsSession) {
-        controls.address.disabled = false;
+        lockAddress(false);
         updateSave();
       }
     }
@@ -1851,7 +1914,7 @@ async function rc(method,b={}) {
    return {id:old.RetryID};
  }
  case 'ps5/tasks/add':{
-   for(const item of b.items) demoTasks.push({ID:String(demoTasks.length+1),Item:item,Source:b.srcFs,Destination:b.dstFs,TargetDir:b.targetDir,Status:'queued',Bytes:0,Total:0,Speed:0});
+   for(const item of b.items) demoTasks.push({ID:String(demoTasks.length+1),Kind:b.kind==='move'?'move':b.srcFs!=='/'&&b.dstFs==='/'?'download':'copy',Item:item,Source:b.srcFs,Destination:b.dstFs,TargetDir:b.targetDir,Status:'queued',Bytes:0,Total:0,Speed:0});
    return {count:b.items.length};
  }
  case 'ps5/tasks/list':{
@@ -1861,8 +1924,8 @@ async function rc(method,b={}) {
      task.Speed=1024*1024;task.Bytes=Math.min(task.Total,(Date.now()-task.start)*task.Speed/1000);
      if(task.Bytes>=task.Total){
        const dest=[task.TargetDir,task.Item.Path.split('/').pop()].filter(Boolean).join('/');
-       if(task.Item.Dir) await rc('sync/copy',{srcFs:task.Source+task.Item.Path,dstFs:task.Destination+dest});
-       else await rc('operations/copyfile',{srcFs:task.Source,srcRemote:task.Item.Path,dstFs:task.Destination,dstRemote:dest});
+       if(task.Item.Dir) await rc(task.Kind==='move'?'sync/move':'sync/copy',{srcFs:task.Source+task.Item.Path,dstFs:task.Destination+dest});
+       else await rc(task.Kind==='move'?'operations/movefile':'operations/copyfile',{srcFs:task.Source,srcRemote:task.Item.Path,dstFs:task.Destination,dstRemote:dest});
        task.Status='done';task.Speed=0;
      }
    }
@@ -1924,7 +1987,7 @@ function updateButtons() {
         p.busy ||
         (op === "rename" && count !== 1) ||
         (["move", "delete"].includes(op) && !count) ||
-        (op === "move" && (!other?.ready || other.busy));
+        (op === "move" && !other.el.hidden && (!other.ready || other.busy));
     }
     $(p.el, ".copy").disabled =
       p.busy ||
@@ -2029,7 +2092,7 @@ async function list(p) {
 
 let copying = false;
 const fsPath = (fs, path) => fs + path;
-async function copy(p, dst) {
+async function copy(p, dst, kind = "copy") {
   const items = [...p.selected];
   const target = { fs: dst.fs, path: dst.path };
   const source = p.fs;
@@ -2048,7 +2111,9 @@ async function copy(p, dst) {
   if (
     !confirm(
       tr(
-        "复制 {0} 项到 {1}？目标中同名文件可能被覆盖。",
+        kind === "move"
+          ? "将 {0} 项移动到 {1}？"
+          : "复制 {0} 项到 {1}？目标中同名文件可能被覆盖。",
         items.length,
         fsPath(target.fs, target.path),
       ),
@@ -2059,12 +2124,13 @@ async function copy(p, dst) {
   updateButtons();
   try {
     await rc("ps5/tasks/add", {
+      kind,
       srcFs: source,
       dstFs: target.fs,
       targetDir: target.path,
       items: items.map((item) => ({ Path: item.Path, Dir: item.IsDir })),
     });
-    notice.textContent = tr("已加入 {0} 个本地复制任务。", items.length);
+    notice.textContent = tr("已加入 {0} 个传输任务。", items.length);
     await list(p);
     await refreshTasks();
   } catch (error) {
@@ -2111,7 +2177,15 @@ async function refreshTasks() {
       const row = document.createElement("article");
       const title = document.createElement("strong");
       title.textContent =
-        t.Item.Path.split("/").pop() + " · " + statuses[t.Status];
+        tr(
+          { move: "移动", upload: "上传", download: "下载", copy: "复制" }[
+            t.Kind
+          ] || "复制",
+        ) +
+        " · " +
+        t.Item.Path.split("/").pop() +
+        " · " +
+        statuses[t.Status];
       const paths = document.createElement("small");
       paths.textContent =
         t.Source +
@@ -2137,13 +2211,22 @@ async function refreshTasks() {
         percent,
         size(t.Bytes) + (t.Total ? " / " + size(t.Total) : ""),
         t.Status === "running" ? size(t.Speed) + "/s" : "",
+        t.Kind === "upload" &&
+        t.Status === "running" &&
+        t.Total > 0 &&
+        t.Bytes >= t.Total
+          ? tr("等待存储确认")
+          : "",
         t.Error,
       ]
         .filter(Boolean)
         .join(" · ");
       row.dataset.status = t.Status;
       row.append(title, paths, bar, detail);
-      if (t.Status === "failed" || t.Status === "interrupted") {
+      if (
+        t.Kind !== "upload" &&
+        (t.Status === "failed" || t.Status === "interrupted")
+      ) {
         const retry = document.createElement("button");
         retry.dataset.retry = t.ID;
         retry.textContent = tr(t.RetryID ? "已重新排队" : "重试");
@@ -2154,7 +2237,12 @@ async function refreshTasks() {
       rows.append(row);
       if (completed && lastTasks.get(t.ID) !== "done") {
         for (const pane of panes)
-          if (pane.fs === t.Destination && pane.path === t.TargetDir)
+          if (
+            (pane.fs === t.Destination && pane.path === t.TargetDir) ||
+            (t.Kind === "move" &&
+              pane.fs === t.Source &&
+              pane.path === t.Item.Path.split("/").slice(0, -1).join("/"))
+          )
             changed.add(pane);
       }
     }
@@ -2164,7 +2252,7 @@ async function refreshTasks() {
       Array.from(area.querySelectorAll("button:enabled"))
         .find((b) => b.dataset.retry === focused)
         ?.focus({ preventScroll: true });
-    if (!tasks.length) area.textContent = tr("暂无复制任务");
+    if (!tasks.length) area.textContent = tr("暂无传输任务");
     lastTasks = new Map(tasks.map((t) => [t.ID, t.Status]));
     for (const pane of changed) await list(pane);
     document.querySelector("#task-error").textContent = "";
@@ -2176,7 +2264,7 @@ async function refreshTasks() {
   }
 }
 
-async function uploadTo(fs,remote,file){stores[fs][join(remote,file.name)]=await file.text();}
+async function uploadTo(fs,remote,file){stores[fs][join(remote,file.name)]=await file.text();demoTasks.push({ID:String(demoTasks.length+1),Kind:'upload',Item:{Path:file.name},Source:'',Destination:fs,TargetDir:remote,Status:'done',Bytes:file.size,Total:file.size});}
 async function uploadSelection(p, input) {
   const files = Array.from(input.files);
   input.value = "";
@@ -2206,7 +2294,20 @@ async function uploadSelection(p, input) {
 
 async function manageFiles(p, other, op) {
   const source = { fs: p.fs, path: p.path };
-  const target = op === "move" ? { fs: other.fs, path: other.path } : source;
+  if (op === "move") {
+    let dest = other;
+    if (other.el.hidden) {
+      const path = prompt(tr("目标本地目录"), "/" + p.path);
+      if (!path) return;
+      if (!path.startsWith("/")) {
+        notice.textContent = tr("请输入绝对路径");
+        return;
+      }
+      dest = { fs: local, path: path.replace(/^\/+|\/+$/g, "") };
+    }
+    return copy(p, dest, "move");
+  }
+  const target = source;
   const items = [...p.selected];
   if (op === "upload") {
     p.el.querySelector(".upload-input").click();
@@ -2235,13 +2336,8 @@ async function manageFiles(p, other, op) {
     )
   )
     return;
-  if (
-    op === "move" &&
-    !confirm(tr("将 {0} 项移动到 {1}？", items.length, target.fs + target.path))
-  )
-    return;
   p.busy = true;
-  if (op === "move") other.busy = true;
+
   updateButtons();
   let processed = 0;
   try {
@@ -2304,7 +2400,7 @@ async function manageFiles(p, other, op) {
       tr("已处理 {0} 项", processed) + " · " + message(error);
   } finally {
     p.busy = false;
-    if (op === "move") other.busy = false;
+
     await Promise.all(panes.map(list));
   }
 }

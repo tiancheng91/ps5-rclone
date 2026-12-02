@@ -76,7 +76,7 @@ function updateButtons() {
         p.busy ||
         (op === "rename" && count !== 1) ||
         (["move", "delete"].includes(op) && !count) ||
-        (op === "move" && (!other?.ready || other.busy));
+        (op === "move" && !other.el.hidden && (!other.ready || other.busy));
     }
     $(p.el, ".copy").disabled =
       p.busy ||
@@ -181,7 +181,7 @@ async function list(p) {
 
 let copying = false;
 const fsPath = (fs, path) => fs + path;
-async function copy(p, dst) {
+async function copy(p, dst, kind = "copy") {
   const items = [...p.selected];
   const target = { fs: dst.fs, path: dst.path };
   const source = p.fs;
@@ -200,7 +200,9 @@ async function copy(p, dst) {
   if (
     !confirm(
       tr(
-        "复制 {0} 项到 {1}？目标中同名文件可能被覆盖。",
+        kind === "move"
+          ? "将 {0} 项移动到 {1}？"
+          : "复制 {0} 项到 {1}？目标中同名文件可能被覆盖。",
         items.length,
         fsPath(target.fs, target.path),
       ),
@@ -211,12 +213,13 @@ async function copy(p, dst) {
   updateButtons();
   try {
     await rc("ps5/tasks/add", {
+      kind,
       srcFs: source,
       dstFs: target.fs,
       targetDir: target.path,
       items: items.map((item) => ({ Path: item.Path, Dir: item.IsDir })),
     });
-    notice.textContent = tr("已加入 {0} 个本地复制任务。", items.length);
+    notice.textContent = tr("已加入 {0} 个传输任务。", items.length);
     await list(p);
     await refreshTasks();
   } catch (error) {
@@ -263,7 +266,15 @@ async function refreshTasks() {
       const row = document.createElement("article");
       const title = document.createElement("strong");
       title.textContent =
-        t.Item.Path.split("/").pop() + " · " + statuses[t.Status];
+        tr(
+          { move: "移动", upload: "上传", download: "下载", copy: "复制" }[
+            t.Kind
+          ] || "复制",
+        ) +
+        " · " +
+        t.Item.Path.split("/").pop() +
+        " · " +
+        statuses[t.Status];
       const paths = document.createElement("small");
       paths.textContent =
         t.Source +
@@ -289,13 +300,22 @@ async function refreshTasks() {
         percent,
         size(t.Bytes) + (t.Total ? " / " + size(t.Total) : ""),
         t.Status === "running" ? size(t.Speed) + "/s" : "",
+        t.Kind === "upload" &&
+        t.Status === "running" &&
+        t.Total > 0 &&
+        t.Bytes >= t.Total
+          ? tr("等待存储确认")
+          : "",
         t.Error,
       ]
         .filter(Boolean)
         .join(" · ");
       row.dataset.status = t.Status;
       row.append(title, paths, bar, detail);
-      if (t.Status === "failed" || t.Status === "interrupted") {
+      if (
+        t.Kind !== "upload" &&
+        (t.Status === "failed" || t.Status === "interrupted")
+      ) {
         const retry = document.createElement("button");
         retry.dataset.retry = t.ID;
         retry.textContent = tr(t.RetryID ? "已重新排队" : "重试");
@@ -306,7 +326,12 @@ async function refreshTasks() {
       rows.append(row);
       if (completed && lastTasks.get(t.ID) !== "done") {
         for (const pane of panes)
-          if (pane.fs === t.Destination && pane.path === t.TargetDir)
+          if (
+            (pane.fs === t.Destination && pane.path === t.TargetDir) ||
+            (t.Kind === "move" &&
+              pane.fs === t.Source &&
+              pane.path === t.Item.Path.split("/").slice(0, -1).join("/"))
+          )
             changed.add(pane);
       }
     }
@@ -316,7 +341,7 @@ async function refreshTasks() {
       Array.from(area.querySelectorAll("button:enabled"))
         .find((b) => b.dataset.retry === focused)
         ?.focus({ preventScroll: true });
-    if (!tasks.length) area.textContent = tr("暂无复制任务");
+    if (!tasks.length) area.textContent = tr("暂无传输任务");
     lastTasks = new Map(tasks.map((t) => [t.ID, t.Status]));
     for (const pane of changed) await list(pane);
     document.querySelector("#task-error").textContent = "";
@@ -332,7 +357,8 @@ async function uploadTo(fs, remote, file) {
   const form = new FormData();
   form.append("file", file, file.name);
   const response = await fetch(
-    "/operations/uploadfile?" + new URLSearchParams({ fs, remote }),
+    "/ps5/tasks/upload?" +
+      new URLSearchParams({ fs, remote, filename: file.name }),
     { method: "POST", body: form },
   );
   if (!response.ok)
@@ -367,7 +393,20 @@ async function uploadSelection(p, input) {
 
 async function manageFiles(p, other, op) {
   const source = { fs: p.fs, path: p.path };
-  const target = op === "move" ? { fs: other.fs, path: other.path } : source;
+  if (op === "move") {
+    let dest = other;
+    if (other.el.hidden) {
+      const path = prompt(tr("目标本地目录"), "/" + p.path);
+      if (!path) return;
+      if (!path.startsWith("/")) {
+        notice.textContent = tr("请输入绝对路径");
+        return;
+      }
+      dest = { fs: local, path: path.replace(/^\/+|\/+$/g, "") };
+    }
+    return copy(p, dest, "move");
+  }
+  const target = source;
   const items = [...p.selected];
   if (op === "upload") {
     p.el.querySelector(".upload-input").click();
@@ -396,13 +435,8 @@ async function manageFiles(p, other, op) {
     )
   )
     return;
-  if (
-    op === "move" &&
-    !confirm(tr("将 {0} 项移动到 {1}？", items.length, target.fs + target.path))
-  )
-    return;
   p.busy = true;
-  if (op === "move") other.busy = true;
+
   updateButtons();
   let processed = 0;
   try {
@@ -465,7 +499,7 @@ async function manageFiles(p, other, op) {
       tr("已处理 {0} 项", processed) + " · " + message(error);
   } finally {
     p.busy = false;
-    if (op === "move") other.busy = false;
+
     await Promise.all(panes.map(list));
   }
 }

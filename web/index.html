@@ -62,7 +62,7 @@
   </header>
   <main>
     <nav class="view-switch">
-      <a href="#files">文件管理器</a><a href="#tasks">本地复制任务</a>
+      <a href="#files">文件管理器</a><a href="#tasks">传输任务</a>
     </nav>
     <div id="files">
       <div class="page-head">
@@ -84,7 +84,7 @@
     <aside id="tasks" hidden>
       <div class="task-head">
         <svg class="icon" aria-hidden="true"><use href="#i-tasks" /></svg>
-        <h2>本地复制任务</h2>
+        <h2>传输任务</h2>
       </div>
       <output id="task-error" role="status"></output>
       <div id="task-list">正在读取…</div>
@@ -129,7 +129,7 @@
           <svg class="icon" aria-hidden="true">
             <use href="#i-rename" />
           </svg></button
-        ><button data-op="move" title="移动到对侧" aria-label="移动到对侧">
+        ><button data-op="move" title="移动" aria-label="移动">
           <svg class="icon" aria-hidden="true">
             <use href="#i-move" />
           </svg></button
@@ -175,16 +175,27 @@
         </select></label
       ><label
         >显示尺寸<select name="scale">
+          <option value="auto">跟随系统</option>
           <option value="normal">标准</option>
           <option value="tv">电视大字</option>
         </select></label
       >
-      <div class="setting-info">
-        <span>导航方式</span><strong>跟随系统</strong>
-      </div>
+      <label
+        >导航方式<select name="navigation">
+          <option value="auto">跟随系统</option>
+          <option value="native">浏览器原生</option>
+          <option value="directional">方向键与手柄</option>
+        </select></label
+      >
       <section class="network-settings">
         <label
-          >监听地址<input name="address" required placeholder="0.0.0.0:7466"
+          >访问范围<select name="scope">
+            <option value="127.0.0.1">仅本机</option>
+            <option value="0.0.0.0">局域网</option>
+          </select></label
+        >
+        <label
+          >端口<input name="port" type="number" min="1" max="65535" required
         /></label>
         <p>监听地址在下次启动 Web UI 时生效。命令行和环境变量可覆盖此设置。</p>
         <output role="status"></output>

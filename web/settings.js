@@ -1,4 +1,10 @@
-import { tr, prefs, preference, setLanguage } from "./i18n.js";
+import {
+  applySystemPreferences,
+  tr,
+  prefs,
+  preference,
+  setLanguage,
+} from "./i18n.js";
 export function initSettings(rc, message, onLanguageChange) {
   const settings = document.querySelector("#settings");
   const options = settings.querySelector("form");
@@ -51,23 +57,31 @@ export function initSettings(rc, message, onLanguageChange) {
       }
     };
   }
+  let savedAddress = "";
+  function addressValue() {
+    return controls.scope.value + ":" + controls.port.value;
+  }
+  function lockAddress(locked) {
+    controls.scope.disabled = controls.port.disabled = locked;
+  }
   function updateSave() {
     saveAddress.disabled =
-      controls.address.disabled ||
-      !controls.address.value.trim() ||
-      controls.address.value.trim() === controls.address.defaultValue;
+      controls.scope.disabled ||
+      !controls.port.checkValidity() ||
+      addressValue() === savedAddress;
   }
-  controls.address.oninput = () => {
-    status.textContent = "";
-    updateSave();
-  };
-  for (const key of ["theme", "scale"]) {
-    controls[key].onchange = () => {
-      const value = controls[key].value;
-      prefs.setItem("ps5-" + key, value);
-      document.documentElement.dataset[key] = value;
+  for (const key of ["scope", "port"])
+    controls[key].oninput = () => {
+      status.textContent = "";
+      updateSave();
     };
-  }
+  for (const key of ["theme", "scale", "navigation"])
+    controls[key].onchange = () => {
+      prefs.setItem("ps5-" + key, controls[key].value);
+      if (key === "theme")
+        document.documentElement.dataset.theme = controls.theme.value;
+      else applySystemPreferences();
+    };
   controls.language.onchange = () => {
     setLanguage(controls.language.value);
     paintIcon();
@@ -75,11 +89,12 @@ export function initSettings(rc, message, onLanguageChange) {
   };
   document.querySelector("#settings-open").onclick = async () => {
     const session = ++settingsSession;
-    controls.scale.value = document.documentElement.dataset.scale;
+    for (const key of ["scale", "navigation"])
+      controls[key].value = prefs.getItem("ps5-" + key) || "auto";
     controls.language.value = preference;
     controls.theme.value = document.documentElement.dataset.theme;
-    controls.address.value = "";
-    controls.address.disabled = true;
+    controls.port.value = "";
+    lockAddress(true);
     updateSave();
     status.textContent = "";
     settings.showModal();
@@ -92,8 +107,18 @@ export function initSettings(rc, message, onLanguageChange) {
       if (session !== settingsSession) return;
       settings.querySelector("#build-id").textContent =
         [version, commit].filter(Boolean).join(" · ") || "—";
-      controls.address.defaultValue = controls.address.value = address;
-      controls.address.disabled = false;
+      savedAddress = address;
+      const split = address.lastIndexOf(":"),
+        host = address.slice(0, split);
+      controls.scope.querySelector("[data-custom]")?.remove();
+      if (!["127.0.0.1", "0.0.0.0"].includes(host)) {
+        const o = new Option(host, host);
+        o.dataset.custom = "true";
+        controls.scope.add(o);
+      }
+      controls.scope.value = host;
+      controls.port.value = address.slice(split + 1);
+      lockAddress(false);
       updateSave();
     } catch (error) {
       if (session === settingsSession) status.textContent = message(error);
@@ -103,19 +128,19 @@ export function initSettings(rc, message, onLanguageChange) {
     event.preventDefault();
     if (saveAddress.disabled) return;
     const session = settingsSession;
-    const address = controls.address.value.trim();
-    controls.address.disabled = true;
+    const address = addressValue();
+    lockAddress(true);
     updateSave();
     try {
       await rc("ps5/settings/save", { address });
       if (session !== settingsSession) return;
-      controls.address.defaultValue = controls.address.value = address;
+      savedAddress = address;
       status.textContent = tr("已保存，重启后生效");
     } catch (error) {
       if (session === settingsSession) status.textContent = message(error);
     } finally {
       if (session === settingsSession) {
-        controls.address.disabled = false;
+        lockAddress(false);
         updateSave();
       }
     }

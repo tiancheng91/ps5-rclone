@@ -139,6 +139,7 @@ function readPad(time) {
   padFrame = requestAnimationFrame(readPad);
 }
 document.addEventListener("visibilitychange", syncPadPolling);
+document.addEventListener("navigationchange", syncPadPolling);
 syncPadPolling();
 
 function selectView() {

@@ -1,4 +1,19 @@
 const translations = {
+  传输任务: ["Transfers", "転送タスク"],
+  下载: ["Download", "ダウンロード"],
+  移动: ["Move", "移動"],
+  复制: ["Copy", "コピー"],
+  "已加入 {0} 个传输任务。": [
+    "Queued {0} transfers.",
+    "{0} 件の転送を登録しました。",
+  ],
+  暂无传输任务: ["No transfers yet", "転送タスクはありません"],
+  等待存储确认: ["Waiting for storage confirmation", "保存先の確認待ち"],
+  目标本地目录: ["Destination folder on this device", "本体の移動先フォルダー"],
+  请输入绝对路径: ["Enter an absolute path", "絶対パスを入力してください"],
+  访问范围: ["Network access", "アクセス範囲"],
+  仅本机: ["This device only", "この端末のみ"],
+  局域网: ["Local network", "ローカルネットワーク"],
   删除存储: ["Remove storage", "ストレージを削除"],
   "移除存储「{0}」的连接配置？远程文件会保留。": [
     "Remove the connection settings for {0}? Remote files will be kept.",
@@ -260,14 +275,31 @@ function localize(root) {
 }
 document.documentElement.lang = language;
 document.documentElement.dataset.theme = prefs.getItem("ps5-theme") || "red";
-document.documentElement.dataset.scale =
-  prefs.getItem("ps5-scale") ||
-  (/PlayStation/i.test(navigator.userAgent) ? "tv" : "normal");
-document.documentElement.dataset.navigation = /PlayStation/i.test(
-  navigator.userAgent,
-)
-  ? "directional"
-  : "native";
+function applySystemPreferences() {
+  const consoleUI =
+    /PlayStation/i.test(navigator.userAgent) || matchMedia("tv").matches;
+  let hasPad = false;
+  try {
+    hasPad = Array.from(navigator.getGamepads?.() || []).some(
+      (p) => p?.mapping === "standard",
+    );
+  } catch {}
+  const scale = prefs.getItem("ps5-scale") || "auto",
+    navigation = prefs.getItem("ps5-navigation") || "auto";
+  document.documentElement.dataset.scale =
+    scale === "auto" ? (consoleUI ? "tv" : "normal") : scale;
+  document.documentElement.dataset.navigation =
+    navigation === "auto"
+      ? consoleUI || hasPad
+        ? "directional"
+        : "native"
+      : navigation;
+  document.dispatchEvent(new Event("navigationchange"));
+}
+applySystemPreferences();
+for (const event of ["gamepadconnected", "gamepaddisconnected", "pageshow"])
+  window.addEventListener(event, applySystemPreferences);
+matchMedia("tv").addEventListener?.("change", applySystemPreferences);
 localize(document);
 
 function setLanguage(value) {
@@ -277,4 +309,12 @@ function setLanguage(value) {
   document.documentElement.lang = language;
   for (const apply of labels) apply();
 }
-export { tr, localize, language, prefs, preference, setLanguage };
+export {
+  applySystemPreferences,
+  tr,
+  localize,
+  language,
+  prefs,
+  preference,
+  setLanguage,
+};

@@ -82,7 +82,7 @@ async function rc(method,b={}) {
    return {id:old.RetryID};
  }
  case 'ps5/tasks/add':{
-   for(const item of b.items) demoTasks.push({ID:String(demoTasks.length+1),Item:item,Source:b.srcFs,Destination:b.dstFs,TargetDir:b.targetDir,Status:'queued',Bytes:0,Total:0,Speed:0});
+   for(const item of b.items) demoTasks.push({ID:String(demoTasks.length+1),Kind:b.kind==='move'?'move':b.srcFs!=='/'&&b.dstFs==='/'?'download':'copy',Item:item,Source:b.srcFs,Destination:b.dstFs,TargetDir:b.targetDir,Status:'queued',Bytes:0,Total:0,Speed:0});
    return {count:b.items.length};
  }
  case 'ps5/tasks/list':{
@@ -92,8 +92,8 @@ async function rc(method,b={}) {
      task.Speed=1024*1024;task.Bytes=Math.min(task.Total,(Date.now()-task.start)*task.Speed/1000);
      if(task.Bytes>=task.Total){
        const dest=[task.TargetDir,task.Item.Path.split('/').pop()].filter(Boolean).join('/');
-       if(task.Item.Dir) await rc('sync/copy',{srcFs:task.Source+task.Item.Path,dstFs:task.Destination+dest});
-       else await rc('operations/copyfile',{srcFs:task.Source,srcRemote:task.Item.Path,dstFs:task.Destination,dstRemote:dest});
+       if(task.Item.Dir) await rc(task.Kind==='move'?'sync/move':'sync/copy',{srcFs:task.Source+task.Item.Path,dstFs:task.Destination+dest});
+       else await rc(task.Kind==='move'?'operations/movefile':'operations/copyfile',{srcFs:task.Source,srcRemote:task.Item.Path,dstFs:task.Destination,dstRemote:dest});
        task.Status='done';task.Speed=0;
      }
    }
@@ -117,7 +117,7 @@ for provider in json.load(sys.stdin)["providers"]:
 snapshot = json.dumps(providers, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
 mock = mock.replace("DEMO_PROVIDERS", snapshot)
 app=app[:app.index('async function rc(')]+mock+app[app.index('function size('):]
-app=app[:app.index('async function uploadTo(')]+'''async function uploadTo(fs,remote,file){stores[fs][join(remote,file.name)]=await file.text();}
+app=app[:app.index('async function uploadTo(')]+'''async function uploadTo(fs,remote,file){stores[fs][join(remote,file.name)]=await file.text();demoTasks.push({ID:String(demoTasks.length+1),Kind:'upload',Item:{Path:file.name},Source:'',Destination:fs,TargetDir:remote,Status:'done',Bytes:file.size,Total:file.size});}
 '''+app[app.index('async function uploadSelection'): ]
 import re
 modules=[(web/name).read_text() for name in ['i18n.js','navigation.js','settings.js','storage-manager.js']]+[app]

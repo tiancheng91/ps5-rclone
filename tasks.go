@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/fserrors"
+	"io"
 	"os"
 	"path"
 	"path/filepath"
@@ -18,6 +19,7 @@ import (
 
 	"github.com/rclone/rclone/fs/accounting"
 	"github.com/rclone/rclone/fs/fspath"
+	"github.com/rclone/rclone/fs/operations"
 	"github.com/rclone/rclone/fs/rc"
 )
 
@@ -28,6 +30,7 @@ type copyItem struct {
 
 type copyTask struct {
 	ID, Source, Destination, TargetDir string
+	Kind                               string `json:",omitempty"`
 	RetryID                            string `json:",omitempty"`
 	Item                               copyItem
 	Status, Error                      string
@@ -123,13 +126,19 @@ func enqueue(_ context.Context, in rc.Params) (rc.Params, error) {
 	if len(items) == 0 || src == "" || dst == "" || (dir != "" && !relative(dir)) {
 		return nil, errors.New("invalid copy request")
 	}
+	kind := "copy"
+	if in["kind"] == "move" {
+		kind = "move"
+	} else if strings.HasSuffix(src, ":") && filepath.IsAbs(dst) {
+		kind = "download"
+	}
 	batch := make([]copyTask, 0, len(items))
 	for _, item := range items {
 		target := path.Join(dir, path.Base(item.Path))
 		if !relative(item.Path) || (src == dst && (target == item.Path || item.Dir && strings.HasPrefix(target, item.Path+"/"))) {
 			return nil, errors.New("invalid copy destination or source path")
 		}
-		batch = append(batch, copyTask{ID: rand.Text(), Source: src, Destination: dst, TargetDir: dir, Item: item, Status: "queued"})
+		batch = append(batch, copyTask{ID: rand.Text(), Kind: kind, Source: src, Destination: dst, TargetDir: dir, Item: item, Status: "queued"})
 	}
 	queue.Lock()
 	defer queue.Unlock()
@@ -177,7 +186,10 @@ func retryTask(_ context.Context, in rc.Params) (rc.Params, error) {
 		if original.Status != "failed" && original.Status != "interrupted" {
 			return nil, errors.New("only failed or interrupted tasks can be retried")
 		}
-		next := copyTask{ID: rand.Text(), Source: original.Source, Destination: original.Destination, TargetDir: original.TargetDir, Item: original.Item, Status: "queued"}
+		if original.Kind == "upload" {
+			return nil, errors.New("select the browser file again to upload")
+		}
+		next := copyTask{Kind: original.Kind, ID: rand.Text(), Source: original.Source, Destination: original.Destination, TargetDir: original.TargetDir, Item: original.Item, Status: "queued"}
 		queue.tasks[i].RetryID = next.ID
 		if err = queue.append([]copyTask{next}); err != nil {
 			queue.tasks[i].RetryID = ""
@@ -206,7 +218,7 @@ func taskList(ctx context.Context, _ rc.Params) (rc.Params, error) {
 	out := make([]copyTask, 0, len(queue.tasks))
 	for i := len(queue.tasks) - 1; i >= 0; i-- {
 		t := queue.tasks[i]
-		if t.Status == "running" {
+		if t.Status == "running" && t.Kind != "upload" {
 			t.progress(ctx)
 		}
 		out = append(out, t)
@@ -264,7 +276,23 @@ func (q *taskQueue) run() {
 			method = "sync/copy"
 			params = rc.Params{"srcFs": fspath.JoinRootPath(t.Source, t.Item.Path), "dstFs": fspath.JoinRootPath(t.Destination, target), "createEmptySrcDirs": true}
 		}
-		err := runCopy(ctx, method, params)
+		var err error
+		if t.Kind == "move" {
+			var stat rc.Params
+			stat, err = rc.Calls.Get("operations/stat").Fn(ctx, rc.Params{"fs": t.Destination, "remote": target})
+			if item, _ := stat["item"].(*operations.ListJSONItem); err == nil && item != nil {
+				err = fmt.Errorf("destination already exists: %s", target)
+			}
+			if t.Item.Dir {
+				method = "sync/move"
+				params["deleteEmptySrcDirs"] = true
+			} else {
+				method = "operations/movefile"
+			}
+		}
+		if err == nil {
+			err = runCopy(ctx, method, params)
+		}
 		t.progress(ctx)
 		t.Speed = 0
 		t.Status = "done"
@@ -281,7 +309,68 @@ func (q *taskQueue) run() {
 	}
 }
 
+// Count multipart bytes accepted from the browser, including its framing.
+type uploadReader struct {
+	io.ReadCloser
+	index int
+}
+
+func (r uploadReader) Read(b []byte) (int, error) {
+	n, err := r.ReadCloser.Read(b)
+	queue.Lock()
+	queue.tasks[r.index].Bytes += int64(n)
+	queue.Unlock()
+	return n, err
+}
+
+func taskUpload(ctx context.Context, in rc.Params) (rc.Params, error) {
+	request, err := in.GetHTTPRequest()
+	if err != nil {
+		return nil, err
+	}
+	dst, err := in.GetString("fs")
+	if err != nil {
+		return nil, err
+	}
+	dir, err := in.GetString("remote")
+	if err != nil {
+		return nil, err
+	}
+	name, err := in.GetString("filename")
+	if err != nil {
+		return nil, err
+	}
+	queue.Lock()
+	if err = queue.open(); err != nil {
+		queue.Unlock()
+		return nil, err
+	}
+	i := len(queue.tasks)
+	queue.tasks = append(queue.tasks, copyTask{ID: rand.Text(), Kind: "upload", Destination: dst, TargetDir: dir, Item: copyItem{Path: name}, Total: request.ContentLength, Status: "running"})
+	if err = queue.save(); err != nil {
+		queue.tasks = queue.tasks[:i]
+		queue.Unlock()
+		return nil, err
+	}
+	queue.Unlock()
+	request.Body = uploadReader{request.Body, i}
+	result, err := rc.Calls.Get("operations/uploadfile").Fn(ctx, in)
+	queue.Lock()
+	defer queue.Unlock()
+	t := &queue.tasks[i]
+	t.Status = "done"
+	if err != nil {
+		t.Status = "failed"
+		t.Error = err.Error()
+	}
+	if saveErr := queue.save(); saveErr != nil && err == nil {
+		err = saveErr
+	}
+	return result, err
+}
+
 func init() {
+	rc.Add(rc.Call{Path: "ps5/tasks/upload", Title: "Upload and track a browser file", NeedsRequest: true, Fn: taskUpload})
 	rc.Add(rc.Call{Path: "ps5/tasks/add", Title: "Queue local copy tasks", Fn: enqueue})
 	rc.Add(rc.Call{Path: "ps5/tasks/retry", Title: "Retry a failed or interrupted copy", Fn: retryTask})
 	rc.Add(rc.Call{Path: "ps5/tasks/list", Title: "Read local copy tasks", Fn: taskList})

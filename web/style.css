@@ -669,7 +669,7 @@ dialog .actions,
 #panes.local-only {
   grid-template-columns: minmax(0, 1fr);
 }
-#panes.local-only :is(.copy, .destination, [data-op="move"]) {
+#panes.local-only :is(.copy, .destination) {
   display: none;
 }
 
