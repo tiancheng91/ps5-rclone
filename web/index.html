@@ -1,26 +1,272 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>文件管理器 · ps5-rclone</title><link rel="icon" type="image/png" sizes="128x128" href="icon.png"><link rel="stylesheet" href="style.css">
-<svg aria-hidden="true" style="display:none"><symbol id="i-files" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></symbol><symbol id="i-tasks" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 7h9m5 0h4M3 17h3m5 0h10 M12 4v6h5V4zM6 14v6h5v-6z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 5v5h-5 M19 10a7.5 7.5 0 1 0 0 6"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M5 13l6-6 6 6M11 7v12"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol><symbol id="i-mkdir" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3zM14 11v6m-3-3h6"/></symbol><symbol id="i-rename" viewBox="0 0 24 24"><path d="M4 20l4-1 12-12-3-3L5 16zM14 7l3 3"/></symbol><symbol id="i-move" viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></symbol><symbol id="i-delete" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 3h9v11H3z"/></symbol><symbol id="i-pane" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM11 5v14"/></symbol></svg>
-<header><strong><img src="icon.png" alt="" width="34" height="34">ps5-rclone</strong>
-<nav class="rail"><a href="#files"><svg class="icon" aria-hidden="true"><use href="#i-files"/></svg>文件管理器</a><a href="#tasks"><svg class="icon" aria-hidden="true"><use href="#i-tasks"/></svg>本地复制任务</a></nav>
-<button id="settings-open"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>设置</button></header>
-<main id="files"><div class="page-head"><div><h1 class="sr-only">文件管理器</h1><p>在两侧选择位置，浏览文件或复制到对侧目录。</p></div><button id="add"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>新增存储</button></div>
-<div id="panes"></div><output id="notice" role="status"></output>
-<aside id="tasks"><div class="task-head"><svg class="icon" aria-hidden="true"><use href="#i-tasks"/></svg><h2>本地复制任务</h2></div><output id="task-error" role="status"></output><div id="task-list">正在读取…</div></aside>
-<small class="pad-help">十字键移动 · × 确认 · ○ 返回</small></main>
-<template id="pane"><section><div class="heading"><div class="pane-label"><svg class="icon" aria-hidden="true"><use href="#i-pane"/></svg><h2></h2></div><button class="refresh" aria-label="刷新" title="刷新"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button></div>
-<label class="storage-label"><span>存储位置</span><select class="storage"></select></label>
-<nav class="path"><button class="up" aria-label="上一级" title="上一级"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button><code></code></nav>
-<div class="tools"><button data-op="upload"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>上传</button><input class="upload-input" type="file" multiple hidden><button data-op="mkdir"><svg class="icon" aria-hidden="true"><use href="#i-mkdir"/></svg>新建目录</button>
-<button data-op="rename" title="重命名" aria-label="重命名"><svg class="icon" aria-hidden="true"><use href="#i-rename"/></svg></button><button data-op="move" title="移动到对侧" aria-label="移动到对侧"><svg class="icon" aria-hidden="true"><use href="#i-move"/></svg></button><button data-op="delete" title="删除" aria-label="删除"><svg class="icon" aria-hidden="true"><use href="#i-delete"/></svg></button></div>
-<div class="columns"><span>名称</span><span>大小</span></div><div class="list"></div>
-<footer><div><span></span><small class="destination"></small></div><button class="copy" disabled></button></footer></section></template>
-<dialog id="settings"><form><div class="settings-head"><h2>设置</h2><button type="button" class="close">关闭</button></div><label>语言<select name="language"><option value="auto">自动</option><option value="zh">中文</option><option value="en">English</option><option value="ja">日本語</option></select></label><label>主题色<select name="theme"><option value="blue">冰蓝</option><option value="green">薄荷绿</option><option value="orange">琥珀橙</option><option value="red">绯红</option></select></label><label>显示尺寸<select name="scale"><option value="normal">标准</option><option value="tv">电视大字</option></select></label><div class="setting-info"><span>导航方式</span><strong>跟随系统</strong></div><section class="network-settings"><label>监听地址<input name="address" required placeholder="0.0.0.0:7466"></label><p>监听地址在下次启动 Web UI 时生效。命令行和环境变量可覆盖此设置。</p><output role="status"></output><div class="actions"><button class="primary" disabled>保存监听地址</button></div></section><section class="network-settings" id="icon-settings"><h3>主屏幕图标</h3><button type="button" id="icon-install" disabled>安装或更新图标</button> <button type="button" id="icon-remove" disabled>卸载图标</button><output role="status"></output></section><div class="setting-info"><span>构建版本</span><code id="build-id">…</code></div></form></dialog>
-<dialog id="config"><form><h2>新增存储</h2><label>配置名称<input name="name" required pattern="[A-Za-z0-9_-]+" title="使用字母、数字、下划线或连字符"></label><label>类型<select name="type" required></select></label><label id="endpoint">服务地址<input name="url" type="url" placeholder="https://example.com/dav/" required></label><div id="ssh" hidden><label>主机<input name="host"></label><label>端口<input name="port" type="number" min="1" max="65535" value="22"></label></div><div id="account"><label>用户名<input name="user" autocomplete="off"></label><label>密码<input name="pass" type="password" autocomplete="new-password"></label></div>
-<fieldset id="drive" hidden disabled><legend>Google Drive 授权</legend>
-<p>在有浏览器的电脑上使用 rclone v1.76.0 和自己的 Google 桌面应用 OAuth 凭据。将下方占位符替换为实际值，运行命令后在浏览器登录。</p>
-<pre>rclone authorize drive "CLIENT_ID" "CLIENT_SECRET"</pre>
-<label>同一应用的 Client ID<input name="clientID" required autocomplete="off"></label>
-<label>Client secret<input name="secret" type="password" required autocomplete="off"></label>
-<label>授权结果 JSON<input name="token" type="password" required autocomplete="off"></label>
-</fieldset><div id="backend-step" hidden></div><output role="status"></output><div class="actions"><button type="button" class="close">取消</button><button class="primary">创建配置</button></div></form></dialog>
-<dialog id="viewer"><h2></h2><p></p><pre></pre><button class="close">关闭</button></dialog><script type="module" src="app.js"></script></html>
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>文件管理器 · ps5-rclone</title
+  ><link rel="icon" type="image/png" sizes="128x128" href="icon.png" /><link
+    rel="stylesheet"
+    href="style.css"
+  />
+  <svg aria-hidden="true" style="display: none">
+    <symbol id="i-files" viewBox="0 0 24 24">
+      <path d="M3 6h7l2 2h9v11H3z" />
+    </symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24">
+      <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24">
+      <path d="M3 7h9m5 0h4M3 17h3m5 0h10 M12 4v6h5V4zM6 14v6h5v-6z" />
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14" />
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M20 5v5h-5 M19 10a7.5 7.5 0 1 0 0 6" />
+    </symbol>
+    <symbol id="i-up" viewBox="0 0 24 24">
+      <path d="M5 13l6-6 6 6M11 7v12" />
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24">
+      <path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5" />
+    </symbol>
+    <symbol id="i-mkdir" viewBox="0 0 24 24">
+      <path d="M3 7h7l2 2h9v10H3zM14 11v6m-3-3h6" />
+    </symbol>
+    <symbol id="i-rename" viewBox="0 0 24 24">
+      <path d="M4 20l4-1 12-12-3-3L5 16zM14 7l3 3" />
+    </symbol>
+    <symbol id="i-move" viewBox="0 0 24 24">
+      <path d="M4 12h15m-5-5 5 5-5 5" />
+    </symbol>
+    <symbol id="i-delete" viewBox="0 0 24 24">
+      <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13" />
+    </symbol>
+    <symbol id="i-file" viewBox="0 0 24 24">
+      <path d="M6 3h8l4 4v14H6zM14 3v5h4" />
+    </symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24">
+      <path d="M3 6h7l2 3h9v11H3z" />
+    </symbol>
+    <symbol id="i-pane" viewBox="0 0 24 24">
+      <path d="M3 5h18v14H3zM11 5v14" />
+    </symbol>
+  </svg>
+  <header>
+    <strong
+      ><img src="icon.png" alt="" width="34" height="34" />ps5-rclone</strong
+    >
+    <nav class="rail">
+      <a href="#files"
+        ><svg class="icon" aria-hidden="true"><use href="#i-files" /></svg
+        >文件管理器</a
+      ><a href="#tasks"
+        ><svg class="icon" aria-hidden="true"><use href="#i-tasks" /></svg
+        >本地复制任务</a
+      >
+    </nav>
+    <button id="settings-open">
+      <svg class="icon" aria-hidden="true"><use href="#i-settings" /></svg>设置
+    </button>
+  </header>
+  <main id="files">
+    <div class="page-head">
+      <div>
+        <h1 class="sr-only">文件管理器</h1>
+        <p>在两侧选择位置，浏览文件或复制到对侧目录。</p>
+      </div>
+      <button id="add">
+        <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg
+        >新增存储
+      </button>
+    </div>
+    <div id="panes"></div>
+    <output id="notice" role="status"></output>
+    <aside id="tasks">
+      <div class="task-head">
+        <svg class="icon" aria-hidden="true"><use href="#i-tasks" /></svg>
+        <h2>本地复制任务</h2>
+      </div>
+      <output id="task-error" role="status"></output>
+      <div id="task-list">正在读取…</div>
+    </aside>
+    <small class="pad-help">十字键移动 · × 确认 · ○ 返回</small>
+  </main>
+  <template id="pane"
+    ><section>
+      <div class="heading">
+        <div class="pane-label">
+          <svg class="icon" aria-hidden="true"><use href="#i-pane" /></svg>
+          <h2></h2>
+        </div>
+        <button class="refresh" aria-label="刷新" title="刷新">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-refresh" />
+          </svg>
+        </button>
+      </div>
+      <label class="storage-label"
+        ><span>存储位置</span
+        ><select class="storage"></select
+      ></label>
+      <nav class="path">
+        <button class="up" aria-label="上一级" title="上一级">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-up" />
+          </svg></button
+        ><code></code>
+      </nav>
+      <div class="tools">
+        <button data-op="upload">
+          <svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg
+          >上传</button
+        ><input class="upload-input" type="file" multiple hidden /><button
+          data-op="mkdir"
+        >
+          <svg class="icon" aria-hidden="true"><use href="#i-mkdir" /></svg
+          >新建目录
+        </button>
+        <button data-op="rename" title="重命名" aria-label="重命名">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-rename" />
+          </svg></button
+        ><button data-op="move" title="移动到对侧" aria-label="移动到对侧">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-move" />
+          </svg></button
+        ><button data-op="delete" title="删除" aria-label="删除">
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-delete" />
+          </svg>
+        </button>
+      </div>
+      <div class="columns"><span>名称</span><span>大小</span></div>
+      <div class="list"></div>
+      <footer>
+        <div><span></span><small class="destination"></small></div>
+        <button class="copy" disabled></button>
+      </footer></section
+  ></template>
+  <dialog id="settings">
+    <form>
+      <div class="settings-head">
+        <h2>设置</h2>
+        <button type="button" class="close">关闭</button>
+      </div>
+      <label
+        >语言<select name="language">
+          <option value="auto">自动</option>
+          <option value="zh">中文</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+        </select></label
+      ><label
+        >主题色<select name="theme">
+          <option value="blue">冰蓝</option>
+          <option value="green">薄荷绿</option>
+          <option value="orange">琥珀橙</option>
+          <option value="red">绯红</option>
+        </select></label
+      ><label
+        >显示尺寸<select name="scale">
+          <option value="normal">标准</option>
+          <option value="tv">电视大字</option>
+        </select></label
+      >
+      <div class="setting-info">
+        <span>导航方式</span><strong>跟随系统</strong>
+      </div>
+      <section class="network-settings">
+        <label
+          >监听地址<input name="address" required placeholder="0.0.0.0:7466"
+        /></label>
+        <p>监听地址在下次启动 Web UI 时生效。命令行和环境变量可覆盖此设置。</p>
+        <output role="status"></output>
+        <div class="actions">
+          <button class="primary" disabled>保存监听地址</button>
+        </div>
+      </section>
+      <section class="network-settings" id="icon-settings">
+        <h3>主屏幕图标</h3>
+        <button type="button" id="icon-install" disabled>安装或更新图标</button>
+        <button type="button" id="icon-remove" disabled>卸载图标</button
+        ><output role="status"></output>
+      </section>
+      <div class="setting-info">
+        <span>构建版本</span><code id="build-id">…</code>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="config">
+    <form>
+      <h2>新增存储</h2>
+      <label
+        >配置名称<input
+          name="name"
+          required
+          pattern="[A-Za-z0-9_-]+"
+          title="使用字母、数字、下划线或连字符" /></label
+      ><label>类型<select name="type" required></select></label
+      ><label id="endpoint"
+        >服务地址<input
+          name="url"
+          type="url"
+          placeholder="https://example.com/dav/"
+          required
+      /></label>
+      <div id="ssh" hidden>
+        <label>主机<input name="host" /></label
+        ><label
+          >端口<input name="port" type="number" min="1" max="65535" value="22"
+        /></label>
+      </div>
+      <div id="account">
+        <label>用户名<input name="user" autocomplete="off" /></label
+        ><label
+          >密码<input name="pass" type="password" autocomplete="new-password"
+        /></label>
+      </div>
+      <fieldset id="drive" hidden disabled>
+        <legend>Google Drive 授权</legend>
+        <p>
+          在有浏览器的电脑上使用 rclone v1.76.0 和自己的 Google 桌面应用 OAuth
+          凭据。将下方占位符替换为实际值，运行命令后在浏览器登录。
+        </p>
+        <pre>rclone authorize drive "CLIENT_ID" "CLIENT_SECRET"</pre>
+        <label
+          >同一应用的 Client ID<input
+            name="clientID"
+            required
+            autocomplete="off"
+        /></label>
+        <label
+          >Client secret<input
+            name="secret"
+            type="password"
+            required
+            autocomplete="off"
+        /></label>
+        <label
+          >授权结果 JSON<input
+            name="token"
+            type="password"
+            required
+            autocomplete="off"
+        /></label>
+      </fieldset>
+      <div id="backend-step" hidden></div>
+      <output role="status"></output>
+      <div class="actions">
+        <button type="button" class="close">取消</button
+        ><button class="primary">创建配置</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="viewer">
+    <h2></h2>
+    <p></p>
+    <pre></pre>
+    <button class="close">关闭</button>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</html>
