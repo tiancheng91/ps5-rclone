@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ps5rclone.appsvc.net/sitemap.xml
