@@ -140,3 +140,16 @@ function readPad(time) {
 }
 document.addEventListener("visibilitychange", syncPadPolling);
 syncPadPolling();
+
+function selectView() {
+  const tasks = location.hash === "#tasks";
+  document.querySelector("#files").hidden = tasks;
+  document.querySelector("#tasks").hidden = !tasks;
+  for (const link of document.querySelectorAll(".view-switch a")) {
+    if (link.hash === (tasks ? "#tasks" : "#files"))
+      link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+}
+window.addEventListener("hashchange", selectView);
+selectView();

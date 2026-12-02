@@ -672,3 +672,24 @@ dialog .actions,
 #panes.local-only :is(.copy, .destination, [data-op="move"]) {
   display: none;
 }
+
+.view-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--edge);
+}
+.view-switch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+  padding: 0 0.75rem;
+  text-decoration: none;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+}
+.view-switch a[aria-current] {
+  border-color: var(--accent);
+  color: var(--text);
+}

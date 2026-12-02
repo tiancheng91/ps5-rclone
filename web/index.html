@@ -60,23 +60,28 @@
       <svg class="icon" aria-hidden="true"><use href="#i-settings" /></svg>设置
     </button>
   </header>
-  <main id="files">
-    <div class="page-head">
-      <div>
-        <h1 class="sr-only">文件管理器</h1>
-        <p>在两侧选择位置，浏览文件或复制到对侧目录。</p>
+  <main>
+    <nav class="view-switch">
+      <a href="#files">文件管理器</a><a href="#tasks">本地复制任务</a>
+    </nav>
+    <div id="files">
+      <div class="page-head">
+        <div>
+          <h1 class="sr-only">文件管理器</h1>
+          <p>在两侧选择位置，浏览文件或复制到对侧目录。</p>
+        </div>
+        <div class="storage-actions">
+          <button id="manage-storage">管理存储</button>
+          <button id="add">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg
+            >新增存储
+          </button>
+        </div>
       </div>
-      <div class="storage-actions">
-        <button id="manage-storage">管理存储</button>
-        <button id="add">
-          <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg
-          >新增存储
-        </button>
-      </div>
+      <div id="panes"></div>
+      <output id="notice" role="status"></output>
     </div>
-    <div id="panes"></div>
-    <output id="notice" role="status"></output>
-    <aside id="tasks">
+    <aside id="tasks" hidden>
       <div class="task-head">
         <svg class="icon" aria-hidden="true"><use href="#i-tasks" /></svg>
         <h2>本地复制任务</h2>

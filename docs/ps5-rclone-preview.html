@@ -678,6 +678,27 @@ dialog .actions,
 #panes.local-only :is(.copy, .destination, [data-op="move"]) {
   display: none;
 }
+
+.view-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--edge);
+}
+.view-switch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+  padding: 0 0.75rem;
+  text-decoration: none;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+}
+.view-switch a[aria-current] {
+  border-color: var(--accent);
+  color: var(--text);
+}
 </style>
   <svg aria-hidden="true" style="display: none">
     <symbol id="i-files" viewBox="0 0 24 24">
@@ -731,23 +752,28 @@ dialog .actions,
       <svg class="icon" aria-hidden="true"><use href="#i-settings" /></svg>设置
     </button>
   </header>
-  <main id="files">
-    <div class="page-head">
-      <div>
-        <h1 class="sr-only">文件管理器</h1>
-        <p>在两侧选择位置，浏览文件或复制到对侧目录。</p>
+  <main>
+    <nav class="view-switch">
+      <a href="#files">文件管理器</a><a href="#tasks">本地复制任务</a>
+    </nav>
+    <div id="files">
+      <div class="page-head">
+        <div>
+          <h1 class="sr-only">文件管理器</h1>
+          <p>在两侧选择位置，浏览文件或复制到对侧目录。</p>
+        </div>
+        <div class="storage-actions">
+          <button id="manage-storage">管理存储</button>
+          <button id="add">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg
+            >新增存储
+          </button>
+        </div>
       </div>
-      <div class="storage-actions">
-        <button id="manage-storage">管理存储</button>
-        <button id="add">
-          <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg
-          >新增存储
-        </button>
-      </div>
+      <div id="panes"></div>
+      <output id="notice" role="status"></output>
     </div>
-    <div id="panes"></div>
-    <output id="notice" role="status"></output>
-    <aside id="tasks">
+    <aside id="tasks" hidden>
       <div class="task-head">
         <svg class="icon" aria-hidden="true"><use href="#i-tasks" /></svg>
         <h2>本地复制任务</h2>
@@ -1429,6 +1455,19 @@ function readPad(time) {
 document.addEventListener("visibilitychange", syncPadPolling);
 syncPadPolling();
 
+function selectView() {
+  const tasks = location.hash === "#tasks";
+  document.querySelector("#files").hidden = tasks;
+  document.querySelector("#tasks").hidden = !tasks;
+  for (const link of document.querySelectorAll(".view-switch a")) {
+    if (link.hash === (tasks ? "#tasks" : "#files"))
+      link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+}
+window.addEventListener("hashchange", selectView);
+selectView();
+
 
 function initSettings(rc, message, onLanguageChange) {
   const settings = document.querySelector("#settings");
@@ -1907,7 +1946,9 @@ async function list(p) {
     ? document.activeElement
     : null;
   const oldPath = oldFocus?.closest(".row")?.dataset.path;
-  area.textContent = tr("正在读取…");
+  area.setAttribute("aria-busy", "true");
+  area.inert = true;
+  if (!area.childNodes.length) area.textContent = tr("正在读取…");
   $(p.el, "code").textContent = p.fs + p.path;
   $(p.el, ".up").disabled = !p.path;
   updateButtons();
@@ -1922,7 +1963,7 @@ async function list(p) {
         Number(b.IsDir) - Number(a.IsDir) ||
         a.Name.localeCompare(b.Name, language),
     );
-    area.replaceChildren();
+    const rows = document.createDocumentFragment();
     for (const item of p.items) {
       const row = document.createElement("div");
       row.className = "row";
@@ -1956,9 +1997,11 @@ async function list(p) {
       hit.append(check);
       row.dataset.path = item.Path;
       row.append(hit, open, detail);
-      area.append(row);
+      rows.append(row);
     }
-    if (!p.items.length) area.textContent = tr("此目录为空");
+    if (!p.items.length) rows.append(tr("此目录为空"));
+    area.replaceChildren(rows);
+    area.inert = false;
     if (
       oldFocus &&
       document.activeElement === document.body &&
@@ -1976,6 +2019,10 @@ async function list(p) {
   } catch (error) {
     if (seq === p.sequence)
       area.textContent = tr("读取失败") + ": " + message(error);
+  }
+  if (seq === p.sequence) {
+    area.inert = false;
+    area.setAttribute("aria-busy", "false");
   }
   updateButtons();
 }

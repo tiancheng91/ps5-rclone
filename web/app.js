@@ -98,7 +98,9 @@ async function list(p) {
     ? document.activeElement
     : null;
   const oldPath = oldFocus?.closest(".row")?.dataset.path;
-  area.textContent = tr("正在读取…");
+  area.setAttribute("aria-busy", "true");
+  area.inert = true;
+  if (!area.childNodes.length) area.textContent = tr("正在读取…");
   $(p.el, "code").textContent = p.fs + p.path;
   $(p.el, ".up").disabled = !p.path;
   updateButtons();
@@ -113,7 +115,7 @@ async function list(p) {
         Number(b.IsDir) - Number(a.IsDir) ||
         a.Name.localeCompare(b.Name, language),
     );
-    area.replaceChildren();
+    const rows = document.createDocumentFragment();
     for (const item of p.items) {
       const row = document.createElement("div");
       row.className = "row";
@@ -147,9 +149,11 @@ async function list(p) {
       hit.append(check);
       row.dataset.path = item.Path;
       row.append(hit, open, detail);
-      area.append(row);
+      rows.append(row);
     }
-    if (!p.items.length) area.textContent = tr("此目录为空");
+    if (!p.items.length) rows.append(tr("此目录为空"));
+    area.replaceChildren(rows);
+    area.inert = false;
     if (
       oldFocus &&
       document.activeElement === document.body &&
@@ -167,6 +171,10 @@ async function list(p) {
   } catch (error) {
     if (seq === p.sequence)
       area.textContent = tr("读取失败") + ": " + message(error);
+  }
+  if (seq === p.sequence) {
+    area.inert = false;
+    area.setAttribute("aria-busy", "false");
   }
   updateButtons();
 }
