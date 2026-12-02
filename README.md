@@ -38,7 +38,7 @@ ps5-rclone rc ps5/tasks/list --url http://127.0.0.1:5572 --user "$RCLONE_RC_USER
 ps5-rclone rc ps5/tasks/retry id=任务ID --url http://127.0.0.1:5572 --user "$RCLONE_RC_USER" --pass "$RCLONE_RC_PASS"
 ```
 
-重试返回新任务 ID。同一个旧 ID 重复提交会返回同一次重试；若新任务再次失败，使用新 ID 重试。
+在网页任务列表中，失败或中断的任务可点击「重试」。默认高层最多尝试 3 次（含首次），低层重试参数默认为 10。重试返回新任务 ID。同一个旧 ID 重复提交会返回同一次重试；若新任务再次失败，使用新 ID 重试。
 
 ## Web UI
 
@@ -54,7 +54,7 @@ ps5-rclone rc ps5/tasks/retry id=任务ID --url http://127.0.0.1:5572 --user "$R
 
 ### WebView 图标
 
-参考 ps5-unicontroller 的品牌资源结构，使用本项目双向传输标识。[512×512 注册图标](assets/branding/icon0.png) 对应 WebView 应用资源中的 `sce_sys/icon0.png`。[128×128 网页图标](web/icon.png) 和注册图标都来自[同一个 SVG](assets/branding/icon.svg)。需要注册应用时可单独取用该资源。
+使用 Andreas Chlupka 设计的 [rclone 官方彩色标识](https://github.com/rclone/rclone/tree/v1.76.0/graphics/logo)。[512×512 注册图标](assets/branding/icon0.png) 对应 WebView 应用资源中的 `sce_sys/icon0.png`。[128×128 网页图标](web/icon.png) 和注册图标都来自[同一个 SVG](assets/branding/icon.svg)。需要注册应用时可单独取用该资源。
 
 ### Google Drive
 

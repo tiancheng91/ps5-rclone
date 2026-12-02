@@ -1,4 +1,5 @@
 const translations = {
+  "重试":["Retry","再試行"],"已重新排队":["Requeued","再登録済み"],
   "继续":["Continue","続ける"],
   "按 rclone 提示逐步配置。关闭窗口后可在本次页面中继续。":["Follow the rclone configuration steps. Reopen this dialog to continue during this session.","rclone の質問に従って設定します。このページを開いている間はダイアログを開き直して続行できます。"],
   "跟随系统":["System default","システムに従う"],
@@ -476,6 +477,17 @@ async function copy(p, dst) {
 const statuses={queued:tr('排队中'),running:tr('复制中'),done:tr('已完成'),failed:tr('失败'),interrupted:tr('已中断')};
 let lastTasks=new Map();
 let readingTasks=false;
+const pendingRetries=new Set();
+async function retryCopy(id,button){
+  if(pendingRetries.has(id))return;
+  pendingRetries.add(id);
+  button.disabled=true;
+  try{
+    await rc('ps5/tasks/retry',{id});
+    notice.textContent=tr('已重新排队');
+  }catch(error){notice.textContent=message(error);}
+  finally{pendingRetries.delete(id);await refreshTasks();}
+}
 async function refreshTasks() {
   if (readingTasks) return;
   readingTasks=true;
@@ -502,12 +514,22 @@ async function refreshTasks() {
       detail.textContent=[percent,size(t.Bytes)+(t.Total?' / '+size(t.Total):''),t.Status==='running'?size(t.Speed)+'/s':'',t.Error].filter(Boolean).join(' · ');
       row.dataset.status=t.Status;
       row.append(title,paths,bar,detail);
+      if(t.Status==='failed'||t.Status==='interrupted'){
+        const retry=document.createElement('button');
+        retry.dataset.retry=t.ID;
+        retry.textContent=tr(t.RetryID?'已重新排队':'重试');
+        retry.disabled=Boolean(t.RetryID)||pendingRetries.has(t.ID);
+        retry.onclick=()=>retryCopy(t.ID,retry);
+        row.append(retry);
+      }
       rows.append(row);
       if(completed && lastTasks.get(t.ID)!=='done') {
         for(const pane of panes) if(pane.fs===t.Destination && pane.path===t.TargetDir) changed.add(pane);
       }
     }
+    const focused=document.activeElement?.dataset.retry;
     area.replaceChildren(rows);
+    if(focused)Array.from(area.querySelectorAll('button:enabled')).find(b=>b.dataset.retry===focused)?.focus({preventScroll:true});
     if(!tasks.length) area.textContent=tr('暂无复制任务');
     lastTasks=new Map(tasks.map(t=>[t.ID,t.Status]));
     for(const pane of changed) await list(pane);
