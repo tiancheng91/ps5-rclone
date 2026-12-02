@@ -12,3 +12,5 @@ func iconOperation(_ context.Context, op byte) (rc.Params, error) {
 	}
 	return nil, fmt.Errorf("WebView icons require PS5")
 }
+
+func startPowerMonitor() {}

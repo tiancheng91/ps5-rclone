@@ -1,4 +1,5 @@
 const translations = {
+  "休眠暂停 · 等待原存储": ["Rest paused · waiting for original storage", "休止中 · 元のストレージを待機"],
   "复制到…": ["Copy to…", "コピー先…"],
   "移动到…": ["Move to…", "移動先…"],
   "移动到{0}": ["Move to {0}", "{0}へ移動"],

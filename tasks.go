@@ -30,6 +30,7 @@ type copyItem struct {
 
 type copyTask struct {
 	ID, Source, Destination, TargetDir string
+	SourceKey, TargetKey               string `json:",omitempty"`
 	Kind                               string `json:",omitempty"`
 	RetryID                            string `json:",omitempty"`
 	Item                               copyItem
@@ -43,6 +44,9 @@ type taskQueue struct {
 	file     string
 	lockFile *os.File
 	tasks    []copyTask
+	resting  bool
+	epoch    uint64
+	cancel   context.CancelFunc
 	working  bool
 }
 
@@ -96,10 +100,33 @@ func (q *taskQueue) save() error {
 		return err
 	}
 	tmp := q.file + ".tmp"
-	if err = os.WriteFile(tmp, data, 0600); err != nil {
+	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0600)
+	if err != nil {
 		return err
 	}
-	return os.Rename(tmp, q.file)
+	_, err = f.Write(data)
+	if err == nil {
+		err = f.Sync()
+	}
+	closeErr := f.Close()
+	if err == nil {
+		err = closeErr
+	}
+	if err != nil {
+		return err
+	}
+	if err = os.Rename(tmp, q.file); err != nil {
+		return err
+	}
+	dir, err := os.Open(filepath.Dir(q.file))
+	if err != nil {
+		return err
+	}
+	defer dir.Close()
+	if err := dir.Sync(); err != nil {
+		fmt.Fprintln(os.Stderr, "sync task history directory:", err)
+	}
+	return nil
 }
 
 func relative(s string) bool {
@@ -153,6 +180,15 @@ func enqueue(_ context.Context, in rc.Params) (rc.Params, error) {
 
 // Caller holds q.Mutex. Publish the task to the worker only after saving it.
 func (q *taskQueue) append(batch []copyTask) error {
+	if q.resting {
+		return errors.New("console entering rest mode")
+	}
+	for i := range batch {
+		if batch[i].resumable() {
+			batch[i].SourceKey = storageKey(batch[i].Source, batch[i].Item.Path, true)
+			batch[i].TargetKey = storageKey(batch[i].Destination, batch[i].TargetDir, true)
+		}
+	}
 	prev := len(q.tasks)
 	q.tasks = append(q.tasks, batch...)
 	if err := q.save(); err != nil {
@@ -246,7 +282,11 @@ func runCopy(ctx context.Context, method string, params rc.Params) error {
 		delay := max(time.Duration(cfg.RetriesInterval), time.Until(stats.RetryAfter()))
 		fs.Logf(nil, "Copy attempt %d/%d failed; retrying: %v", attempt, cfg.Retries, err)
 		if delay > 0 {
-			time.Sleep(delay)
+			select {
+			case <-ctx.Done():
+				return ctx.Err()
+			case <-time.After(delay):
+			}
 		}
 		stats.ResetErrors()
 	}
@@ -257,7 +297,7 @@ func (q *taskQueue) run() {
 	defer func() { q.working = false; q.Unlock() }()
 	for i := 0; i < len(q.tasks); i++ {
 		t := q.tasks[i]
-		if t.Status != "queued" {
+		if q.resting || t.Status != "queued" {
 			continue
 		}
 		t.Status = "running"
@@ -267,8 +307,12 @@ func (q *taskQueue) run() {
 			q.tasks[i].Error = err.Error()
 			continue
 		}
+		base, cancel := context.WithCancel(context.Background())
+		if t.resumable() {
+			q.cancel = cancel
+		}
 		q.Unlock()
-		ctx := accounting.WithStatsGroup(context.Background(), t.ID)
+		ctx := accounting.WithStatsGroup(base, t.ID)
 		target := path.Join(t.TargetDir, path.Base(t.Item.Path))
 		method := "operations/copyfile"
 		params := rc.Params{"srcFs": t.Source, "srcRemote": t.Item.Path, "dstFs": t.Destination, "dstRemote": target}
@@ -300,7 +344,13 @@ func (q *taskQueue) run() {
 			t.Status = "failed"
 			t.Error = err.Error()
 		}
+		cancel()
 		q.Lock()
+		q.cancel = nil
+		if q.tasks[i].Status == "rest-paused" && err != nil {
+			t.Status = "rest-paused"
+			t.Error = ""
+		}
 		q.tasks[i] = t
 		if err = q.save(); err != nil {
 			fmt.Fprintln(os.Stderr, "save task history:", err)

@@ -78,3 +78,9 @@ curl -fsS -u "$RCLONE_RC_USER:$RCLONE_RC_PASS" -X POST http://127.0.0.1:7466/con
 ### 静态官网与 Cloudflare
 
 官网使用 https://ps5rclone.appsvc.net/ 。Cloudflare Pages 以仓库根目录为工作目录，构建命令留空，输出目录填写 `docs`。Workers Static Assets 同样使用 `docs` 作为静态资产目录。在 Cloudflare 项目的自定义域中绑定 `ps5rclone.appsvc.net`。站点地图位于 `/sitemap.xml`。
+
+### PS5 休眠与传输任务
+
+Web UI 服务观察到休眠后会取消正在执行的复制或下载，保存任务并显示「休眠暂停 · 等待原存储」。唤醒或重新加载 ELF 后，服务只在系统报告运行中且源和目标通过检查时重新执行原任务。已完成文件由 rclone 重新比较。移动与浏览器上传保留原有的手动恢复流程。
+
+直接访问 `/mnt/usb*` 时，程序在独立挂载的卷根目录创建隐藏文件 `.ps5-rclone-volume-id` 来识别换盘。请保留这个文件；只读卷如无已有标记，将等待人工处理。其他本地路径比对设备号和 inode；命名远端比对配置文件摘要并探测源对象和目标目录。无法核实底层挂载的组合存储保留暂停状态。修改配置（包括令牌刷新）会阻止自动恢复，此时请核对目的地后重新创建任务。远端身份检查依据 rclone 连接配置，服务端自行替换的物理存储需要用户确认。目标固件上的事件时机、USB 重挂载和恢复行为待真机验证。

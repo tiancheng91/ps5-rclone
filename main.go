@@ -226,6 +226,7 @@ func run() error {
 		// Command-line credentials override environment defaults. Resolve them
 		// after Cobra has parsed both forms of --rc-user and --rc-pass.
 		cobra.OnInitialize(func() {
+			startPowerMonitor()
 			flags := cmd.Root.PersistentFlags()
 			addresses, _ := flags.GetStringArray("rc-addr")
 			if savedAddr != "" {

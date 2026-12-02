@@ -3,6 +3,19 @@ package main
 /*
 #cgo LDFLAGS: -lSceIpmi -lSceAppInstUtil -lSceUserService -lSceSystemService
 #include "native/icon.c"
+#include <stdint.h>
+extern int sceKernelOpenEventFlag(intptr_t *, const char *);
+extern int sceKernelPollEventFlag(intptr_t, uint64_t, unsigned, uint64_t *);
+static int read_power_state(void) {
+    static intptr_t flag = -1;
+    uint64_t bits = 0;
+    if (flag < 0 && sceKernelOpenEventFlag(&flag, "SceSystemStateMgrInfo") != 0) {
+        flag = -1;
+        return -1;
+    }
+    if (sceKernelPollEventFlag(flag, UINT64_MAX, 2, &bits) != 0) return -1;
+    return bits & 65535;
+}
 */
 import "C"
 
@@ -34,4 +47,9 @@ func iconOperation(_ context.Context, op byte) (rc.Params, error) {
 		}
 	}
 	return rc.Params{"status": "ready"}, nil
+}
+
+func startPowerMonitor() {
+	var mu sync.Mutex
+	go queue.monitorPower(func() int { mu.Lock(); defer mu.Unlock(); return int(C.read_power_state()) })
 }

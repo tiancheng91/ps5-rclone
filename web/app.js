@@ -336,6 +336,7 @@ async function copy(p, dst, kind = "copy") {
 
 const statuses = {
   queued: tr("排队中"),
+  "rest-paused": tr("休眠暂停 · 等待原存储"),
   running: tr("复制中"),
   done: tr("已完成"),
   failed: tr("失败"),
