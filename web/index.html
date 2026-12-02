@@ -152,7 +152,7 @@
   ></template>
   <dialog id="settings">
     <form>
-      <div class="settings-head">
+      <div class="dialog-heading">
         <h2>设置</h2>
         <button type="button" class="close">关闭</button>
       </div>
@@ -205,10 +205,16 @@
     </form>
   </dialog>
   <dialog id="storage-manager">
-    <h2>管理存储</h2>
-    <div class="actions">
-      <button id="visual-mode">可视化</button
-      ><button id="code-mode">rclone.conf</button>
+    <div class="dialog-heading">
+      <h2 id="storage-title">管理存储</h2>
+      <button class="close">关闭</button>
+    </div>
+    <div class="mode-switch" role="group" aria-labelledby="storage-title">
+      <button id="visual-mode" aria-controls="remote-list" aria-pressed="true">
+        可视化</button
+      ><button id="code-mode" aria-controls="code-panel" aria-pressed="false">
+        rclone.conf
+      </button>
     </div>
     <section id="remote-list"></section>
     <section id="code-panel" hidden>
@@ -222,7 +228,6 @@
       ><button id="save-code">保存配置</button>
     </section>
     <output role="status"></output>
-    <div class="actions"><button class="close">关闭</button></div>
   </dialog>
   <dialog id="config">
     <form>
@@ -318,10 +323,12 @@
     </form>
   </dialog>
   <dialog id="viewer">
-    <h2></h2>
+    <div class="dialog-heading">
+      <h2></h2>
+      <button class="close">关闭</button>
+    </div>
     <p></p>
     <pre></pre>
-    <button class="close">关闭</button>
   </dialog>
   <script type="module" src="app.js"></script>
 </html>

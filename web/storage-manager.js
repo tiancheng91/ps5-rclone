@@ -41,10 +41,19 @@ export function initStorageManager(rc, refresh) {
     if (busy) e.preventDefault();
   });
   dialog.addEventListener("close", clear);
+  function selectMode(codeMode) {
+    list.hidden = codeMode;
+    panel.hidden = !codeMode;
+    dialog
+      .querySelector("#visual-mode")
+      .setAttribute("aria-pressed", String(!codeMode));
+    dialog
+      .querySelector("#code-mode")
+      .setAttribute("aria-pressed", String(codeMode));
+  }
   async function visual() {
     clear();
-    panel.hidden = true;
-    list.hidden = false;
+    selectMode(false);
     const ticket = generation;
     const { remotes } = await rc("config/listremotes");
     if (!active(ticket)) return;
@@ -92,17 +101,16 @@ export function initStorageManager(rc, refresh) {
         }),
       );
     }
-    list.append(
-      button(tr("新增存储"), () => {
-        dialog.close();
-        document.querySelector("#add").click();
-      }),
-    );
+    const add = button(tr("新增存储"), () => {
+      dialog.close();
+      document.querySelector("#add").click();
+    });
+    add.className = "storage-add";
+    list.append(add);
   }
   async function code() {
     clear();
-    list.hidden = true;
-    panel.hidden = false;
+    selectMode(true);
     editor.disabled = true;
     const ticket = generation;
     const data = await rc("ps5/config/text");
@@ -118,7 +126,9 @@ export function initStorageManager(rc, refresh) {
     );
   }
   dialog.querySelector("#visual-mode").onclick = () => run(visual);
-  dialog.querySelector("#code-mode").onclick = () => run(code);
+  dialog.querySelector("#code-mode").onclick = () => {
+    if (panel.hidden || revision === undefined) run(code);
+  };
   panel.querySelector("#save-code").onclick = () =>
     run(async () => {
       if (revision === undefined || editor.value === original) return;
