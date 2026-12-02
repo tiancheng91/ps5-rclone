@@ -53,3 +53,7 @@ rclone authorize drive "CLIENT_ID" "CLIENT_SECRET"
 - ps5-payload-dev/sdk 是上游外层启动器的 SDK。本项目的内层映像未链接该 SDK。https://github.com/ps5-payload-dev/sdk
 
 许可证见 licenses/。
+
+### 电视与手柄操作
+
+设置中可选择「电视大字」（20px 正文、56px 控件）和「方向键与手柄」。普通浏览器默认使用原生导航；识别为 PlayStation 的浏览器默认使用电视字号。方向导航模式下，标准映射手柄的十字键移动焦点，× 确认或打开，○ 关闭弹窗或返回父目录。下拉框使用 × 进入或结束选项选择。键盘使用方向键、Tab、Enter 和 Esc；输入框和下拉框保留原生键盘编辑。浏览器需向页面开放 Gamepad API 才能读取手柄。组件参考 [UniController H5 界面规范](https://github.com/tiancheng91/ps5-unicontroller/blob/master/design.md)。

@@ -1,4 +1,7 @@
 const translations = {
+  "十字键移动 · × 确认 · ○ 返回":["D-pad to navigate · × confirm · ○ back","方向キーで移動 · × 決定 · ○ 戻る"],
+  "显示尺寸":["Display size","表示サイズ"],"标准":["Standard","標準"],"电视大字":["TV large text","テレビ用大文字"],
+  "导航方式":["Navigation","ナビゲーション"],"浏览器原生":["Browser default","ブラウザー標準"],"方向键与手柄":["Arrow keys and gamepad","方向キーとゲームパッド"],
   "上传":["Upload","アップロード"],
   "文件管理器 · ps5-rclone": [
     "File manager · ps5-rclone",
@@ -305,7 +308,12 @@ const translations = {
     "{0} 件処理しました"
   ]
 };
-const preference = localStorage.getItem('ps5-language') || 'auto';
+const memoryPrefs=new Map();
+const prefs={
+  getItem(key){try{return localStorage.getItem(key) ?? memoryPrefs.get(key);}catch{return memoryPrefs.get(key);}},
+  setItem(key,value){memoryPrefs.set(key,value);try{localStorage.setItem(key,value);}catch{}}
+};
+const preference = prefs.getItem('ps5-language') || 'auto';
 const browserLanguages = navigator.languages?.length ? navigator.languages : [navigator.language];
 const language = preference === 'auto' ? (browserLanguages.map(value=>value.toLowerCase().split('-')[0]).find(value=>['zh','en','ja'].includes(value)) || 'en') : preference;
 function tr(key,...args) {
@@ -323,7 +331,9 @@ function localize(root) {
   }
 }
 document.documentElement.lang=language;
-document.documentElement.dataset.theme=localStorage.getItem('ps5-theme')||'blue';
+document.documentElement.dataset.theme=prefs.getItem('ps5-theme')||'red';
+document.documentElement.dataset.scale=prefs.getItem('ps5-scale')||(/PlayStation/i.test(navigator.userAgent)?'tv':'normal');
+document.documentElement.dataset.navigation=prefs.getItem('ps5-navigation')||'native';
 localize(document);
 localize(document.querySelector('#pane').content);
 const $ = (root, selector) => root.querySelector(selector);
@@ -387,6 +397,8 @@ async function list(p) {
   p.selected.clear();
   p.items = [];
   const area = $(p.el,'.list');
+  const oldFocus=area.contains(document.activeElement)?document.activeElement:null;
+  const oldPath=oldFocus?.closest('.row')?.dataset.path;
   area.textContent = tr('正在读取…');
   $(p.el,'code').textContent = p.fs + p.path;
   $(p.el,'.up').disabled = !p.path;
@@ -411,10 +423,18 @@ async function list(p) {
       open.onclick = () => { if (item.IsDir) { p.path=item.Path; list(p); } else preview(p,item); };
       const detail = document.createElement('small');
       detail.textContent = item.IsDir ? tr('目录') : size(item.Size);
-      row.append(check,open,detail);
+      const hit=document.createElement('label');
+      hit.className='check-hit';
+      hit.append(check);
+      row.dataset.path=item.Path;
+      row.append(hit,open,detail);
       area.append(row);
     }
     if (!p.items.length) area.textContent = tr('此目录为空');
+    if(oldFocus && document.activeElement===document.body && !document.querySelector('dialog[open]')){
+      const row=Array.from(area.children).find(el=>el.dataset.path===oldPath) || area.firstElementChild;
+      (row?.querySelector(oldFocus.matches('input')?'input':'button') || $(p.el,'.refresh')).focus();
+    }
     p.ready = true;
   } catch (error) { if (seq === p.sequence) area.textContent = tr('读取失败')+': ' + message(error); }
   updateButtons();
@@ -647,13 +667,15 @@ const settings=document.querySelector('#settings');
 const options=settings.querySelector('form');
 const controls=options.elements;
 document.querySelector('#settings-open').onclick=async()=>{
+  controls.scale.value=document.documentElement.dataset.scale;
+  controls.navigation.value=document.documentElement.dataset.navigation;
   controls.language.value=preference;
   controls.theme.value=document.documentElement.dataset.theme;
   controls.address.value='';
   const status=settings.querySelector('output');
   status.textContent='';
   settings.showModal();
-  try {controls.address.value=(await rc('ps5/settings/get')).address;}
+  try {controls.address.defaultValue=controls.address.value=(await rc('ps5/settings/get')).address;}
   catch(error){status.textContent=message(error);}
 };
 options.onsubmit=async event=>{
@@ -661,12 +683,100 @@ options.onsubmit=async event=>{
   const save=settings.querySelector('.primary');
   save.disabled=true;
   try{
-    await rc('ps5/settings/save',{address:controls.address.value.trim()});
-    localStorage.setItem('ps5-theme',controls.theme.value);
-    localStorage.setItem('ps5-language',controls.language.value);
+    if(controls.address.value.trim()!==controls.address.defaultValue)await rc('ps5/settings/save',{address:controls.address.value.trim()});
+    for(const key of ['scale','navigation']){
+      prefs.setItem('ps5-'+key,controls[key].value);
+      document.documentElement.dataset[key]=controls[key].value;
+    }
+    prefs.setItem('ps5-theme',controls.theme.value);
+    prefs.setItem('ps5-language',controls.language.value);
+    syncPadPolling();
     document.documentElement.dataset.theme=controls.theme.value;
     settings.close();
     if(controls.language.value!==preference) location.reload();
   }catch(error){settings.querySelector('output').textContent=message(error);}
   finally{save.disabled=false;}
 };
+
+// Spatial navigation is opt-in. Native keyboard editing stays with the browser.
+function moveFocus(dx,dy){
+  const scope=document.querySelector('dialog[open]') || document;
+  const candidates=[...scope.querySelectorAll('button:not(:disabled),a[href],select:not(:disabled),input:not(:disabled)')]
+    .filter(el=>el.getClientRects().length && !el.matches(':disabled'));
+  const active=document.activeElement;
+  if(!candidates.includes(active)){candidates[0]?.focus();return;}
+  const a=active.getBoundingClientRect();
+  const x=a.x+a.width/2,y=a.y+a.height/2;
+  let best=null,score=Infinity;
+  for(const el of candidates){
+    if(el===active)continue;
+    const b=el.getBoundingClientRect();
+    const vx=b.x+b.width/2-x,vy=b.y+b.height/2-y;
+    const forward=vx*dx+vy*dy,side=Math.abs(vx*dy-vy*dx);
+    if(forward<2 || side>forward*1.6)continue;
+    const cost=forward+4*side;
+    if(cost<score){best=el;score=cost;}
+  }
+  if(best){best.focus({preventScroll:true});best.scrollIntoView({block:'nearest',inline:'nearest'});}
+}
+const directions={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+document.addEventListener('keydown',event=>{
+  if(document.documentElement.dataset.navigation!=='directional'||event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return;
+  if(!directions[event.key]||event.target.matches('select,input:not([type=checkbox]),textarea'))return;
+  event.preventDefault();
+  moveFocus(...directions[event.key]);
+});
+
+let held=[],nextMove=0,editSelect=null,padIndex=null;
+let padFrame=0;
+function syncPadPolling(){
+  cancelAnimationFrame(padFrame);
+  held=[];padIndex=null;editSelect=null;
+  if(!document.hidden && document.documentElement.dataset.navigation==='directional')padFrame=requestAnimationFrame(readPad);
+}
+function readPad(time){
+  if(!document.hidden && document.hasFocus() && document.documentElement.dataset.navigation==='directional' && navigator.getGamepads){
+    let pads=[];
+    try{pads=Array.from(navigator.getGamepads());}catch{}
+    const pad=pads.find(p=>p?.mapping==='standard');
+    if(pad){
+      const pressed=pad.buttons.map(b=>b.pressed);
+      if(pad.index!==padIndex){held=pressed;padIndex=pad.index;}
+      const edge=i=>pressed[i]&&!held[i];
+      const el=document.activeElement;
+      if(editSelect!==el)editSelect=null;
+      if(edge(1)){
+        if(editSelect)editSelect=null;
+        else if(document.querySelector('dialog[open]'))document.querySelector('dialog[open]').close();
+        else document.querySelector('section.active .up:not(:disabled)')?.click();
+      }else if(edge(0)){
+        if(el instanceof HTMLSelectElement)editSelect=editSelect?null:el;
+        else if(el.matches('a,button,input'))el.click();
+        else moveFocus(0,1);
+      }else{
+        const i=[12,13,14,15].find(i=>pressed[i]);
+        if(i!==undefined && (edge(i)||time>=nextMove)){
+          const [dx,dy]=[[0,-1],[0,1],[-1,0],[1,0]][i-12];
+          if(editSelect){
+            el.selectedIndex=Math.max(0,Math.min(el.length-1,el.selectedIndex+dy+dx));
+            el.dispatchEvent(new Event('change',{bubbles:true}));
+          }else moveFocus(dx,dy);
+          nextMove=time+(edge(i)?380:150);
+        }
+      }
+      held=pressed;
+    }else{padIndex=null;held=[];}
+  }else{padIndex=null;held=[];editSelect=null;}
+  padFrame=requestAnimationFrame(readPad);
+}
+document.addEventListener('visibilitychange',syncPadPolling);
+syncPadPolling();
+function markRoute(){
+  const hash=location.hash==='#tasks'?'#tasks':'#files';
+  for(const a of document.querySelectorAll('.rail a')) {
+    if(a.hash===hash)a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  }
+}
+window.addEventListener('hashchange',markRoute);
+markRoute();
