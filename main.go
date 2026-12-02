@@ -186,11 +186,13 @@ func run() error {
 				break
 			}
 		}
+		savedAddr := ""
 		if !explicitAddr {
 			addr, err := readListen()
 			if err != nil {
 				return err
 			}
+			savedAddr = addr
 			args = append(args, "--rc-addr", addr)
 		}
 		dir, err := os.MkdirTemp(filepath.Join(root, "tmp"), "webui-")
@@ -221,6 +223,9 @@ func run() error {
 		cobra.OnInitialize(func() {
 			flags := cmd.Root.PersistentFlags()
 			addresses, _ := flags.GetStringArray("rc-addr")
+			if savedAddr != "" {
+				addresses = []string{savedAddr}
+			}
 			cert, _ := flags.GetString("rc-cert")
 			base, _ := flags.GetString("rc-baseurl")
 			scheme := "http"

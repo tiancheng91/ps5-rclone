@@ -56,3 +56,7 @@ output{display:block;white-space:pre-wrap}output:not(:empty){margin-top:10px}.pa
 .page-head p{margin:0}
 
 #task-list button{justify-self:start}
+.settings-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.settings-head h2{margin:0}
+.network-settings{border-top:1px solid var(--edge);margin-top:1.25rem;padding-top:.25rem}
+.network-settings .actions{justify-content:flex-start}

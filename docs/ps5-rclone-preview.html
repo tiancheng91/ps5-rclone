@@ -56,6 +56,10 @@ output{display:block;white-space:pre-wrap}output:not(:empty){margin-top:10px}.pa
 .page-head p{margin:0}
 
 #task-list button{justify-self:start}
+.settings-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.settings-head h2{margin:0}
+.network-settings{border-top:1px solid var(--edge);margin-top:1.25rem;padding-top:.25rem}
+.network-settings .actions{justify-content:flex-start}
 </style>
 <svg aria-hidden="true" style="display:none"><symbol id="i-files" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></symbol><symbol id="i-tasks" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 7h9m5 0h4M3 17h3m5 0h10 M12 4v6h5V4zM6 14v6h5v-6z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 5v5h-5 M19 10a7.5 7.5 0 1 0 0 6"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M5 13l6-6 6 6M11 7v12"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol><symbol id="i-mkdir" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3zM14 11v6m-3-3h6"/></symbol><symbol id="i-rename" viewBox="0 0 24 24"><path d="M4 20l4-1 12-12-3-3L5 16zM14 7l3 3"/></symbol><symbol id="i-move" viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></symbol><symbol id="i-delete" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 3h9v11H3z"/></symbol><symbol id="i-pane" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM11 5v14"/></symbol></svg>
 <header><strong><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAKpklEQVR4Ae3dA3Qk69aH8Tca27Zt59i2bdu2bdu2fc7F2LbtO7kz0f97PveqUdLdu7qrumqt3/Igez/x21UuuqIruqIruqIrA66vFm6pgO44EPtgVwxCH3RFOzRDNlwmCOsblotuOBZ34GNMRRFUBuvxI27HvqgZBRAMvfAolkNJVIJJeAFHIicKIH00xBUYD/lkHi5H9SiA1NkVX6IISpH1eAjNowD80xBvQmmkCO+iVxSAnWxciLVQmirGbciJAkiufhgJBcRfaBUFkLgcPIoSKGDW4fgogPhVxKdQwL2B6lEA5VMDv0IhMQvtogDKpj5GQyEzF02iAHasJaZDITUZdaMAtq0DFkEhNxzVEAUQoyLGQxniJ1SEA6IAnoAyzCfIQcYHcBCUoW7M9AAaYyWUoQrQJlMDyMKPUIb7JlMDuAYCMt6RmRZAM2yBMh6wCNXh/JY+X/VHHsmUABqiAEqREszCF3gfn+IbjEcJlCLF6JgJAdwP+Ww1nsZQVIbbjurYC/djNeSzB8MeQB1sgHyyCCehAlw5VcWFmA35ZClywhzA9ZAPivAIqsMlqDKehnxyYJgDGA0Z24A94JLsYKyEjH0Y1gCaQcZWoC+cke5YAxnajDphDOACyNC/0BXO2BBsggxdGMYAvocMnQHnkyMhQ3+FLYDq2AIZeR/OZ58bfzTLClMAe0BGCtEQzmctsQky0jpMAZwXrvd+AI9ARg4KUwCPQkZ2g0uR7pCRa8MUwNeQgalwKTYGMvBGmAKYBRm4BS7FboEMjA5LADkohgycCJdiR0AGCpAdhgAqQUby4VKsI2QkNwpgx1rBpVgeZKAELgwBVIbKqRjLMMNjeoxpyINLMavAC8IcQCkm4nFciKOxK7qgHrLgAqIGZGBdWAKoAmE2XsRxaAAXEg0hA8vDEkA2WsGF1D6QgQXpG4CBXa//uCJaYQiOwsW4Gbd43OpxW4zbY9yKynCW+L/fDhmYGdoAGFxnXIfvMAmrIQO3wlkyfHXTyNAEwKCyMQwPYgbkkwI0N1x+UxRCBp6Gs2a9+AF4GcuhFHnPMIAHoCD/lNNq8R3wEZQm8g2WXx3r/DgPcNmIDbnYCy7ZkvqXMZhGeBZFUBoZi+wkB3ArZGQJXEwA+RC+QLu0C4CBVMed+BeUps5J4vKbowAy8pEngLsgCFvwAKqnRQAMJB/LoDS3AjWTFMB7kKErPAGMhDyWYu+UBsAwzkYhFBCPJGH5wyBjA2OWXxclELxKcJ3vATCIXDwJBUwhOiWw/GyMhgxNRVZMAMdBO/EhqvkSAIOog5+ggPo2gQDOgoyd7fnw/ypUBpPQzjQAhtAZM6GA6xDH8mtgOWRoOSrFLL8ilkNltBitTQJgCM2wFAq4b+J8738IMnaL573/PKicZqNxUgNgAFUwGgq4QnSMY/kdUAgZKkC9mOXnYBYUh4mok5QAGEAWPoRC4JE43/u/gow9C+f94i8Bw1EtGQHcBoXActSMY/n7QcZK0N4TwFgoQR8mFAADOBqlUAicHcfyczEVMva6Z/n7Q0lyQlwBMIAe2ASFwGhkxxHAZZCxjWjsCeA3KEnWoGk8AfwOhcSwOJZfEWshY9d7ln8AlGTflSsABnAwFBLvJfCDnw8gQ7NRMWb5eZgGGTgPzmtby8/BZCgENqF5AgG0RAFk5HDPe/8VkJE1qFqWAM6CQuLWND70+ZNn+Q2wDjJ0CRwAeJdfBYuhFFmBv+MjPIE74HU7vG6D1y2onIQAqmABlETF6OYJ4EXI2Bzk7CiAGyGfzcR9GIwsuHTDgo63PPDJ7HujBPLBMXD/K3b5lbAO8slCnI5suHTHov6EkmA16ngCeAfyyfDtBXAQ5INS3IlKcEHBovqgBErQxXCeAGrifcgn+dsK4CXI2EYcBhdELOslKAGTkAu3LezhXPwbMvY5HNz/Lj8byyFDq9ADLsABNMB6KE57wcHL+/XARshQKerFBjAUMlSI3eCCjiVdCcXhM7iyYCdHQ8YOjg3gQcjQuXAhCSAPb+OLcmoLV44IHoYM3RsbwEzIyHdw5RNhL7n4DTLyO5z7nxMyMlKCnnBxiSLoiFLIQAHyrL/9ewMuIVEEX0JGBrj/ecmUjAyFS0gUwK6Qkcssj3wtQ3aKhnY93iqnXeHS1DzIwLuOgT0PGXgxRcsfhFKonKYiDy4NvQMZ+N4xtC8hA2emYPlZGA7F6XK4NHQRZOA3Z3jef/8UBHAalIB1aACXZoZCBv7uDF/t09Pn5VfHUihBL8Klmd6QgdGO4W2BDDTzOYD7oCQoQR+4NNIFMjDJMbwlkIFePi6/HbZASfInXBrpABmY6RjgKMjAAT4G8DmUZMfBpYl9IAPzHQP8AjJwFpw1w+EsRBW4NHA5ZGCa5c8BXvHpFyZTICN3wKWBlyADnzgGeStkYAWyjQO4FDJUgJZwKZSDxZCBO//3Rk8ykm8cwN8hYx/CpdB+kJHjHIM8EDLytnEAe0E+2A0uRd6DjHR3DLI9ZKQUfYwj+AwyNh45cD7riWLIQBEq/O+JoGmQkZ+MA2iDzZCxm+B8lIV/QEamxB4Jux8ydLFxBPdAxoowGM4n50OG3o0NYDBkqBh7GwZQDYshY3NRG87YviiEDB0WG0AWlkKG1qKvYQQnQz6YgMZwRoZgE2RoBfK8rwx6ATJWgGPhks37OdPYbLSFS7KjsA4y9hicN4ADIJ88gKoGEfRHKeSDNTgf2XAJqoqXIZ/02lYAFbEW8slSnI9cuHKqgFPwT3T2RPAK5KMRGAYXhyq4EHMgn4zb0f0BroN8Nh+PYTfkwG1HHjridiyDIHznCaAhNkA+m4br0RpuByohH/dgNeSzy3YUQCUsgFJkHcbgK7yAZ/ED5qAY2o6DPRFcDaXQOvwDr+AFvIZ3MRyFUIpsQv2d3SPoNChgZqJCTAAVMAOCAESuhdtZANmYAAXMtZ6PAgdCACKTkFfW+wTuDwXMRjT2RPAmhExXivzy3in0ZyhgXof3pPAsKMO9AlfeALpiIxQwB3giGIBCKEOtQr147xZ+KEqhAFmG+p4IroMy1JmJPi/gBihgPvMEkI2foQzzUrIeGfM2FDBneiJogpVQhvgIOckKoBKGQwGyEW3hPUJWAIXcj6iQ7KeGNcYiKED+jjxPBMOwFgqpf6Ka1XMD22MqFCAfI9cTQQ8shUJmEupYPzm0Jr6BAuRDeCNoi9lQSExFE7+eHZyNB6EAeR85nggaYTwUcM+jSiqeHn4KNkMB8S68EdTCt1AArcbhfj893BvBQCyEAuKl7ZwmOhaLoYD4BU3hUhaA50kjN2I9lMY+QKud3GXkURRDaaoQ1yEbLtUBeEOoi0exBUojo5BfjrOFPfF3KI0U4V30gAOsA4g/hFZ4C6VQCk3D6ciK85Tx6RgHpdB6PIQWcIBRAAYh9MLTWAj5pABvID+Jp4174hEsh3wyH1egBhxgH4BlDH1xp9Fpo834ExegpvENKQ7Ch9gMJdlsvIljkQsHhCAATwytcRk+wygsRjFURivwKa7GEFRMwT0Ja2EPXIxn8QdWQ2X0b/yFB3AYGsDZMAjAIIpsNEIfHISzcQlOxH7oh9aokeY3d26EPXEijsYh2Be7Ywj6ogsqwBkwCCCEIlEAkSiAyH8AhdS494u403MAAAAASUVORK5CYII=" alt="" width="34" height="34">ps5-rclone</strong>
@@ -72,7 +76,7 @@ output{display:block;white-space:pre-wrap}output:not(:empty){margin-top:10px}.pa
 <button data-op="rename" title="重命名" aria-label="重命名"><svg class="icon" aria-hidden="true"><use href="#i-rename"/></svg></button><button data-op="move" title="移动到对侧" aria-label="移动到对侧"><svg class="icon" aria-hidden="true"><use href="#i-move"/></svg></button><button data-op="delete" title="删除" aria-label="删除"><svg class="icon" aria-hidden="true"><use href="#i-delete"/></svg></button></div>
 <div class="columns"><span>名称</span><span>大小</span></div><div class="list"></div>
 <footer><div><span></span><small class="destination"></small></div><button class="copy" disabled></button></footer></section></template>
-<dialog id="settings"><form><h2>设置</h2><label>语言<select name="language"><option value="auto">自动</option><option value="zh">中文</option><option value="en">English</option><option value="ja">日本語</option></select></label><label>主题色<select name="theme"><option value="blue">冰蓝</option><option value="green">薄荷绿</option><option value="orange">琥珀橙</option><option value="red">绯红</option></select></label><label>显示尺寸<select name="scale"><option value="normal">标准</option><option value="tv">电视大字</option></select></label><div class="setting-info"><span>导航方式</span><strong>跟随系统</strong></div><label>监听地址<input name="address" required placeholder="0.0.0.0:7466"></label><p>监听地址在下次启动 Web UI 时生效。命令行和环境变量可覆盖此设置。</p><output role="status"></output><div class="actions"><button type="button" class="close">取消</button><button class="primary">保存</button></div></form></dialog>
+<dialog id="settings"><form><div class="settings-head"><h2>设置</h2><button type="button" class="close">关闭</button></div><label>语言<select name="language"><option value="auto">自动</option><option value="zh">中文</option><option value="en">English</option><option value="ja">日本語</option></select></label><label>主题色<select name="theme"><option value="blue">冰蓝</option><option value="green">薄荷绿</option><option value="orange">琥珀橙</option><option value="red">绯红</option></select></label><label>显示尺寸<select name="scale"><option value="normal">标准</option><option value="tv">电视大字</option></select></label><div class="setting-info"><span>导航方式</span><strong>跟随系统</strong></div><section class="network-settings"><label>监听地址<input name="address" required placeholder="0.0.0.0:7466"></label><p>监听地址在下次启动 Web UI 时生效。命令行和环境变量可覆盖此设置。</p><output role="status"></output><div class="actions"><button class="primary" disabled>保存监听地址</button></div></section></form></dialog>
 <dialog id="config"><form><h2>新增存储</h2><label>配置名称<input name="name" required pattern="[A-Za-z0-9_-]+" title="使用字母、数字、下划线或连字符"></label><label>类型<select name="type" required></select></label><label id="endpoint">服务地址<input name="url" type="url" placeholder="https://example.com/dav/" required></label><div id="ssh" hidden><label>主机<input name="host"></label><label>端口<input name="port" type="number" min="1" max="65535" value="22"></label></div><div id="account"><label>用户名<input name="user" autocomplete="off"></label><label>密码<input name="pass" type="password" autocomplete="new-password"></label></div>
 <fieldset id="drive" hidden disabled><legend>Google Drive 授权</legend>
 <p>演示已填入模拟授权结果。实际部署时，在电脑上运行下列命令完成 Google 登录，再回填结果。</p>
@@ -82,6 +86,8 @@ output{display:block;white-space:pre-wrap}output:not(:empty){margin-top:10px}.pa
 <label>授权结果 JSON<input name="token" value='{&quot;access_token&quot;:&quot;demo&quot;,&quot;refresh_token&quot;:&quot;demo&quot;}' readonly type="password"  required autocomplete="off"></label>
 </fieldset><div id="backend-step" hidden></div><output role="status"></output><div class="actions"><button type="button" class="close">取消</button><button class="primary">创建配置</button></div></form></dialog>
 <dialog id="viewer"><h2></h2><p></p><pre></pre><button class="close">关闭</button></dialog><script>const translations = {
+  "保存监听地址":["Save listen address","待受アドレスを保存"],
+  "已保存，重启后生效":["Saved. Restart to apply.","保存しました。再起動後に適用されます。"],
   "重试":["Retry","再試行"],"已重新排队":["Requeued","再登録済み"],
   "继续":["Continue","続ける"],
   "按 rclone 提示逐步配置。关闭窗口后可在本次页面中继续。":["Follow the rclone configuration steps. Reopen this dialog to continue during this session.","rclone の質問に従って設定します。このページを開いている間はダイアログを開き直して続行できます。"],
@@ -401,23 +407,24 @@ const prefs={
   getItem(key){try{return localStorage.getItem(key) ?? memoryPrefs.get(key);}catch{return memoryPrefs.get(key);}},
   setItem(key,value){memoryPrefs.set(key,value);try{localStorage.setItem(key,value);}catch{}}
 };
-const preference = prefs.getItem('ps5-language') || 'auto';
+let preference = prefs.getItem('ps5-language') || 'auto';
 const browserTag = navigator.languages?.[0] || navigator.language || '';
 const primaryLanguage = browserTag.toLowerCase().split(/[-_]/)[0];
 const automaticLanguage = ['zh','ja'].includes(primaryLanguage) ? primaryLanguage : 'en';
-const language = ['zh','en','ja'].includes(preference) ? preference : automaticLanguage;
+let language = ['zh','en','ja'].includes(preference) ? preference : automaticLanguage;
 function tr(key,...args) {
   const translated = language === 'zh' ? key : translations[key]?.[language==='ja'?1:0] ?? key;
   return translated.replace(/\{(\d+)\}/g,(_,i)=>String(args[i]));
 }
+const labels=[];
 function localize(root) {
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   while(walker.nextNode()){
     const node=walker.currentNode;
-    if(translations[node.data]) node.data=tr(node.data);
+    if(translations[node.data]) { const key=node.data; const apply=()=>node.data=tr(key); labels.push(apply); apply(); }
   }
   for(const el of root.querySelectorAll('[title],[aria-label]')){
-    for(const attr of ['title','aria-label']) if(el.hasAttribute(attr)) el.setAttribute(attr,tr(el.getAttribute(attr)));
+    for(const attr of ['title','aria-label']) if(el.hasAttribute(attr)){const key=el.getAttribute(attr); const apply=()=>el.setAttribute(attr,tr(key)); labels.push(apply); apply();}
   }
 }
 document.documentElement.lang=language;
@@ -425,7 +432,7 @@ document.documentElement.dataset.theme=prefs.getItem('ps5-theme')||'red';
 document.documentElement.dataset.scale=prefs.getItem('ps5-scale')||(/PlayStation/i.test(navigator.userAgent)?'tv':'normal');
 document.documentElement.dataset.navigation=/PlayStation/i.test(navigator.userAgent) ? 'directional' : 'native';
 localize(document);
-localize(document.querySelector('#pane').content);
+
 const $ = (root, selector) => root.querySelector(selector);
 const notice = document.querySelector('#notice');
 const panes = [];
@@ -734,6 +741,7 @@ async function manageFiles(p, other, op) {
 
 for (const [index, title] of [tr('左侧'),tr('右侧')].entries()) {
   const el = document.querySelector('#pane').content.firstElementChild.cloneNode(true);
+  localize(el);
   const p = {el, fs:local, path:localStart, items:[], selected:new Set(), sequence:0, ready:false};
   panes.push(p);
   document.querySelector('#panes').append(el);
@@ -907,30 +915,62 @@ setInterval(refreshTasks,1500);
 const settings=document.querySelector('#settings');
 const options=settings.querySelector('form');
 const controls=options.elements;
+const saveAddress=settings.querySelector('.primary');
+const status=settings.querySelector('output');
+let settingsSession=0;
+function updateSave(){
+  saveAddress.disabled=controls.address.disabled || !controls.address.value.trim() || controls.address.value.trim()===controls.address.defaultValue;
+}
+controls.address.oninput=()=>{status.textContent='';updateSave();};
+for(const key of ['theme','scale']){
+  controls[key].onchange=()=>{
+    const value=controls[key].value;
+    prefs.setItem('ps5-'+key,value);
+    document.documentElement.dataset[key]=value;
+  };
+}
+controls.language.onchange=()=>{
+  preference=controls.language.value;
+  prefs.setItem('ps5-language',preference);
+  language=preference==='auto'?automaticLanguage:preference;
+  document.documentElement.lang=language;
+  for(const apply of labels)apply();
+  panes.forEach((p,i)=>{$(p.el,'h2').textContent=tr(i?'右侧':'左侧');});
+  updateButtons();
+  refreshTasks();
+};
 document.querySelector('#settings-open').onclick=async()=>{
+  const session=++settingsSession;
   controls.scale.value=document.documentElement.dataset.scale;
   controls.language.value=preference;
   controls.theme.value=document.documentElement.dataset.theme;
   controls.address.value='';
-  const status=settings.querySelector('output');
+  controls.address.disabled=true;
+  updateSave();
   status.textContent='';
   settings.showModal();
-  try {controls.address.defaultValue=controls.address.value=(await rc('ps5/settings/get')).address;}
-  catch(error){status.textContent=message(error);}
+  try {
+    const {address}=await rc('ps5/settings/get');
+    if(session!==settingsSession)return;
+    controls.address.defaultValue=controls.address.value=address;
+    controls.address.disabled=false;
+    updateSave();
+  }catch(error){if(session===settingsSession)status.textContent=message(error);}
 };
 options.onsubmit=async event=>{
   event.preventDefault();
-  const save=settings.querySelector('.primary');
-  save.disabled=true;
+  if(saveAddress.disabled)return;
+  const session=settingsSession;
+  const address=controls.address.value.trim();
+  controls.address.disabled=true;
+  updateSave();
   try{
-    if(controls.address.value.trim()!==controls.address.defaultValue)await rc('ps5/settings/save',{address:controls.address.value.trim()});
-    prefs.setItem('ps5-scale',controls.scale.value);
-    document.documentElement.dataset.scale=controls.scale.value;
-    document.documentElement.dataset.theme=controls.theme.value;
-    settings.close();
-    if(controls.language.value!==preference) location.reload();
-  }catch(error){settings.querySelector('output').textContent=message(error);}
-  finally{save.disabled=false;}
+    await rc('ps5/settings/save',{address});
+    if(session!==settingsSession)return;
+    controls.address.defaultValue=controls.address.value=address;
+    status.textContent=tr('已保存，重启后生效');
+  }catch(error){if(session===settingsSession)status.textContent=message(error);}
+  finally{if(session===settingsSession){controls.address.disabled=false;updateSave();}}
 };
 
 // Spatial navigation is opt-in. Native keyboard editing stays with the browser.

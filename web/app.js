@@ -1,4 +1,6 @@
 const translations = {
+  "保存监听地址":["Save listen address","待受アドレスを保存"],
+  "已保存，重启后生效":["Saved. Restart to apply.","保存しました。再起動後に適用されます。"],
   "重试":["Retry","再試行"],"已重新排队":["Requeued","再登録済み"],
   "继续":["Continue","続ける"],
   "按 rclone 提示逐步配置。关闭窗口后可在本次页面中继续。":["Follow the rclone configuration steps. Reopen this dialog to continue during this session.","rclone の質問に従って設定します。このページを開いている間はダイアログを開き直して続行できます。"],
@@ -318,23 +320,24 @@ const prefs={
   getItem(key){try{return localStorage.getItem(key) ?? memoryPrefs.get(key);}catch{return memoryPrefs.get(key);}},
   setItem(key,value){memoryPrefs.set(key,value);try{localStorage.setItem(key,value);}catch{}}
 };
-const preference = prefs.getItem('ps5-language') || 'auto';
+let preference = prefs.getItem('ps5-language') || 'auto';
 const browserTag = navigator.languages?.[0] || navigator.language || '';
 const primaryLanguage = browserTag.toLowerCase().split(/[-_]/)[0];
 const automaticLanguage = ['zh','ja'].includes(primaryLanguage) ? primaryLanguage : 'en';
-const language = ['zh','en','ja'].includes(preference) ? preference : automaticLanguage;
+let language = ['zh','en','ja'].includes(preference) ? preference : automaticLanguage;
 function tr(key,...args) {
   const translated = language === 'zh' ? key : translations[key]?.[language==='ja'?1:0] ?? key;
   return translated.replace(/\{(\d+)\}/g,(_,i)=>String(args[i]));
 }
+const labels=[];
 function localize(root) {
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   while(walker.nextNode()){
     const node=walker.currentNode;
-    if(translations[node.data]) node.data=tr(node.data);
+    if(translations[node.data]) { const key=node.data; const apply=()=>node.data=tr(key); labels.push(apply); apply(); }
   }
   for(const el of root.querySelectorAll('[title],[aria-label]')){
-    for(const attr of ['title','aria-label']) if(el.hasAttribute(attr)) el.setAttribute(attr,tr(el.getAttribute(attr)));
+    for(const attr of ['title','aria-label']) if(el.hasAttribute(attr)){const key=el.getAttribute(attr); const apply=()=>el.setAttribute(attr,tr(key)); labels.push(apply); apply();}
   }
 }
 document.documentElement.lang=language;
@@ -342,7 +345,7 @@ document.documentElement.dataset.theme=prefs.getItem('ps5-theme')||'red';
 document.documentElement.dataset.scale=prefs.getItem('ps5-scale')||(/PlayStation/i.test(navigator.userAgent)?'tv':'normal');
 document.documentElement.dataset.navigation=/PlayStation/i.test(navigator.userAgent) ? 'directional' : 'native';
 localize(document);
-localize(document.querySelector('#pane').content);
+
 const $ = (root, selector) => root.querySelector(selector);
 const notice = document.querySelector('#notice');
 const panes = [];
@@ -611,6 +614,7 @@ async function manageFiles(p, other, op) {
 
 for (const [index, title] of [tr('左侧'),tr('右侧')].entries()) {
   const el = document.querySelector('#pane').content.firstElementChild.cloneNode(true);
+  localize(el);
   const p = {el, fs:local, path:localStart, items:[], selected:new Set(), sequence:0, ready:false};
   panes.push(p);
   document.querySelector('#panes').append(el);
@@ -784,30 +788,62 @@ setInterval(refreshTasks,1500);
 const settings=document.querySelector('#settings');
 const options=settings.querySelector('form');
 const controls=options.elements;
+const saveAddress=settings.querySelector('.primary');
+const status=settings.querySelector('output');
+let settingsSession=0;
+function updateSave(){
+  saveAddress.disabled=controls.address.disabled || !controls.address.value.trim() || controls.address.value.trim()===controls.address.defaultValue;
+}
+controls.address.oninput=()=>{status.textContent='';updateSave();};
+for(const key of ['theme','scale']){
+  controls[key].onchange=()=>{
+    const value=controls[key].value;
+    prefs.setItem('ps5-'+key,value);
+    document.documentElement.dataset[key]=value;
+  };
+}
+controls.language.onchange=()=>{
+  preference=controls.language.value;
+  prefs.setItem('ps5-language',preference);
+  language=preference==='auto'?automaticLanguage:preference;
+  document.documentElement.lang=language;
+  for(const apply of labels)apply();
+  panes.forEach((p,i)=>{$(p.el,'h2').textContent=tr(i?'右侧':'左侧');});
+  updateButtons();
+  refreshTasks();
+};
 document.querySelector('#settings-open').onclick=async()=>{
+  const session=++settingsSession;
   controls.scale.value=document.documentElement.dataset.scale;
   controls.language.value=preference;
   controls.theme.value=document.documentElement.dataset.theme;
   controls.address.value='';
-  const status=settings.querySelector('output');
+  controls.address.disabled=true;
+  updateSave();
   status.textContent='';
   settings.showModal();
-  try {controls.address.defaultValue=controls.address.value=(await rc('ps5/settings/get')).address;}
-  catch(error){status.textContent=message(error);}
+  try {
+    const {address}=await rc('ps5/settings/get');
+    if(session!==settingsSession)return;
+    controls.address.defaultValue=controls.address.value=address;
+    controls.address.disabled=false;
+    updateSave();
+  }catch(error){if(session===settingsSession)status.textContent=message(error);}
 };
 options.onsubmit=async event=>{
   event.preventDefault();
-  const save=settings.querySelector('.primary');
-  save.disabled=true;
+  if(saveAddress.disabled)return;
+  const session=settingsSession;
+  const address=controls.address.value.trim();
+  controls.address.disabled=true;
+  updateSave();
   try{
-    if(controls.address.value.trim()!==controls.address.defaultValue)await rc('ps5/settings/save',{address:controls.address.value.trim()});
-    prefs.setItem('ps5-scale',controls.scale.value);
-    document.documentElement.dataset.scale=controls.scale.value;
-    document.documentElement.dataset.theme=controls.theme.value;
-    settings.close();
-    if(controls.language.value!==preference) location.reload();
-  }catch(error){settings.querySelector('output').textContent=message(error);}
-  finally{save.disabled=false;}
+    await rc('ps5/settings/save',{address});
+    if(session!==settingsSession)return;
+    controls.address.defaultValue=controls.address.value=address;
+    status.textContent=tr('已保存，重启后生效');
+  }catch(error){if(session===settingsSession)status.textContent=message(error);}
+  finally{if(session===settingsSession){controls.address.disabled=false;updateSave();}}
 };
 
 // Spatial navigation is opt-in. Native keyboard editing stays with the browser.
