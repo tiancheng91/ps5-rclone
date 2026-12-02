@@ -1,4 +1,5 @@
 const translations = {
+  "名称":["Name","名前"],"大小":["Size","サイズ"],
   "十字键移动 · × 确认 · ○ 返回":["D-pad to navigate · × confirm · ○ back","方向キーで移動 · × 決定 · ○ 戻る"],
   "显示尺寸":["Display size","表示サイズ"],"标准":["Standard","標準"],"电视大字":["TV large text","テレビ用大文字"],
   "导航方式":["Navigation","ナビゲーション"],"浏览器原生":["Browser default","ブラウザー標準"],"方向键与手柄":["Arrow keys and gamepad","方向キーとゲームパッド"],
@@ -416,9 +417,13 @@ async function list(p) {
       check.setAttribute('aria-label',tr('选择')+' ' + item.Name);
       check.onchange = () => { if (check.checked) p.selected.add(item); else p.selected.delete(item); updateButtons(); };
       const open = document.createElement('button');
-      const icon = document.createElement('span');
-      icon.className = 'kind';
-      icon.textContent = item.IsDir ? '▸' : '·';
+      const ns='http://www.w3.org/2000/svg';
+      const icon=document.createElementNS(ns,'svg');
+      icon.setAttribute('class',item.IsDir?'icon folder':'icon file');
+      icon.setAttribute('aria-hidden','true');
+      const use=document.createElementNS(ns,'use');
+      use.setAttribute('href',item.IsDir?'#i-folder':'#i-file');
+      icon.append(use);
       open.append(icon,item.Name);
       open.onclick = () => { if (item.IsDir) { p.path=item.Path; list(p); } else preview(p,item); };
       const detail = document.createElement('small');
@@ -490,6 +495,7 @@ async function refreshTasks() {
       const detail=document.createElement('span');
       const percent=completed?'100%':t.Total>0?Math.floor(bar.value)+'%':'';
       detail.textContent=[percent,size(t.Bytes)+(t.Total?' / '+size(t.Total):''),t.Status==='running'?size(t.Speed)+'/s':'',t.Error].filter(Boolean).join(' · ');
+      row.dataset.status=t.Status;
       row.append(title,paths,bar,detail);
       rows.append(row);
       if(completed && lastTasks.get(t.ID)!=='done') {
