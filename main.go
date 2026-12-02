@@ -37,6 +37,8 @@ var webAssets embed.FS
 const defaultListen = "0.0.0.0:7466"
 
 var listenFile string
+var buildVersion = "dev"
+var buildCommit = "unknown"
 
 func readListen() (string, error) {
 	data, err := os.ReadFile(listenFile)
@@ -76,7 +78,7 @@ func saveListen(_ context.Context, in rc.Params) (rc.Params, error) {
 func init() {
 	rc.Add(rc.Call{Path: "ps5/settings/get", Title: "Read Web UI listen address", Fn: func(context.Context, rc.Params) (rc.Params, error) {
 		addr, err := readListen()
-		return rc.Params{"address": addr}, err
+		return rc.Params{"address": addr, "version": buildVersion, "commit": buildCommit}, err
 	}})
 	rc.Add(rc.Call{Path: "ps5/settings/save", Title: "Save Web UI listen address for next startup", Fn: saveListen})
 	rc.Add(rc.Call{Path: "ps5/preview", Title: "Preview a text file", Fn: preview})

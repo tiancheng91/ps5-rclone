@@ -1,4 +1,13 @@
 const translations = {
+  "构建版本":["Build version","ビルドバージョン"],
+  "主屏幕图标":["Home screen icon","ホーム画面アイコン"],
+  "安装或更新图标":["Install or update icon","アイコンをインストール・更新"],
+  "卸载图标":["Uninstall icon","アイコンをアンインストール"],
+  "仅 PS5 支持图标管理":["Icon management is available on PS5 only.","アイコン管理は PS5 で利用できます。"],
+  "请先加载 webview-icon.elf":["Load webview-icon.elf first.","先に webview-icon.elf を読み込んでください。"],
+  "图标已安装或更新":["Icon installed or updated.","アイコンをインストール・更新しました。"],
+  "图标已卸载":["Icon uninstalled.","アイコンをアンインストールしました。"],
+  "卸载 ps5-rclone 主屏幕图标？":["Uninstall the ps5-rclone home screen icon?","ps5-rclone のホーム画面アイコンをアンインストールしますか？"],
   "保存监听地址":["Save listen address","待受アドレスを保存"],
   "已保存，重启后生效":["Saved. Restart to apply.","保存しました。再起動後に適用されます。"],
   "重试":["Retry","再試行"],"已重新排队":["Requeued","再登録済み"],
@@ -791,6 +800,32 @@ const controls=options.elements;
 const saveAddress=settings.querySelector('.primary');
 const status=settings.querySelector('output');
 let settingsSession=0;
+let iconReady=false,iconBusy=false,iconMessage='';
+const iconOutput=settings.querySelector('#icon-settings output');
+const iconActions=[['install','图标已安装或更新'],['remove','图标已卸载']];
+function paintIcon(){
+  iconOutput.textContent=tr(iconMessage);
+  for(const [action] of iconActions)settings.querySelector('#icon-'+action).disabled=!iconReady||iconBusy;
+}
+async function checkIcon(session){
+  try{
+    const {status}=await rc('ps5/icon/status');
+    if(session!==settingsSession)return;
+    iconReady=status==='ready';
+    iconMessage=iconReady?'':status==='offline'?'请先加载 webview-icon.elf':'仅 PS5 支持图标管理';
+  }catch(error){if(session!==settingsSession)return;iconReady=false;iconMessage=message(error);}
+  paintIcon();
+}
+for(const [action,success] of iconActions){
+  settings.querySelector('#icon-'+action).onclick=async()=>{
+    if(!iconReady||iconBusy)return;
+    if(action==='remove'&&!confirm(tr('卸载 ps5-rclone 主屏幕图标？')))return;
+    iconBusy=true;paintIcon();
+    try{await rc('ps5/icon/'+action);iconMessage=success;}
+    catch(error){iconMessage=message(error);}
+    finally{iconBusy=false;paintIcon();}
+  };
+}
 function updateSave(){
   saveAddress.disabled=controls.address.disabled || !controls.address.value.trim() || controls.address.value.trim()===controls.address.defaultValue;
 }
@@ -808,6 +843,7 @@ controls.language.onchange=()=>{
   language=preference==='auto'?automaticLanguage:preference;
   document.documentElement.lang=language;
   for(const apply of labels)apply();
+  paintIcon();
   panes.forEach((p,i)=>{$(p.el,'h2').textContent=tr(i?'右侧':'左侧');});
   updateButtons();
   refreshTasks();
@@ -822,9 +858,11 @@ document.querySelector('#settings-open').onclick=async()=>{
   updateSave();
   status.textContent='';
   settings.showModal();
+  iconReady=false;iconMessage='';paintIcon();checkIcon(session);
   try {
-    const {address}=await rc('ps5/settings/get');
+    const {address,version,commit}=await rc('ps5/settings/get');
     if(session!==settingsSession)return;
+    settings.querySelector('#build-id').textContent=[version,commit].filter(Boolean).join(' · ')||'—';
     controls.address.defaultValue=controls.address.value=address;
     controls.address.disabled=false;
     updateSave();

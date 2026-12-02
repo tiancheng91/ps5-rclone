@@ -88,3 +88,11 @@ rclone authorize drive "CLIENT_ID" "CLIENT_SECRET"
 ### 电视与手柄操作
 
 设置中可选择「电视大字」（20px 正文、56px 控件）。导航方式固定跟随系统：普通浏览器使用原生导航，识别为 PlayStation 的浏览器自动使用方向键与手柄导航，默认使用电视字号。方向导航模式下，标准映射手柄的十字键移动焦点，× 确认或打开，○ 关闭弹窗或返回父目录。下拉框使用 × 进入或结束选项选择。键盘使用方向键、Tab、Enter 和 Esc；输入框和下拉框保留原生键盘编辑。浏览器需向页面开放 Gamepad API 才能读取手柄。组件参考 [UniController H5 界面规范](https://github.com/tiancheng91/ps5-unicontroller/blob/master/design.md)。
+
+### 设置页中的构建信息与图标管理
+
+设置页显示构建时的 Git 标签（无标签时为 dev）与 12 位提交号。静态演示显示 preview。
+
+PS5 图标管理使用独立的 `webview-icon.elf`。在支持的 PS5 环境加载此服务并运行主 Web UI 后，打开设置中的「主屏幕图标」，选择「安装或更新图标」，或确认「卸载图标」。本项目使用独立的本地 title ID `RCLN00001`。安装器只向系统请求注册这个 title，固定入口指向本机 7466。系统接口返回错误时，页面显示错误码。Linux 与演示页禁用这两项操作。图标服务使用仅属主可访问的 Unix socket。服务、图标及主程序的组合仍待真机验证。
+
+构建图标服务使用 ps5-payload-dev/sdk v0.50，设置 `PS5_PAYLOAD_SDK` 为解压后的 SDK 路径，运行 `./native/build-icon.sh`。生成的 `dist/webview-icon.elf` 只负责图标管理。PS5 原生 rclone 外层入口仍待完成。
