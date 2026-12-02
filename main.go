@@ -118,6 +118,13 @@ func run() error {
 	root := os.Getenv("RCLONE_PS5_DATA")
 	if root == "" {
 		root = "/data/rclone"
+		if runtime.GOOS == "linux" {
+			configDir, err := os.UserConfigDir()
+			if err != nil {
+				return err
+			}
+			root = filepath.Join(configDir, "ps5-rclone")
+		}
 	}
 	listenFile = filepath.Join(root, "listen-address")
 	queue.file = filepath.Join(root, "tasks", "history.json")

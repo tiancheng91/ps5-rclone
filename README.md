@@ -8,6 +8,19 @@
 
 应用入口最多使用 4 个 Go 调度处理器。上游在进入 Go 之前降低原生线程优先级，失败时放弃启动。本项目未移植外层启动器，因而没有实现这项保护。
 
+## Linux 本地测试
+
+GitHub Releases 提供 Linux x86-64 测试包，Actions 也会构建同名压缩包。使用普通用户解压并启动：
+
+```sh
+tar -xzf ps5-rclone-linux-amd64.tar.gz
+./ps5-rclone webui --rc-addr 127.0.0.1:5572
+```
+
+浏览器打开 http://127.0.0.1:5572 ，使用终端输出的账号密码登录。Linux 默认在 `$XDG_CONFIG_HOME/ps5-rclone`（通常是 `~/.config/ps5-rclone`）保存 rclone.conf 和任务历史。`RCLONE_PS5_DATA` 可以覆盖数据目录。新目录没有预配置的远程存储。在线静态演示中的 WebDAV 是示例数据。
+
+使用未打补丁的 Go 1.27.1 从源码构建：设置 `RCLONE_SRC` 为上游 v1.76.0 检出路径，然后运行 `./build.sh linux`。
+
 ## 启动模式
 
 | 参数 | 行为 |
