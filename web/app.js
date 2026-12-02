@@ -1,3 +1,331 @@
+const translations = {
+  "上传":["Upload","アップロード"],
+  "文件管理器 · ps5-rclone": [
+    "File manager · ps5-rclone",
+    "ファイルマネージャー · ps5-rclone"
+  ],
+  "文件管理器": [
+    "File manager",
+    "ファイルマネージャー"
+  ],
+  "在两侧选择位置，浏览文件或复制到对侧目录。": [
+    "Choose a location in each pane to browse and transfer files.",
+    "左右の場所を選んでファイルを閲覧・転送できます。"
+  ],
+  "演示使用示例文件。可双向复制或试建存储，刷新后还原。请勿输入真实凭据。": [
+    "Demo with sample files. Changes reset on refresh. Use test credentials only.",
+    "サンプルファイルで操作できます。再読み込みすると初期状態に戻ります。実際の認証情報は入力しないでください。"
+  ],
+  "＋ 新增存储": [
+    "＋ Add storage",
+    "＋ ストレージを追加"
+  ],
+  "新增存储": [
+    "Add storage",
+    "ストレージを追加"
+  ],
+  "设置": [
+    "Settings",
+    "設定"
+  ],
+  "语言": [
+    "Language",
+    "言語"
+  ],
+  "跟随浏览器": [
+    "Browser language",
+    "ブラウザーに合わせる"
+  ],
+  "主题色": [
+    "Accent colour",
+    "テーマカラー"
+  ],
+  "冰蓝": [
+    "Ice blue",
+    "アイスブルー"
+  ],
+  "薄荷绿": [
+    "Mint",
+    "ミント"
+  ],
+  "琥珀橙": [
+    "Amber",
+    "アンバー"
+  ],
+  "绯红": [
+    "Crimson",
+    "クリムゾン"
+  ],
+  "监听地址": [
+    "Listen address",
+    "待受アドレス"
+  ],
+  "监听地址在下次启动 Web UI 时生效。命令行和环境变量可覆盖此设置。": [
+    "The address applies the next time Web UI starts. CLI flags and environment variables take precedence.",
+    "待受アドレスは Web UI の次回起動時に反映されます。起動引数と環境変数が優先されます。"
+  ],
+  "保存": [
+    "Save",
+    "保存"
+  ],
+  "本地复制任务": [
+    "Local copy tasks",
+    "ローカルコピータスク"
+  ],
+  "正在读取…": [
+    "Loading…",
+    "読み込み中…"
+  ],
+  "刷新": [
+    "Refresh",
+    "更新"
+  ],
+  "存储位置": [
+    "Storage",
+    "ストレージ"
+  ],
+  "上一级": [
+    "Parent folder",
+    "上の階層"
+  ],
+  "新建目录": [
+    "New folder",
+    "フォルダーを作成"
+  ],
+  "重命名": [
+    "Rename",
+    "名前を変更"
+  ],
+  "移动到对侧": [
+    "Move across",
+    "反対側へ移動"
+  ],
+  "删除": [
+    "Delete",
+    "削除"
+  ],
+  "配置名称": [
+    "Configuration name",
+    "設定名"
+  ],
+  "使用字母、数字、下划线或连字符": [
+    "Use letters, numbers, underscores or hyphens",
+    "英数字、アンダースコア、ハイフンを使用"
+  ],
+  "类型": [
+    "Type",
+    "種類"
+  ],
+  "服务地址": [
+    "Server URL",
+    "サーバー URL"
+  ],
+  "主机": [
+    "Host",
+    "ホスト"
+  ],
+  "端口": [
+    "Port",
+    "ポート"
+  ],
+  "用户名": [
+    "Username",
+    "ユーザー名"
+  ],
+  "密码": [
+    "Password",
+    "パスワード"
+  ],
+  "Google Drive 授权": [
+    "Google Drive authorization",
+    "Google Drive 認証"
+  ],
+  "在有浏览器的电脑上使用 rclone v1.76.0 和自己的 Google 桌面应用 OAuth 凭据。将下方占位符替换为实际值，运行命令后在浏览器登录。": [
+    "On a computer with a browser, run rclone v1.76.0 with your Google desktop OAuth credentials. Replace the placeholders below and sign in.",
+    "ブラウザーのあるパソコンで rclone v1.76.0 を使います。下記の値を Google デスクトップ用 OAuth 認証情報に置き換えて実行し、ログインしてください。"
+  ],
+  "演示已填入模拟授权结果。实际部署时，在电脑上运行下列命令完成 Google 登录，再回填结果。": [
+    "Sample authorization is prefilled. On your own instance, run this command on your computer and paste the result.",
+    "デモ用の認証結果を入力済みです。実環境ではパソコンで次のコマンドを実行し、結果を貼り付けてください。"
+  ],
+  "同一应用的 Client ID": [
+    "Client ID for the same app",
+    "同じアプリのクライアント ID"
+  ],
+  "授权结果 JSON": [
+    "Authorization result (JSON)",
+    "認証結果（JSON）"
+  ],
+  "取消": [
+    "Cancel",
+    "キャンセル"
+  ],
+  "创建配置": [
+    "Create configuration",
+    "設定を作成"
+  ],
+  "关闭": [
+    "Close",
+    "閉じる"
+  ],
+  "二进制文件，无文本预览。": [
+    "Binary file. Text preview unavailable.",
+    "バイナリファイルのためテキスト表示できません。"
+  ],
+  "…仅显示前 64 KiB": [
+    "…first 64 KiB only",
+    "…先頭 64 KiB のみ"
+  ],
+  "左侧": [
+    "Left",
+    "左側"
+  ],
+  "右侧": [
+    "Right",
+    "右側"
+  ],
+  "已选 {0} 项": [
+    "{0} selected",
+    "{0} 件選択"
+  ],
+  "{0} 项": [
+    "{0} items",
+    "{0} 件"
+  ],
+  "复制到{0}": [
+    "Copy to {0}",
+    "{0}へコピー"
+  ],
+  "复制 {0} 项到{1}": [
+    "Copy {0} to {1}",
+    "{0} 件を{1}へコピー"
+  ],
+  "目标": [
+    "Destination",
+    "転送先"
+  ],
+  "选择": [
+    "Select",
+    "選択"
+  ],
+  "目录": [
+    "Folder",
+    "フォルダー"
+  ],
+  "此目录为空": [
+    "Empty folder",
+    "空のフォルダー"
+  ],
+  "读取失败": [
+    "Read failed",
+    "読み込み失敗"
+  ],
+  "请选择其他目标目录。": [
+    "Choose another destination.",
+    "別の移動先を選んでください。"
+  ],
+  "复制 {0} 项到 {1}？目标中同名文件可能被覆盖。": [
+    "Copy {0} items to {1}? Existing files may be overwritten.",
+    "{0} 件を {1} にコピーしますか？同名ファイルは上書きされる場合があります。"
+  ],
+  "已加入 {0} 个本地复制任务。": [
+    "Queued {0} copy tasks.",
+    "{0} 件のコピーを登録しました。"
+  ],
+  "排队中": [
+    "Queued",
+    "待機中"
+  ],
+  "复制中": [
+    "Copying",
+    "コピー中"
+  ],
+  "已完成": [
+    "Completed",
+    "完了"
+  ],
+  "失败": [
+    "Failed",
+    "失敗"
+  ],
+  "已中断": [
+    "Interrupted",
+    "中断"
+  ],
+  "暂无复制任务": [
+    "No copy tasks",
+    "コピータスクはありません"
+  ],
+  "任务列表读取失败": [
+    "Could not load tasks",
+    "タスクの取得に失敗"
+  ],
+  "本地文件系统": [
+    "Local filesystem",
+    "ローカルファイルシステム"
+  ],
+  "该配置名称已存在。": [
+    "That name is already in use.",
+    "この設定名は使用済みです。"
+  ],
+  "请粘贴 authorize 输出的 JSON 对象。": [
+    "Paste the JSON object returned by authorize.",
+    "authorize の JSON 出力を貼り付けてください。"
+  ],
+  "授权结果需要 access_token 和 refresh_token。": [
+    "Both access_token and refresh_token are required.",
+    "access_token と refresh_token が必要です。"
+  ],
+  "配置需要继续完成，请使用 rclone config 检查。": [
+    "Finish this configuration using rclone config.",
+    "rclone config で設定を完了してください。"
+  ],
+  "已创建存储 {0}。": [
+    "Created storage {0}.",
+    "ストレージ {0} を作成しました。"
+  ],
+  "请输入单个文件名。": [
+    "Enter a single valid name.",
+    "有効な名前を一つ入力してください。"
+  ],
+  "目标已存在": [
+    "Destination exists",
+    "同名の項目が存在します"
+  ],
+  "将 {0} 项移动到 {1}？": [
+    "Move {0} items to {1}?",
+    "{0} 件を {1} に移動しますか？"
+  ],
+  "删除以下项目及目录内容？": [
+    "Delete these items and their folder contents?",
+    "以下の項目とフォルダーの内容を削除しますか？"
+  ],
+  "已处理 {0} 项": [
+    "Processed {0} items",
+    "{0} 件処理しました"
+  ]
+};
+const preference = localStorage.getItem('ps5-language') || 'auto';
+const browserLanguages = navigator.languages?.length ? navigator.languages : [navigator.language];
+const language = preference === 'auto' ? (browserLanguages.map(value=>value.toLowerCase().split('-')[0]).find(value=>['zh','en','ja'].includes(value)) || 'en') : preference;
+function tr(key,...args) {
+  const translated = language === 'zh' ? key : translations[key]?.[language==='ja'?1:0] ?? key;
+  return translated.replace(/\{(\d+)\}/g,(_,i)=>String(args[i]));
+}
+function localize(root) {
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode()){
+    const node=walker.currentNode;
+    if(translations[node.data]) node.data=tr(node.data);
+  }
+  for(const el of root.querySelectorAll('[title],[aria-label]')){
+    for(const attr of ['title','aria-label']) if(el.hasAttribute(attr)) el.setAttribute(attr,tr(el.getAttribute(attr)));
+  }
+}
+document.documentElement.lang=language;
+document.documentElement.dataset.theme=localStorage.getItem('ps5-theme')||'blue';
+localize(document);
+localize(document.querySelector('#pane').content);
 const $ = (root, selector) => root.querySelector(selector);
 const notice = document.querySelector('#notice');
 const panes = [];
@@ -25,14 +353,14 @@ function size(bytes) {
 async function preview(p, item) {
   const dialog = document.querySelector('#viewer');
   $(dialog,'h2').textContent = item.Name;
-  $(dialog,'p').textContent = size(item.Size) + ' · ' + new Date(item.ModTime).toLocaleString();
+  $(dialog,'p').textContent = size(item.Size) + ' · ' + new Date(item.ModTime).toLocaleString(language);
   const content = $(dialog,'pre');
-  content.textContent = '正在读取…';
+  content.textContent = tr('正在读取…');
   const request = ++preview.sequence;
   dialog.showModal();
   try {
     const result = await rc('ps5/preview', {fs:p.fs, remote:item.Path});
-    if (request === preview.sequence) content.textContent = result.binary ? '二进制文件，无文本预览。' : result.text + (result.truncated ? '\n…仅显示前 64 KiB' : '');
+    if (request === preview.sequence) content.textContent = result.binary ? tr('二进制文件，无文本预览。') : result.text + (result.truncated ? '\n'+tr('…仅显示前 64 KiB') : '');
   } catch (error) { if (request === preview.sequence) content.textContent = message(error); }
 }
 preview.sequence = 0;
@@ -40,12 +368,16 @@ preview.sequence = 0;
 function updateButtons() {
   for (const p of panes) {
     const other = panes.find(x => x !== p);
-    $(p.el,'footer span').textContent = p.selected.size ? '已选 ' + p.selected.size + ' 项' : p.items.length + ' 项';
+    $(p.el,'footer span').textContent = p.selected.size ? tr('已选 {0} 项',p.selected.size) : tr('{0} 项',p.items.length);
     const count = p.selected.size;
-    const side = p === panes[0] ? '右侧' : '左侧';
-    $(p.el,'.copy').textContent = '复制' + (count ? ' ' + count + ' 项' : '') + '到' + side;
-    $(p.el,'.destination').textContent = other ? '目标  ' + other.fs + other.path : '';
-    $(p.el,'.copy').disabled = !p.selected.size || !p.ready || !other?.ready || copying;
+    const side = p === panes[0] ? tr('右侧') : tr('左侧');
+    $(p.el,'.copy').textContent = count ? tr('复制 {0} 项到{1}',count,side) : tr('复制到{0}',side);
+    $(p.el,'.destination').textContent = other ? tr('目标')+'  ' + other.fs + other.path : '';
+    for(const button of p.el.querySelectorAll('[data-op]')){
+      const op=button.dataset.op;
+      button.disabled=!p.ready || p.busy || (op==='rename' && count!==1) || (['move','delete'].includes(op) && !count) || (op==='move' && (!other?.ready || other.busy));
+    }
+    $(p.el,'.copy').disabled = p.busy || other?.busy || !p.selected.size || !p.ready || !other?.ready || copying;
   }
 }
 
@@ -55,21 +387,21 @@ async function list(p) {
   p.selected.clear();
   p.items = [];
   const area = $(p.el,'.list');
-  area.textContent = '正在读取…';
+  area.textContent = tr('正在读取…');
   $(p.el,'code').textContent = p.fs + p.path;
   $(p.el,'.up').disabled = !p.path;
   updateButtons();
   try {
     const {list:items} = await rc('operations/list', {fs:p.fs, remote:p.path});
     if (seq !== p.sequence) return;
-    p.items = (items || []).sort((a,b) => Number(b.IsDir)-Number(a.IsDir) || a.Name.localeCompare(b.Name));
+    p.items = (items || []).sort((a,b) => Number(b.IsDir)-Number(a.IsDir) || a.Name.localeCompare(b.Name,language));
     area.replaceChildren();
     for (const item of p.items) {
       const row = document.createElement('div');
       row.className = 'row';
       const check = document.createElement('input');
       check.type = 'checkbox';
-      check.setAttribute('aria-label','选择 ' + item.Name);
+      check.setAttribute('aria-label',tr('选择')+' ' + item.Name);
       check.onchange = () => { if (check.checked) p.selected.add(item); else p.selected.delete(item); updateButtons(); };
       const open = document.createElement('button');
       const icon = document.createElement('span');
@@ -78,13 +410,13 @@ async function list(p) {
       open.append(icon,item.Name);
       open.onclick = () => { if (item.IsDir) { p.path=item.Path; list(p); } else preview(p,item); };
       const detail = document.createElement('small');
-      detail.textContent = item.IsDir ? '目录' : size(item.Size);
+      detail.textContent = item.IsDir ? tr('目录') : size(item.Size);
       row.append(check,open,detail);
       area.append(row);
     }
-    if (!p.items.length) area.textContent = '此目录为空';
+    if (!p.items.length) area.textContent = tr('此目录为空');
     p.ready = true;
-  } catch (error) { if (seq === p.sequence) area.textContent = '读取失败：' + message(error); }
+  } catch (error) { if (seq === p.sequence) area.textContent = tr('读取失败')+': ' + message(error); }
   updateButtons();
 }
 
@@ -97,21 +429,21 @@ async function copy(p, dst) {
   if (source === target.fs && items.some(item => {
     const dest = join(target.path,item.Name);
     return dest === item.Path || (item.IsDir && dest.startsWith(item.Path + '/'));
-  })) { notice.textContent='请选择其他目标目录。'; return; }
-  if (!confirm('复制 ' + items.length + ' 项到 ' + fsPath(target.fs,target.path) + '？目标中同名文件可能被覆盖。')) return;
+  })) { notice.textContent=tr('请选择其他目标目录。'); return; }
+  if (!confirm(tr('复制 {0} 项到 {1}？目标中同名文件可能被覆盖。',items.length,fsPath(target.fs,target.path)))) return;
   copying=true;
   updateButtons();
   try {
     await rc('ps5/tasks/add',{srcFs:source,dstFs:target.fs,targetDir:target.path,
       items:items.map(item=>({Path:item.Path,Dir:item.IsDir}))});
-    notice.textContent='已加入 '+items.length+' 个本地复制任务。';
+    notice.textContent=tr('已加入 {0} 个本地复制任务。',items.length);
     await list(p);
     await refreshTasks();
   } catch(error) { notice.textContent=message(error); }
   finally { copying=false; updateButtons(); }
 }
 
-const statuses={queued:'排队中',running:'复制中',done:'已完成',failed:'失败',interrupted:'已中断'};
+const statuses={queued:tr('排队中'),running:tr('复制中'),done:tr('已完成'),failed:tr('失败'),interrupted:tr('已中断')};
 let lastTasks=new Map();
 let readingTasks=false;
 async function refreshTasks() {
@@ -145,15 +477,86 @@ async function refreshTasks() {
       }
     }
     area.replaceChildren(rows);
-    if(!tasks.length) area.textContent='暂无复制任务';
+    if(!tasks.length) area.textContent=tr('暂无复制任务');
     lastTasks=new Map(tasks.map(t=>[t.ID,t.Status]));
     for(const pane of changed) await list(pane);
     document.querySelector('#task-error').textContent='';
-  } catch(error) { document.querySelector('#task-error').textContent='任务列表读取失败：'+message(error); }
+  } catch(error) { document.querySelector('#task-error').textContent=tr('任务列表读取失败')+': '+message(error); }
   finally { readingTasks=false; }
 }
 
-for (const [index, title] of ['左侧','右侧'].entries()) {
+async function uploadTo(fs,remote,file) {
+  const form=new FormData();
+  form.append('file',file,file.name);
+  const response=await fetch('/operations/uploadfile?'+new URLSearchParams({fs,remote}),{method:'POST',body:form});
+  if(!response.ok)throw Error((await response.json()).error || response.statusText);
+}
+async function uploadSelection(p,input){
+  const files=Array.from(input.files);
+  input.value='';
+  if(!files.length)return;
+  const {fs,path}=p;
+  p.busy=true;
+  updateButtons();
+  let done=0;
+  try {
+    for(const file of files){
+      const existing=await rc('operations/stat',{fs,remote:join(path,file.name)});
+      if(existing.item)throw Error(tr('目标已存在')+': '+file.name);
+      await uploadTo(fs,path,file);
+      done++;
+    }
+    notice.textContent=tr('已处理 {0} 项',done);
+  }catch(error){notice.textContent=tr('已处理 {0} 项',done)+' · '+message(error);}
+  finally{p.busy=false;await list(p);}
+}
+
+async function manageFiles(p, other, op) {
+  const source={fs:p.fs,path:p.path};
+  const target=op==='move'?{fs:other.fs,path:other.path}:source;
+  const items=[...p.selected];
+  if(op==='upload'){p.el.querySelector('.upload-input').click();return;}
+  let name='';
+  if(op==='mkdir' || op==='rename'){
+    const input=prompt(tr(op==='mkdir'?'新建目录':'重命名'),op==='rename'?items[0].Name:'');
+    if(input===null)return;
+    name=input.trim();
+    if(!name || name==='.' || name==='..' || /[\/\\\x00]/.test(name)){notice.textContent=tr('请输入单个文件名。');return;}
+    if(op==='rename' && name===items[0].Name)return;
+  }
+  if(op==='delete' && !confirm(tr('删除以下项目及目录内容？')+'\n'+items.map(i=>i.Name).join('\n')))return;
+  if(op==='move' && !confirm(tr('将 {0} 项移动到 {1}？',items.length,target.fs+target.path)))return;
+  p.busy=true;
+  if(op==='move')other.busy=true;
+  updateButtons();
+  let processed=0;
+  try {
+    if(op==='mkdir'){
+      await rc('operations/mkdir',{fs:source.fs,remote:join(source.path,name)});
+      processed++;
+    } else for(const item of items){
+      if(op==='delete'){
+        await rc(item.IsDir?'operations/purge':'operations/deletefile',{fs:source.fs,remote:item.Path});
+      } else {
+        const dest=join(target.path,name || item.Name);
+        if(source.fs===target.fs && (dest===item.Path || item.IsDir && dest.startsWith(item.Path+'/')))throw Error(tr('请选择其他目标目录。'));
+        const existing=await rc('operations/stat',{fs:target.fs,remote:dest});
+        if(existing.item)throw Error(tr('目标已存在')+': '+dest);
+        if(item.IsDir){
+          await rc('sync/move',{srcFs:source.fs+item.Path,dstFs:target.fs+dest,createEmptySrcDirs:true,deleteEmptySrcDirs:true});
+          // Some backends retain the empty source root after a recursive move.
+          const remaining=await rc('operations/stat',{fs:source.fs,remote:item.Path});
+          if(remaining.item)await rc('operations/rmdir',{fs:source.fs,remote:item.Path});
+        } else await rc('operations/movefile',{srcFs:source.fs,srcRemote:item.Path,dstFs:target.fs,dstRemote:dest});
+      }
+      processed++;
+    }
+    notice.textContent=tr('已处理 {0} 项',processed);
+  } catch(error){notice.textContent=tr('已处理 {0} 项',processed)+' · '+message(error);}
+  finally {p.busy=false;if(op==='move')other.busy=false;await Promise.all(panes.map(list));}
+}
+
+for (const [index, title] of [tr('左侧'),tr('右侧')].entries()) {
   const el = document.querySelector('#pane').content.firstElementChild.cloneNode(true);
   const p = {el, fs:local, path:localStart, items:[], selected:new Set(), sequence:0, ready:false};
   panes.push(p);
@@ -163,6 +566,9 @@ for (const [index, title] of ['左侧','右侧'].entries()) {
   el.addEventListener('focusin',activate);
   el.addEventListener('pointerdown',activate);
   if (!index) activate();
+  const upload=el.querySelector('.upload-input');
+  upload.onchange=()=>uploadSelection(p,upload);
+  for(const button of el.querySelectorAll('[data-op]')) button.onclick=()=>manageFiles(p,panes[1-index],button.dataset.op);
   $(el,'.copy').onclick=()=>copy(p,panes[1-index]);
   $(el,'.refresh').onclick=()=>list(p);
   $(el,'.up').onclick=()=>{ p.path=p.path.split('/').slice(0,-1).join('/'); list(p); };
@@ -178,7 +584,7 @@ async function storage(initial=false) {
   const {remotes} = await rc('config/listremotes');
   for (const [i,p] of panes.entries()) {
     const select=$(p.el,'.storage');
-    select.replaceChildren(new Option('本地文件系统',local), ...(remotes||[]).map(name=>new Option(name,name+':')));
+    select.replaceChildren(new Option(tr('本地文件系统'),local), ...(remotes||[]).map(name=>new Option(name,name+':')));
     if (initial && i===1 && remotes?.length) {p.fs=remotes[0]+':';p.path='';}
     select.value=p.fs;
   }
@@ -210,13 +616,13 @@ form.onsubmit=async event=>{
   try {
     const name=fields.namedItem('name').value.trim();
     const {remotes}=await rc('config/listremotes');
-    if ((remotes||[]).some(x=>x.toLowerCase()===name.toLowerCase())) throw Error('该配置名称已存在。');
+    if ((remotes||[]).some(x=>x.toLowerCase()===name.toLowerCase())) throw Error(tr('该配置名称已存在。'));
     const type=fields.type.value;
     let parameters;
     if (type === 'drive') {
       let token;
-      try { token=JSON.parse(fields.token.value.trim()); } catch { throw Error('请粘贴 authorize 输出的 JSON 对象。'); }
-      if (!token?.access_token || !token.refresh_token) throw Error('授权结果需要 access_token 和 refresh_token。');
+      try { token=JSON.parse(fields.token.value.trim()); } catch { throw Error(tr('请粘贴 authorize 输出的 JSON 对象。')); }
+      if (!token?.access_token || !token.refresh_token) throw Error(tr('授权结果需要 access_token 和 refresh_token。'));
       parameters={client_id:fields.clientID.value.trim(),client_secret:fields.secret.value.trim(),token:JSON.stringify(token),
         config_refresh_token:false,config_change_team_drive:false};
     } else {
@@ -225,10 +631,10 @@ form.onsubmit=async event=>{
     parameters.pass=fields.pass.value;
     }
     const result = await rc('config/create',{name,type,parameters,opt:{obscure:true,nonInteractive:true}});
-    if (result.State || result.Error) throw Error('配置需要继续完成，请使用 rclone config 检查。');
+    if (result.State || result.Error) throw Error(tr('配置需要继续完成，请使用 rclone config 检查。'));
     dialog.close();
     await storage();
-    notice.textContent='已创建存储 '+name+'，可从任一侧的存储列表中选择。';
+    notice.textContent=tr('已创建存储 {0}。',name);
   } catch(error) { (dialog.open?$(form,'output'):notice).textContent=message(error); }
   finally {submit.disabled=false;}
 };
@@ -236,3 +642,31 @@ storage(true).catch(error=>{notice.textContent=message(error);}).finally(()=>pan
 
 refreshTasks();
 setInterval(refreshTasks,1500);
+
+const settings=document.querySelector('#settings');
+const options=settings.querySelector('form');
+const controls=options.elements;
+document.querySelector('#settings-open').onclick=async()=>{
+  controls.language.value=preference;
+  controls.theme.value=document.documentElement.dataset.theme;
+  controls.address.value='';
+  const status=settings.querySelector('output');
+  status.textContent='';
+  settings.showModal();
+  try {controls.address.value=(await rc('ps5/settings/get')).address;}
+  catch(error){status.textContent=message(error);}
+};
+options.onsubmit=async event=>{
+  event.preventDefault();
+  const save=settings.querySelector('.primary');
+  save.disabled=true;
+  try{
+    await rc('ps5/settings/save',{address:controls.address.value.trim()});
+    localStorage.setItem('ps5-theme',controls.theme.value);
+    localStorage.setItem('ps5-language',controls.language.value);
+    document.documentElement.dataset.theme=controls.theme.value;
+    settings.close();
+    if(controls.language.value!==preference) location.reload();
+  }catch(error){settings.querySelector('output').textContent=message(error);}
+  finally{save.disabled=false;}
+};

@@ -7,9 +7,12 @@ import (
 	"embed"
 	"fmt"
 	"io"
+	"net"
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
+	"strings"
 	"unicode/utf8"
 
 	_ "github.com/rclone/rclone/backend/drive"
@@ -31,7 +34,51 @@ import (
 //go:embed web/*
 var webAssets embed.FS
 
+const defaultListen = "0.0.0.0:5572"
+
+var listenFile string
+
+func readListen() (string, error) {
+	data, err := os.ReadFile(listenFile)
+	if os.IsNotExist(err) {
+		return defaultListen, nil
+	}
+	return strings.TrimSpace(string(data)), err
+}
+
+func saveListen(_ context.Context, in rc.Params) (rc.Params, error) {
+	addr, err := in.GetString("address")
+	if err != nil {
+		return nil, err
+	}
+	addr = strings.TrimSpace(addr)
+	host, port, err := net.SplitHostPort(addr)
+	n, numErr := strconv.Atoi(port)
+	if err != nil || net.ParseIP(host) == nil || numErr != nil || n < 1 || n > 65535 {
+		return nil, fmt.Errorf("expected IP:port or [IPv6]:port (1–65535)")
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(listenFile), ".listen-*")
+	if err != nil {
+		return nil, err
+	}
+	defer os.Remove(tmp.Name())
+	_, err = tmp.WriteString(addr + "\n")
+	closeErr := tmp.Close()
+	if err != nil {
+		return nil, err
+	}
+	if closeErr != nil {
+		return nil, closeErr
+	}
+	return nil, os.Rename(tmp.Name(), listenFile)
+}
+
 func init() {
+	rc.Add(rc.Call{Path: "ps5/settings/get", Title: "Read Web UI listen address", Fn: func(context.Context, rc.Params) (rc.Params, error) {
+		addr, err := readListen()
+		return rc.Params{"address": addr}, err
+	}})
+	rc.Add(rc.Call{Path: "ps5/settings/save", Title: "Save Web UI listen address for next startup", Fn: saveListen})
 	rc.Add(rc.Call{Path: "ps5/preview", Title: "Preview a text file", Fn: preview})
 }
 
@@ -75,6 +122,7 @@ func run() error {
 	if root == "" {
 		root = "/data/rclone"
 	}
+	listenFile = filepath.Join(root, "listen-address")
 	queue.file = filepath.Join(root, "tasks", "history.json")
 	for _, path := range []string{root, root + "/cache", root + "/tmp"} {
 		if err := os.MkdirAll(path, 0700); err != nil {
@@ -87,6 +135,20 @@ func run() error {
 	if len(extra) == 0 || extra[0] == "webui" {
 		if len(extra) > 0 {
 			extra = extra[1:]
+		}
+		explicitAddr := os.Getenv("RCLONE_RC_ADDR") != ""
+		for _, arg := range extra {
+			if arg == "--rc-addr" || strings.HasPrefix(arg, "--rc-addr=") {
+				explicitAddr = true
+				break
+			}
+		}
+		if !explicitAddr {
+			addr, err := readListen()
+			if err != nil {
+				return err
+			}
+			args = append(args, "--rc-addr", addr)
 		}
 		dir, err := os.MkdirTemp(filepath.Join(root, "tmp"), "webui-")
 		if err != nil {
