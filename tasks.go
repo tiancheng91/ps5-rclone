@@ -6,12 +6,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/rclone/rclone/fs"
+	"github.com/rclone/rclone/fs/fserrors"
 	"os"
 	"path"
 	"path/filepath"
 	"strings"
 	"sync"
 	"syscall"
+	"time"
 
 	"github.com/rclone/rclone/fs/accounting"
 	"github.com/rclone/rclone/fs/fspath"
@@ -211,6 +214,32 @@ func taskList(ctx context.Context, _ rc.Params) (rc.Params, error) {
 	return rc.Params{"tasks": out}, nil
 }
 
+// RC copy calls perform low-level retries internally. Use the configured
+// high-level retry budget here, with accounting scoped to this queue item.
+func runCopy(ctx context.Context, method string, params rc.Params) error {
+	stats := accounting.Stats(ctx)
+	cfg := fs.GetConfig(ctx)
+	for attempt := 1; ; attempt++ {
+		_, err := rc.Calls.Get(method).Fn(ctx, params)
+		if err == nil {
+			err = stats.GetLastError()
+		}
+		if err == nil || attempt >= cfg.Retries || errors.Is(err, fs.ErrorObjectNotFound) || errors.Is(err, fs.ErrorDirNotFound) {
+			return err
+		}
+		stats.Error(err)
+		if stats.HadFatalError() || fserrors.IsFatalError(err) || fserrors.IsNoRetryError(err) || !stats.HadRetryError() {
+			return err
+		}
+		delay := max(time.Duration(cfg.RetriesInterval), time.Until(stats.RetryAfter()))
+		fs.Logf(nil, "Copy attempt %d/%d failed; retrying: %v", attempt, cfg.Retries, err)
+		if delay > 0 {
+			time.Sleep(delay)
+		}
+		stats.ResetErrors()
+	}
+}
+
 func (q *taskQueue) run() {
 	q.Lock()
 	defer func() { q.working = false; q.Unlock() }()
@@ -235,7 +264,7 @@ func (q *taskQueue) run() {
 			method = "sync/copy"
 			params = rc.Params{"srcFs": fspath.JoinRootPath(t.Source, t.Item.Path), "dstFs": fspath.JoinRootPath(t.Destination, target), "createEmptySrcDirs": true}
 		}
-		_, err := rc.Calls.Get(method).Fn(ctx, params)
+		err := runCopy(ctx, method, params)
 		t.progress(ctx)
 		t.Speed = 0
 		t.Status = "done"
