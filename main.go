@@ -219,6 +219,7 @@ func run() error {
 		if user == "" {
 			user = "admin"
 		}
+		rc.Add(rc.Call{Path: "ps5/config/text", Title: "Read or replace rclone.conf", Fn: configText})
 		args = append(args, "rcd", "--rc-files", dir, "--rc-user", user)
 		// Command-line credentials override environment defaults. Resolve them
 		// after Cobra has parsed both forms of --rc-user and --rc-pass.

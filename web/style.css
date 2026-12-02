@@ -560,3 +560,15 @@ output:not(:empty) {
 .network-settings .actions {
   justify-content: flex-start;
 }
+#remote-list {
+  display: grid;
+  gap: 0.5rem;
+}
+#storage-manager textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.75rem;
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.5 monospace;
+}

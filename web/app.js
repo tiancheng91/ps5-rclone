@@ -1,3 +1,4 @@
+import { initStorageManager } from "./storage-manager.js";
 import { tr, localize, language } from "./i18n.js";
 import { initSettings } from "./settings.js";
 import "./navigation.js";
@@ -519,6 +520,10 @@ async function storage(initial = false) {
       p.fs = remotes[0] + ":";
       p.path = "";
     }
+    if (p.fs !== local && !(remotes || []).includes(p.fs.slice(0, -1))) {
+      p.fs = local;
+      p.path = localStart;
+    }
     select.value = p.fs;
   }
 }
@@ -753,4 +758,9 @@ initSettings(rc, message, () => {
   });
   updateButtons();
   refreshTasks();
+});
+
+initStorageManager(rc, async () => {
+  await storage();
+  await Promise.all(panes.map(list));
 });

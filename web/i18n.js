@@ -1,4 +1,15 @@
 const translations = {
+  管理存储: ["Manage storage", "ストレージ管理"],
+  可视化: ["Visual editor", "フォーム"],
+  保存配置: ["Save configuration", "設定を保存"],
+  "粘贴完整配置，或在末尾追加存储。配置可能包含密码和令牌。": [
+    "Paste a whole configuration or append storage sections. It may contain passwords and tokens.",
+    "設定を貼り付けるか、末尾にストレージを追加してください。パスワードやトークンが含まれる場合があります。",
+  ],
+  "替换整个配置？新增：{0}；移除：{1}": [
+    "Replace the entire configuration? Added: {0}. Removed: {1}.",
+    "設定全体を置き換えますか？ 追加：{0}、削除：{1}",
+  ],
   构建版本: ["Build version", "ビルドバージョン"],
   主屏幕图标: ["Home screen icon", "ホーム画面アイコン"],
   安装或更新图标: ["Install or update icon", "アイコンをインストール・更新"],

@@ -10,7 +10,7 @@ test "$(git rev-parse HEAD)" = e982ff36668f5130d94b4f70409babb3d964df42
 mkdir -p "$root/dist"
 if [[ ${1:-ps5} == linux ]]; then
   GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="$link_flags" \
-    -o "$root/dist/ps5-rclone" "$root/main.go" "$root/tasks.go" "$root/icon.go" "$root/icon_linux.go"
+    -o "$root/dist/ps5-rclone" "$root/main.go" "$root/tasks.go" "$root/icon.go" "$root/configtext.go" "$root/icon_linux.go"
   tar -czf "$root/dist/ps5-rclone-linux-amd64.tar.gz" -C "$root/dist" ps5-rclone -C "$root" LICENSE licenses
   exit 0
 fi
@@ -27,7 +27,7 @@ sed '/ph_dyn    PT_DYNAMIC;/a\    ph_tls PT_TLS FLAGS(4);' "$PS5_PAYLOAD_SDK/lds
 for target in probe rclone; do
   files=("$root/probe.go")
   if [[ $target == rclone ]]; then
-    files=("$root/main.go" "$root/tasks.go" "$root/icon.go" "$root/icon_ps5.go")
+    files=("$root/main.go" "$root/tasks.go" "$root/icon.go" "$root/configtext.go" "$root/icon_ps5.go")
   fi
   "$PATCHED_GO" build -trimpath -tags netgo,osusergo -buildmode=pie \
     -ldflags="$link_flags -linkmode=external -extld=$root/native/ps5-link.sh" -o "$root/dist/$target.elf" "${files[@]}"

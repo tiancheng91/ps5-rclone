@@ -75,6 +75,7 @@
         <h1 class="sr-only">文件管理器</h1>
         <p>在两侧选择位置，浏览文件或复制到对侧目录。</p>
       </div>
+      <button id="manage-storage">管理存储</button>
       <button id="add">
         <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg
         >新增存储
@@ -196,6 +197,26 @@
         <span>构建版本</span><code id="build-id">…</code>
       </div>
     </form>
+  </dialog>
+  <dialog id="storage-manager">
+    <h2>管理存储</h2>
+    <div class="actions">
+      <button id="visual-mode">可视化</button
+      ><button id="code-mode">rclone.conf</button>
+    </div>
+    <section id="remote-list"></section>
+    <section id="code-panel" hidden>
+      <p>粘贴完整配置，或在末尾追加存储。配置可能包含密码和令牌。</p>
+      <textarea
+        aria-label="rclone.conf"
+        rows="14"
+        autocomplete="off"
+        spellcheck="false"
+      ></textarea
+      ><button id="save-code">保存配置</button>
+    </section>
+    <output role="status"></output>
+    <div class="actions"><button class="close">关闭</button></div>
   </dialog>
   <dialog id="config">
     <form>
