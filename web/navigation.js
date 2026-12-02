@@ -96,7 +96,9 @@ function readPad(time) {
       const edge = (i) => pressed[i] && !held[i];
       const el = document.activeElement;
       if (editSelect !== el) editSelect = null;
-      if (edge(1)) {
+      if (edge(3) && !document.querySelector("dialog[open]")) {
+        el.dispatchEvent(new Event("fileactions", { bubbles: true }));
+      } else if (edge(1)) {
         if (editSelect) editSelect = null;
         else if (document.querySelector("dialog[open]"))
           document.querySelector("dialog[open]").close();

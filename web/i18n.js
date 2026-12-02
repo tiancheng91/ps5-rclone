@@ -1,4 +1,10 @@
 const translations = {
+  更多操作: ["More actions", "その他の操作"],
+  确定: ["Confirm", "確定"],
+  "十字键移动 · △ 文件操作 · × 确认 · ○ 返回": [
+    "D-pad · △ file actions · × select · ○ back",
+    "方向キーで移動 · △ 操作 · × 決定 · ○ 戻る",
+  ],
   传输任务: ["Transfers", "転送タスク"],
   下载: ["Download", "ダウンロード"],
   移动: ["Move", "移動"],

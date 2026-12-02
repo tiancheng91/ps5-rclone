@@ -693,3 +693,40 @@ dialog .actions,
   border-color: var(--accent);
   color: var(--text);
 }
+
+.transfer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+#file-menu {
+  max-width: 22rem;
+}
+#file-menu h2,
+#file-question label span {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#file-menu button {
+  width: 100%;
+  margin-top: 0.4rem;
+  justify-content: flex-start;
+}
+#file-menu [data-action="delete"] {
+  color: #ffabab;
+}
+#file-menu [data-action="copy"] .icon {
+  color: #75baff;
+}
+#file-menu [data-action="rename"] .icon {
+  color: #cda8ff;
+}
+#file-menu [data-action="move"] .icon {
+  color: #87d9c5;
+}
+#file-menu .close {
+  justify-content: center;
+}
+#storage-manager .storage-add {
+  margin-top: 0.8rem;
+}

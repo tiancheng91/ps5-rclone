@@ -44,6 +44,7 @@ export function initStorageManager(rc, refresh) {
   function selectMode(codeMode) {
     list.hidden = codeMode;
     panel.hidden = !codeMode;
+    dialog.querySelector("#add").hidden = codeMode;
     dialog
       .querySelector("#visual-mode")
       .setAttribute("aria-pressed", String(!codeMode));
@@ -114,12 +115,6 @@ export function initStorageManager(rc, refresh) {
         }),
       );
     }
-    const add = button(tr("新增存储"), () => {
-      dialog.close();
-      document.querySelector("#add").click();
-    });
-    add.className = "storage-add";
-    list.append(add);
   }
   async function code() {
     clear();

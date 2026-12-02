@@ -37,10 +37,14 @@
       <path d="M4 20l4-1 12-12-3-3L5 16zM14 7l3 3" />
     </symbol>
     <symbol id="i-move" viewBox="0 0 24 24">
-      <path d="M4 12h15m-5-5 5 5-5 5" />
+      <path d="M3 7h6l2-2h9v14H4v-5M2 11h12m-4-4 4 4-4 4" />
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="7" width="12" height="14" rx="2" />
+      <path d="M5 16H4V3h12v1" />
     </symbol>
     <symbol id="i-delete" viewBox="0 0 24 24">
-      <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13" />
+      <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7" />
     </symbol>
     <symbol id="i-file" viewBox="0 0 24 24">
       <path d="M6 3h8l4 4v14H6zM14 3v5h4" />
@@ -72,10 +76,6 @@
         </div>
         <div class="storage-actions">
           <button id="manage-storage">管理存储</button>
-          <button id="add">
-            <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg
-            >新增存储
-          </button>
         </div>
       </div>
       <div id="panes"></div>
@@ -89,7 +89,7 @@
       <output id="task-error" role="status"></output>
       <div id="task-list">正在读取…</div>
     </aside>
-    <small class="pad-help">十字键移动 · × 确认 · ○ 返回</small>
+    <small class="pad-help">十字键移动 · △ 文件操作 · × 确认 · ○ 返回</small>
   </main>
   <template id="pane"
     ><section>
@@ -125,27 +125,45 @@
           <svg class="icon" aria-hidden="true"><use href="#i-mkdir" /></svg
           >新建目录
         </button>
-        <button data-op="rename" title="重命名" aria-label="重命名">
-          <svg class="icon" aria-hidden="true">
-            <use href="#i-rename" />
-          </svg></button
-        ><button data-op="move" title="移动" aria-label="移动">
-          <svg class="icon" aria-hidden="true">
-            <use href="#i-move" />
-          </svg></button
-        ><button data-op="delete" title="删除" aria-label="删除">
-          <svg class="icon" aria-hidden="true">
-            <use href="#i-delete" />
-          </svg>
+        <button class="more" type="button" aria-haspopup="dialog">
+          更多操作
         </button>
       </div>
       <div class="columns"><span>名称</span><span>大小</span></div>
       <div class="list"></div>
       <footer>
         <div><span></span><small class="destination"></small></div>
-        <button class="copy" disabled></button>
+        <div class="transfer-actions">
+          <button data-op="move" disabled>移动</button
+          ><button class="copy" disabled></button>
+        </div>
       </footer></section
   ></template>
+  <dialog id="file-menu" aria-labelledby="menu-title">
+    <h2 id="menu-title"></h2>
+    <button type="button" data-action="rename">
+      <svg class="icon" aria-hidden="true"><use href="#i-rename" /></svg
+      ><span>重命名</span></button
+    ><button type="button" data-action="move">
+      <svg class="icon" aria-hidden="true"><use href="#i-move" /></svg
+      ><span>移动</span></button
+    ><button type="button" data-action="copy">
+      <svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg
+      ><span>复制</span></button
+    ><button type="button" data-action="delete">
+      <svg class="icon" aria-hidden="true"><use href="#i-delete" /></svg
+      ><span>删除</span></button
+    ><button type="button" class="close">取消</button>
+  </dialog>
+  <dialog id="file-question">
+    <form method="dialog">
+      <label><span></span><input autocomplete="off" /></label>
+      <div class="actions">
+        <button value="cancel" formnovalidate>取消</button
+        ><button class="primary" value="ok">确定</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="settings">
     <form>
       <div class="dialog-heading">
@@ -233,6 +251,7 @@
       </button>
     </div>
     <section id="remote-list"></section>
+    <button id="add" class="storage-add">新增存储</button>
     <section id="code-panel" hidden>
       <p>粘贴完整配置，或在末尾追加存储。配置可能包含密码和令牌。</p>
       <textarea

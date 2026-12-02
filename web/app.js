@@ -62,6 +62,7 @@ function updateButtons() {
       ? tr("已选 {0} 项", p.selected.size)
       : tr("{0} 项", p.items.length);
     const count = p.selected.size;
+    $(p.el, ".more").disabled = !count || !p.ready || p.busy;
     const side = p === panes[0] ? tr("右侧") : tr("左侧");
     $(p.el, ".copy").textContent = count
       ? tr("复制 {0} 项到{1}", count, side)
@@ -179,6 +180,67 @@ async function list(p) {
   updateButtons();
 }
 
+function fileQuestion(title, initial) {
+  const box = document.querySelector("#file-question"),
+    field = box.querySelector("input");
+  box.querySelector("label span").textContent = title;
+  field.hidden = initial === undefined;
+  field.value = initial ?? "";
+  box.returnValue = "cancel";
+  box.showModal();
+  if (!field.hidden) {
+    field.focus();
+    field.select();
+  } else box.querySelector('[value="cancel"]').focus();
+  return new Promise((resolve) =>
+    box.addEventListener(
+      "close",
+      () =>
+        resolve(
+          box.returnValue === "ok"
+            ? initial === undefined
+              ? true
+              : field.value
+            : null,
+        ),
+      { once: true },
+    ),
+  );
+}
+
+function openFileMenu(p, other, row) {
+  if (!p.ready || p.busy || document.querySelector("dialog[open]")) return;
+  if (row) {
+    const item = p.items.find((i) => i.Path === row.dataset.path);
+    if (!item) return;
+    if (!p.selected.has(item)) {
+      p.selected.clear();
+      p.selected.add(item);
+      for (const r of p.el.querySelectorAll(".row"))
+        r.querySelector("input").checked = r === row;
+      updateButtons();
+    }
+  }
+  if (!p.selected.size) return;
+  const menu = document.querySelector("#file-menu");
+  menu.querySelector("h2").textContent =
+    p.selected.size === 1
+      ? [...p.selected][0].Name
+      : tr("已选 {0} 项", p.selected.size);
+  for (const btn of menu.querySelectorAll("[data-action]")) {
+    const op = btn.dataset.action;
+    btn.disabled =
+      (op === "rename" && p.selected.size !== 1) ||
+      (["copy", "move"].includes(op) &&
+        !other.el.hidden &&
+        (!other.ready || other.busy));
+    btn.onclick = () => {
+      menu.close();
+      manageFiles(p, other, op);
+    };
+  }
+  menu.showModal();
+}
 let copying = false;
 const fsPath = (fs, path) => fs + path;
 async function copy(p, dst, kind = "copy") {
@@ -198,7 +260,7 @@ async function copy(p, dst, kind = "copy") {
     return;
   }
   if (
-    !confirm(
+    !(await fileQuestion(
       tr(
         kind === "move"
           ? "将 {0} 项移动到 {1}？"
@@ -206,7 +268,7 @@ async function copy(p, dst, kind = "copy") {
         items.length,
         fsPath(target.fs, target.path),
       ),
-    )
+    ))
   )
     return;
   copying = true;
@@ -393,10 +455,13 @@ async function uploadSelection(p, input) {
 
 async function manageFiles(p, other, op) {
   const source = { fs: p.fs, path: p.path };
-  if (op === "move") {
+  if (op === "move" || op === "copy") {
     let dest = other;
-    if (other.el.hidden) {
-      const path = prompt(tr("目标本地目录"), "/" + p.path);
+    if (
+      other.el.hidden ||
+      (other.fs === local && p.fs === local && other.path === p.path)
+    ) {
+      const path = await fileQuestion(tr("目标本地目录"), "/" + p.path);
       if (!path) return;
       if (!path.startsWith("/")) {
         notice.textContent = tr("请输入绝对路径");
@@ -404,7 +469,7 @@ async function manageFiles(p, other, op) {
       }
       dest = { fs: local, path: path.replace(/^\/+|\/+$/g, "") };
     }
-    return copy(p, dest, "move");
+    return copy(p, dest, op);
   }
   const target = source;
   const items = [...p.selected];
@@ -414,7 +479,7 @@ async function manageFiles(p, other, op) {
   }
   let name = "";
   if (op === "mkdir" || op === "rename") {
-    const input = prompt(
+    const input = await fileQuestion(
       tr(op === "mkdir" ? "新建目录" : "重命名"),
       op === "rename" ? items[0].Name : "",
     );
@@ -428,11 +493,11 @@ async function manageFiles(p, other, op) {
   }
   if (
     op === "delete" &&
-    !confirm(
+    !(await fileQuestion(
       tr("删除以下项目及目录内容？") +
         "\n" +
         items.map((i) => i.Name).join("\n"),
-    )
+    ))
   )
     return;
   p.busy = true;
@@ -530,7 +595,23 @@ for (const [index, title] of [tr("左侧"), tr("右侧")].entries()) {
   upload.onchange = () => uploadSelection(p, upload);
   for (const button of el.querySelectorAll("[data-op]"))
     button.onclick = () => manageFiles(p, panes[1 - index], button.dataset.op);
-  $(el, ".copy").onclick = () => copy(p, panes[1 - index]);
+  const showMenu = (row) => openFileMenu(p, panes[1 - index], row);
+  $(el, ".more").onclick = () => showMenu();
+  el.addEventListener("contextmenu", (e) => {
+    const row = e.target.closest(".row");
+    if (row) {
+      e.preventDefault();
+      showMenu(row);
+    }
+  });
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+      e.preventDefault();
+      showMenu(e.target.closest(".row"));
+    }
+  });
+  el.addEventListener("fileactions", (e) => showMenu(e.target.closest(".row")));
+  $(el, ".copy").onclick = () => manageFiles(p, panes[1 - index], "copy");
   $(el, ".refresh").onclick = () => list(p);
   $(el, ".up").onclick = () => {
     p.path = p.path.split("/").slice(0, -1).join("/");
@@ -591,6 +672,7 @@ let submitting = false;
 const step = $(form, "#backend-step");
 const submitConfig = $(form, ".primary");
 document.querySelector("#add").onclick = async () => {
+  document.querySelector("#storage-manager").close();
   dialog.showModal();
   if (catalog) return;
   submitConfig.disabled = true;
