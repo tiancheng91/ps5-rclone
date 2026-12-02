@@ -232,14 +232,37 @@
           name="name"
           required
           pattern="[A-Za-z0-9_-]+"
-          title="使用字母、数字、下划线或连字符" /></label
-      ><label
-        >搜索存储类型<input
-          type="search"
-          name="providerSearch"
-          autocomplete="off" /></label
-      ><label>类型<select name="type" size="4" required></select></label
-      ><label id="endpoint"
+          title="使用字母、数字、下划线或连字符"
+      /></label>
+      <div id="provider-picker">
+        <label for="provider-query">类型</label>
+        <div class="provider-control">
+          <input
+            id="provider-query"
+            name="providerSearch"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-controls="provider-results"
+            aria-expanded="false"
+            autocomplete="off"
+          /><button
+            type="button"
+            id="provider-toggle"
+            aria-label="搜索存储类型"
+            aria-controls="provider-results"
+          >
+            ▾
+          </button>
+        </div>
+        <input type="hidden" name="type" />
+        <div
+          id="provider-results"
+          role="listbox"
+          aria-label="类型"
+          hidden
+        ></div>
+      </div>
+      <label id="endpoint"
         >服务地址<input
           name="url"
           type="url"

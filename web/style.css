@@ -608,16 +608,48 @@ dialog .actions,
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
 }
-#config select[name="type"] {
-  display: block;
-  inline-size: 100%;
-  max-inline-size: 100%;
-  block-size: min(10rem, 32vh);
-  overflow: auto;
+
+#provider-picker {
+  margin: 14px 0;
+}
+#provider-picker label {
+  margin-bottom: 5px;
+}
+.provider-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.provider-control input {
+  border-radius: 8px 0 0 8px;
+}
+.provider-control button {
+  border-radius: 0 8px 8px 0;
+}
+#provider-results {
+  max-height: min(12rem, 32vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
   padding: 3px;
 }
-#config select[name="type"] option {
-  padding: 0.35em 0.5em;
-  white-space: normal;
-  overflow-wrap: anywhere;
+#provider-results button {
+  width: 100%;
+  justify-content: flex-start;
+  min-width: 0;
+  border: 0;
+  text-align: start;
+}
+#provider-results span,
+#provider-results strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#provider-results strong {
+  flex-shrink: 0;
+  max-width: 55%;
+}
+#provider-results span {
+  color: var(--muted);
 }

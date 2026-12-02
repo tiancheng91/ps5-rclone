@@ -554,29 +554,97 @@ document.querySelector("#add").onclick = async () => {
     submitConfig.disabled = !fields.type.value;
   }
 };
-function filterProviders(selected = fields.type.value) {
-  if (!catalog || pending) return;
-  const terms = fields.providerSearch.value.toLowerCase().trim().split(/\s+/);
-  const matches = catalog.filter((p) =>
-    terms.every((term) =>
-      (p.Name + " " + p.Description).toLowerCase().includes(term),
-    ),
-  );
-  fields.type.replaceChildren(
-    ...matches.map((p) => new Option(p.Name + " — " + p.Description, p.Name)),
-  );
-  fields.type.value = matches.some((p) => p.Name === selected)
-    ? selected
-    : matches[0]?.Name || "";
-  submitConfig.disabled = !matches.length;
+const picker = form.querySelector("#provider-picker");
+const query = fields.providerSearch;
+const results = picker.querySelector("#provider-results");
+const toggle = picker.querySelector("#provider-toggle");
+let committed = "";
+function closePicker() {
+  results.hidden = true;
+  query.setAttribute("aria-expanded", "false");
+  query.value = committed;
+  fields.type.value = committed;
+  submitConfig.disabled = !committed;
+}
+function filterProviders(selected) {
+  committed = selected;
+  closePicker();
   switchType();
 }
-fields.providerSearch.oninput = () => filterProviders();
-fields.providerSearch.onkeydown = (e) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    fields.type.focus();
+function showProviders(term = "") {
+  if (!catalog || pending || query.disabled) return;
+  const words = term.trim().toLowerCase().split(/\s+/);
+  const matches = catalog.filter((p) =>
+    words.every((w) =>
+      (p.Name + " " + p.Description).toLowerCase().includes(w),
+    ),
+  );
+  results.replaceChildren();
+  for (const p of matches) {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.setAttribute("role", "option");
+    row.setAttribute("aria-selected", String(p.Name === committed));
+    const label = document.createElement("strong");
+    label.textContent = p.Name;
+    const detail = document.createElement("span");
+    detail.textContent = p.Description;
+    row.append(label, detail);
+    row.onclick = () => {
+      filterProviders(p.Name);
+      query.focus();
+    };
+    results.append(row);
   }
+  if (!matches.length) results.textContent = tr("没有匹配的类型");
+  results.hidden = false;
+  query.setAttribute("aria-expanded", "true");
+  results.scrollTop = 0;
+}
+query.onclick = () => {
+  if (results.hidden) {
+    showProviders();
+    query.select();
+  }
+};
+toggle.onclick = () => {
+  if (results.hidden) {
+    query.focus();
+    query.select();
+    showProviders();
+  } else closePicker();
+};
+query.oninput = () => {
+  showProviders(query.value);
+  submitConfig.disabled = true;
+};
+picker.onfocusout = (e) => {
+  if (!picker.contains(e.relatedTarget) && !results.hidden) closePicker();
+};
+picker.onkeydown = (e) => {
+  if (e.isComposing) return;
+  if (e.key === "Escape" && !results.hidden) {
+    e.preventDefault();
+    e.stopPropagation();
+    closePicker();
+    query.focus();
+    return;
+  }
+  if (e.target === query && e.key === "Enter") {
+    e.preventDefault();
+    if (results.hidden) showProviders();
+    else results.querySelector("button")?.click();
+    return;
+  }
+  if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (results.hidden) showProviders();
+  const rows = [...results.querySelectorAll("button")];
+  const i = rows.indexOf(document.activeElement);
+  rows[
+    Math.max(0, Math.min(rows.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))
+  ]?.focus();
 };
 function switchType() {
   const type = fields.type.value;
@@ -602,6 +670,7 @@ function switchType() {
 }
 function askBackend(result) {
   pending = result;
+  toggle.disabled = true;
   fields.providerSearch.disabled =
     fields.type.disabled =
     fields.namedItem("name").readOnly =
@@ -661,6 +730,7 @@ dialog.addEventListener("cancel", (event) => {
 dialog.onclose = () => {
   if (pending) return;
   form.reset();
+  toggle.disabled = false;
   if (catalog) filterProviders("webdav");
   fields.providerSearch.disabled =
     fields.type.disabled =
