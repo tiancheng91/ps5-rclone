@@ -15,10 +15,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	_ "github.com/rclone/rclone/backend/drive"
-	_ "github.com/rclone/rclone/backend/local"
-	_ "github.com/rclone/rclone/backend/sftp"
-	_ "github.com/rclone/rclone/backend/webdav"
+	_ "github.com/rclone/rclone/backend/all"
 	"github.com/rclone/rclone/cmd"
 	_ "github.com/rclone/rclone/cmd/config"
 	_ "github.com/rclone/rclone/cmd/copy"

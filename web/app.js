@@ -1,4 +1,6 @@
 const translations = {
+  "继续":["Continue","続ける"],
+  "按 rclone 提示逐步配置。关闭窗口后可在本次页面中继续。":["Follow the rclone configuration steps. Reopen this dialog to continue during this session.","rclone の質問に従って設定します。このページを開いている間はダイアログを開き直して続行できます。"],
   "跟随系统":["System default","システムに従う"],
   "名称":["Name","名前"],"大小":["Size","サイズ"],
   "十字键移动 · × 确认 · ○ 返回":["D-pad to navigate · × confirm · ○ back","方向キーで移動 · × 決定 · ○ 戻る"],
@@ -623,49 +625,134 @@ const dialog=document.querySelector('#config');
 const form=$(dialog,'form');
 const fields=form.elements;
 for (const btn of document.querySelectorAll('.close')) btn.onclick=()=>btn.closest('dialog').close();
-document.querySelector('#add').onclick=()=>{ $(form,'output').textContent=''; dialog.showModal(); };
+let catalog=null;
+let pending=null;
+let submitting=false;
+const step=$(form,'#backend-step');
+const submitConfig=$(form,'.primary');
+document.querySelector('#add').onclick=async()=>{
+  dialog.showModal();
+  if(catalog)return;
+  submitConfig.disabled=true;
+  try {
+    const {providers}=await rc('config/providers');
+    catalog=providers.filter(p=>!p.Hide).sort((a,b)=>a.Name.localeCompare(b.Name));
+    fields.type.replaceChildren(...catalog.map(p=>new Option(p.Name+' — '+p.Description,p.Name)));
+    fields.type.value='webdav';
+    switchType();
+  } catch(error){$(form,'output').textContent=message(error);}
+  finally{submitConfig.disabled=!catalog;}
+};
 function switchType() {
-  const ssh=fields.type.value==='sftp';
+  const type=fields.type.value;
+  const ssh=type==='sftp', drive=type==='drive', dav=type==='webdav';
   $(form,'#ssh').hidden=!ssh;
-  const drive = fields.type.value === 'drive';
-  $(form,'#drive').hidden = !drive;
-  $(form,'#drive').disabled = !drive;
-  $(form,'#account').hidden = drive;
-  $(form,'#endpoint').hidden=ssh || drive;
-  fields.url.disabled=ssh || drive;
+  $(form,'#drive').hidden=!drive;
+  $(form,'#drive').disabled=!drive;
+  $(form,'#account').hidden=!(ssh||dav);
+  $(form,'#endpoint').hidden=!dav;
+  fields.url.disabled=!dav;
   fields.host.required=ssh;
+  step.hidden=ssh||drive||dav;
+  step.textContent=step.hidden?'':tr('按 rclone 提示逐步配置。关闭窗口后可在本次页面中继续。');
+}
+function askBackend(result){
+  pending=result;
+  fields.type.disabled=fields.namedItem('name').readOnly=true;
+  for(const group of ['#ssh','#drive','#account','#endpoint'])$(form,group).hidden=true;
+  step.hidden=false;
+  const option=result.Option;
+  const label=document.createElement('label');
+  label.textContent=option.Name;
+  const help=document.createElement('p');
+  help.style.whiteSpace='pre-wrap';
+  help.textContent=option.Help;
+  const choices=option.Examples||[];
+  if(option.Type==='bool' && !choices.length)choices.push({Value:'false'},{Value:'true'});
+  const fixed=(option.Exclusive || option.Type==='bool') && choices.length;
+  const answer=document.createElement(fixed?'select':'input');
+  const fallback=option.Name==='config_is_local'?'false':option.DefaultStr ?? '';
+  if(fixed){
+    if(!option.Required && !choices.some(c=>c.Value===''))answer.add(new Option('—',''));
+    for(const c of choices)answer.add(new Option(c.Help?c.Value+' — '+c.Help:c.Value,c.Value));
+  } else {
+    answer.type=option.IsPassword||option.Sensitive||option.Name==='config_token'?'password':'text';
+    answer.autocomplete='off';
+  }
+  answer.name='backendAnswer';
+  answer.required=option.Required && !fallback;
+  answer.value=fallback;
+  label.append(answer);
+  step.replaceChildren(help,label);
+  if(!fixed && choices.length){
+    const list=document.createElement('datalist');
+    list.id='backend-choices';
+    for(const c of choices)list.append(new Option(c.Help||c.Value,c.Value));
+    answer.setAttribute('list',list.id);
+    step.append(list);
+  }
+  $(form,'output').textContent=result.Error||'';
+  submitConfig.textContent=tr('继续');
+  answer.focus();
 }
 fields.type.onchange=switchType;
 switchType();
-dialog.onclose=()=>{form.reset();switchType();};
+dialog.addEventListener('cancel',event=>{if(submitting)event.preventDefault();});
+dialog.onclose=()=>{
+  if(pending)return;
+  form.reset();
+  if(catalog)fields.type.value='webdav';
+  fields.type.disabled=fields.namedItem('name').readOnly=false;
+  submitConfig.textContent=tr('创建配置');
+  $(form,'output').textContent='';
+  switchType();
+};
 form.onsubmit=async event=>{
   event.preventDefault();
   const submit=$(form,'.primary');
+  submitting=true;
   submit.disabled=true;
+  $(form,'.close').disabled=true;
   try {
     const name=fields.namedItem('name').value.trim();
-    const {remotes}=await rc('config/listremotes');
-    if ((remotes||[]).some(x=>x.toLowerCase()===name.toLowerCase())) throw Error(tr('该配置名称已存在。'));
-    const type=fields.type.value;
-    let parameters;
-    if (type === 'drive') {
-      let token;
-      try { token=JSON.parse(fields.token.value.trim()); } catch { throw Error(tr('请粘贴 authorize 输出的 JSON 对象。')); }
-      if (!token?.access_token || !token.refresh_token) throw Error(tr('授权结果需要 access_token 和 refresh_token。'));
-      parameters={client_id:fields.clientID.value.trim(),client_secret:fields.secret.value.trim(),token:JSON.stringify(token),
-        config_refresh_token:false,config_change_team_drive:false};
-    } else {
-      parameters=type==='sftp'?{host:fields.host.value.trim(),port:fields.port.value||'22'}:{url:fields.url.value.trim(),vendor:'other'};
-    parameters.user=fields.user.value;
-    parameters.pass=fields.pass.value;
+    let result;
+    if(pending){
+      let answer=fields.backendAnswer.value;
+      if(pending.Option.IsPassword && answer && answer!==pending.Option.DefaultStr){
+        answer=(await rc('core/obscure',{clear:answer})).obscured;
+      }
+      result=await rc('config/create',{name,type:fields.type.value,parameters:{},opt:{nonInteractive:true,continue:true,state:pending.State,result:answer}});
+    }else{
+      const {remotes}=await rc('config/listremotes');
+      if ((remotes||[]).some(x=>x.toLowerCase()===name.toLowerCase())) throw Error(tr('该配置名称已存在。'));
+      const type=fields.type.value;
+      let parameters;
+      if (type === 'drive') {
+        let token;
+        try { token=JSON.parse(fields.token.value.trim()); } catch { throw Error(tr('请粘贴 authorize 输出的 JSON 对象。')); }
+        if (!token?.access_token || !token.refresh_token) throw Error(tr('授权结果需要 access_token 和 refresh_token。'));
+        parameters={client_id:fields.clientID.value.trim(),client_secret:fields.secret.value.trim(),token:JSON.stringify(token),
+          config_refresh_token:false,config_change_team_drive:false};
+      } else if(type==='webdav'||type==='sftp'){
+        parameters=type==='sftp'?{host:fields.host.value.trim(),port:fields.port.value||'22'}:{url:fields.url.value.trim(),vendor:'other'};
+        parameters.user=fields.user.value;
+        parameters.pass=fields.pass.value;
+      }
+      result=await rc('config/create',{name,type,parameters:parameters||{},opt:{obscure:true,nonInteractive:true,all:!parameters}});
     }
-    const result = await rc('config/create',{name,type,parameters,opt:{obscure:true,nonInteractive:true}});
-    if (result.State || result.Error) throw Error(tr('配置需要继续完成，请使用 rclone config 检查。'));
+    if(result.State && result.Error && !result.Option){
+      const error=result.Error;
+      result=await rc('config/create',{name,type:fields.type.value,parameters:{},opt:{nonInteractive:true,continue:true,state:result.State,result:''}});
+      result.Error=result.Error||error;
+    }
+    if(result.State && result.Option){askBackend(result);return;}
+    if(result.State || result.Error)throw Error(result.Error||tr('配置需要继续完成，请使用 rclone config 检查。'));
+    pending=null;
     dialog.close();
     await storage();
     notice.textContent=tr('已创建存储 {0}。',name);
   } catch(error) { (dialog.open?$(form,'output'):notice).textContent=message(error); }
-  finally {submit.disabled=false;}
+  finally {submitting=false;submit.disabled=false;$(form,'.close').disabled=false;}
 };
 storage(true).catch(error=>{notice.textContent=message(error);}).finally(()=>panes.forEach(list));
 

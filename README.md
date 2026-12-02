@@ -4,7 +4,7 @@
 
 构建步骤见 .github/workflows/build.yml。build.sh 先编译 probe，然后从指定版本的 rclone 工作树编译独立入口。未修改 rclone 源码。跨编译主机为 Linux，目标为使用 PS5 Runtime 补丁的 FreeBSD/amd64。
 
-入口注册 copy、sync、ls、config、version、rc 和 rcd，显式引入 local、Google Drive、SFTP 和 WebDAV 后端。不带参数或执行 webui 时启动内置双栏文件管理器。配置文件为 /data/rclone/rclone.conf，缓存与临时目录分别为该目录下的 cache 和 tmp。网页随程序打包，可离线加载。
+入口注册 copy、sync、ls、config、version、rc 和 rcd，通过上游 backend/all 注册该构建支持的全部存储后端。不带参数或执行 webui 时启动内置双栏文件管理器。配置文件为 /data/rclone/rclone.conf，缓存与临时目录分别为该目录下的 cache 和 tmp。网页随程序打包，可离线加载。
 
 应用入口最多使用 4 个 Go 调度处理器。上游在进入 Go 之前降低原生线程优先级，失败时放弃启动。本项目未移植外层启动器，因而没有实现这项保护。
 
@@ -33,7 +33,7 @@ ps5-rclone rc ps5/tasks/retry id=任务ID --url http://127.0.0.1:5572 --user "$R
 
 局域网浏览器可访问 http://设备IP:5572/。设置页可保存 IPv4 或 IPv6 监听地址和端口，重启 Web UI 后生效。显式 --rc-addr 或 RCLONE_RC_ADDR 优先。自动模式按浏览器第一首选语言匹配：简繁中文使用中文，日语使用日文，其余使用英文，可手动选择；语言和蓝、绿、橙、红主题保存在当前浏览器。文件栏支持上传（同名目标跳过并报错）、新建目录、重命名、移动到对侧和删除，删除目录包含其内容。
 
-点击「新增存储」保存 Google Drive、WebDAV 或 SFTP 配置，随后在任意一栏选择它。点击目录进入，点击文件查看信息及最多 64 KiB 的 UTF-8 文本预览。勾选文件或目录，点击复制按钮，将所选项目复制到对侧当前目录。同名文件可能被更新。选中的文件或目录一次提交到服务端本地队列，按顺序执行。关闭页面后仍会复制。任务列表显示状态、传输字节、速度和错误；目录总量随扫描更新。历史位于 tasks/history.json。服务重启后，未完成任务标为已中断，可重新选择并提交。
+「新增存储」从运行中的 rclone 读取类型列表。Google Drive、WebDAV 和 SFTP 使用快捷表单，其余类型使用 rclone 配置向导，按后端提示填写参数或完成授权。向导分步写入配置，关闭窗口可在当前页面继续；刷新后可使用 rclone config 继续编辑已创建的配置。点击目录进入，点击文件查看信息及最多 64 KiB 的 UTF-8 文本预览。勾选文件或目录，点击复制按钮，将所选项目复制到对侧当前目录。同名文件可能被更新。选中的文件或目录一次提交到服务端本地队列，按顺序执行。关闭页面后仍会复制。任务列表显示状态、传输字节、速度和错误；目录总量随扫描更新。历史位于 tasks/history.json。服务重启后，未完成任务标为已中断，可重新选择并提交。
 
 ### Google Drive
 

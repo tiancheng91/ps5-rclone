@@ -72,15 +72,17 @@ output{display:block;white-space:pre-wrap}output:not(:empty){margin-top:10px}.pa
 <div class="columns"><span>名称</span><span>大小</span></div><div class="list"></div>
 <footer><div><span></span><small class="destination"></small></div><button class="copy" disabled></button></footer></section></template>
 <dialog id="settings"><form><h2>设置</h2><label>语言<select name="language"><option value="auto">自动</option><option value="zh">中文</option><option value="en">English</option><option value="ja">日本語</option></select></label><label>主题色<select name="theme"><option value="blue">冰蓝</option><option value="green">薄荷绿</option><option value="orange">琥珀橙</option><option value="red">绯红</option></select></label><label>显示尺寸<select name="scale"><option value="normal">标准</option><option value="tv">电视大字</option></select></label><div class="setting-info"><span>导航方式</span><strong>跟随系统</strong></div><label>监听地址<input name="address" required placeholder="0.0.0.0:5572"></label><p>监听地址在下次启动 Web UI 时生效。命令行和环境变量可覆盖此设置。</p><output role="status"></output><div class="actions"><button type="button" class="close">取消</button><button class="primary">保存</button></div></form></dialog>
-<dialog id="config"><form><h2>新增存储</h2><label>配置名称<input name="name" required pattern="[A-Za-z0-9_-]+" title="使用字母、数字、下划线或连字符"></label><label>类型<select name="type"><option value="webdav">WebDAV</option><option value="sftp">SFTP</option><option value="drive">Google Drive</option></select></label><label id="endpoint">服务地址<input name="url" type="url" placeholder="https://example.com/dav/" required></label><div id="ssh" hidden><label>主机<input name="host"></label><label>端口<input name="port" type="number" min="1" max="65535" value="22"></label></div><div id="account"><label>用户名<input name="user" autocomplete="off"></label><label>密码<input name="pass" type="password" autocomplete="new-password"></label></div>
+<dialog id="config"><form><h2>新增存储</h2><label>配置名称<input name="name" required pattern="[A-Za-z0-9_-]+" title="使用字母、数字、下划线或连字符"></label><label>类型<select name="type" required></select></label><label id="endpoint">服务地址<input name="url" type="url" placeholder="https://example.com/dav/" required></label><div id="ssh" hidden><label>主机<input name="host"></label><label>端口<input name="port" type="number" min="1" max="65535" value="22"></label></div><div id="account"><label>用户名<input name="user" autocomplete="off"></label><label>密码<input name="pass" type="password" autocomplete="new-password"></label></div>
 <fieldset id="drive" hidden disabled><legend>Google Drive 授权</legend>
 <p>演示已填入模拟授权结果。实际部署时，在电脑上运行下列命令完成 Google 登录，再回填结果。</p>
 <pre>rclone authorize drive "CLIENT_ID" "CLIENT_SECRET"</pre>
 <label>同一应用的 Client ID<input name="clientID" value="demo-client" readonly required autocomplete="off"></label>
 <label>Client secret<input name="secret" value="demo-secret" readonly type="password" required autocomplete="off"></label>
 <label>授权结果 JSON<input name="token" value='{&quot;access_token&quot;:&quot;demo&quot;,&quot;refresh_token&quot;:&quot;demo&quot;}' readonly type="password"  required autocomplete="off"></label>
-</fieldset><output role="status"></output><div class="actions"><button type="button" class="close">取消</button><button class="primary">创建配置</button></div></form></dialog>
+</fieldset><div id="backend-step" hidden></div><output role="status"></output><div class="actions"><button type="button" class="close">取消</button><button class="primary">创建配置</button></div></form></dialog>
 <dialog id="viewer"><h2></h2><p></p><pre></pre><button class="close">关闭</button></dialog><script>const translations = {
+  "继续":["Continue","続ける"],
+  "按 rclone 提示逐步配置。关闭窗口后可在本次页面中继续。":["Follow the rclone configuration steps. Reopen this dialog to continue during this session.","rclone の質問に従って設定します。このページを開いている間はダイアログを開き直して続行できます。"],
   "跟随系统":["System default","システムに従う"],
   "名称":["Name","名前"],"大小":["Size","サイズ"],
   "十字键移动 · × 确认 · ○ 返回":["D-pad to navigate · × confirm · ○ back","方向キーで移動 · × 決定 · ○ 戻る"],
@@ -451,6 +453,7 @@ async function rc(method,b={}) {
    return {};
  }
  case 'config/paths':return {config:'/data/rclone/rclone.conf'};
+ case 'config/providers':return {providers:[{"Name": "alias", "Description": "Alias for an existing remote"}, {"Name": "hdfs", "Description": "Hadoop distributed file system"}, {"Name": "local", "Description": "Local Disk"}, {"Name": "storj", "Description": "Storj Decentralized Cloud Storage"}, {"Name": "cloudinary", "Description": "Cloudinary"}, {"Name": "doi", "Description": "DOI datasets"}, {"Name": "dosya", "Description": "dosya.dev"}, {"Name": "fichier", "Description": "1Fichier"}, {"Name": "filescom", "Description": "Files.com"}, {"Name": "ftp", "Description": "FTP"}, {"Name": "http", "Description": "HTTP"}, {"Name": "imagekit", "Description": "ImageKit.io"}, {"Name": "internetarchive", "Description": "Internet Archive"}, {"Name": "koofr", "Description": "Koofr, Digi Storage and other Koofr-compatible storage providers"}, {"Name": "mega", "Description": "Mega"}, {"Name": "pixeldrain", "Description": "Pixeldrain Filesystem"}, {"Name": "protondrive", "Description": "Proton Drive"}, {"Name": "seafile", "Description": "seafile"}, {"Name": "sftp", "Description": "SSH/SFTP"}, {"Name": "sia", "Description": "Sia Decentralized Cloud"}, {"Name": "smb", "Description": "SMB / CIFS"}, {"Name": "ulozto", "Description": "Uloz.to"}, {"Name": "azurefiles", "Description": "Microsoft Azure Files"}, {"Name": "crypt", "Description": "Encrypt/Decrypt a remote"}, {"Name": "filen", "Description": "Filen"}, {"Name": "gofile", "Description": "Gofile"}, {"Name": "iclouddrive", "Description": "iCloud Drive and Photos"}, {"Name": "memory", "Description": "In memory object storage system."}, {"Name": "netstorage", "Description": "Akamai NetStorage"}, {"Name": "qingstor", "Description": "QingCloud Object Storage"}, {"Name": "webdav", "Description": "WebDAV"}, {"Name": "filefabric", "Description": "Enterprise File Fabric"}, {"Name": "azureblob", "Description": "Microsoft Azure Blob Storage"}, {"Name": "drime", "Description": "Drime"}, {"Name": "filelu", "Description": "FileLu Cloud Storage"}, {"Name": "linkbox", "Description": "Linkbox"}, {"Name": "opendrive", "Description": "OpenDrive"}, {"Name": "quatrix", "Description": "Quatrix by Maytech"}, {"Name": "shade", "Description": "Shade FS"}, {"Name": "b2", "Description": "Backblaze B2"}, {"Name": "cache", "Description": "Cache a remote"}, {"Name": "chunker", "Description": "Transparently chunk/split large files"}, {"Name": "combine", "Description": "Combine several remotes into one"}, {"Name": "hasher", "Description": "Better checksums for other remotes"}, {"Name": "oracleobjectstorage", "Description": "Oracle Cloud Infrastructure Object Storage"}, {"Name": "s3", "Description": "Amazon S3 Compliant Storage Providers including AWS, Alibaba, ArvanCloud, Autonomys, BizflyCloud, Cellar, Ceph, ChinaMobile, Cloudflare, Cubbit, DigitalOcean, Dreamhost, Exaba, Fastly, FileLu, FlashBlade, GCS, HCP, Hetzner, HuaweiOBS, IBMCOS, IDrive, ImpossibleCloud, Infomaniak, Intercolo, IONOS, Leviia, Liara, Linode, LyveCloud, Magalu, Mega, Minio, Neon, Netease, Outscale, OVHcloud, Petabox, Qiniu, Rabata, RackCorp, Rclone, RelAix, Scaleway, Scality, SeaweedFS, Selectel, Servercore, SpectraLogic, Storj, Synology, TencentCOS, US3, Wasabi, Zadara, Zata, ZeroServices, Other"}, {"Name": "sugarsync", "Description": "Sugarsync"}, {"Name": "swift", "Description": "OpenStack Swift (Rackspace Cloud Files, Blomp Cloud Storage, Memset Memstore, OVH)"}, {"Name": "union", "Description": "Union merges the contents of several upstream fs"}, {"Name": "compress", "Description": "Compress a remote"}, {"Name": "dropbox", "Description": "Dropbox"}, {"Name": "google photos", "Description": "Google Photos"}, {"Name": "hidrive", "Description": "HiDrive"}, {"Name": "huaweidrive", "Description": "Huawei Drive"}, {"Name": "internxt", "Description": "Internxt Drive"}, {"Name": "jottacloud", "Description": "Jottacloud"}, {"Name": "kdrive", "Description": "Infomaniak kDrive"}, {"Name": "mailru", "Description": "Mail.ru Cloud"}, {"Name": "onedrive", "Description": "Microsoft OneDrive"}, {"Name": "pcloud", "Description": "Pcloud"}, {"Name": "pikpak", "Description": "PikPak"}, {"Name": "premiumizeme", "Description": "premiumize.me"}, {"Name": "putio", "Description": "Put.io"}, {"Name": "sharefile", "Description": "Citrix Sharefile"}, {"Name": "yandex", "Description": "Yandex Disk"}, {"Name": "zoho", "Description": "Zoho"}, {"Name": "box", "Description": "Box"}, {"Name": "archive", "Description": "Read archives"}, {"Name": "drive", "Description": "Google Drive"}, {"Name": "google cloud storage", "Description": "Google Cloud Storage (this is not Google Drive)"}]};
  case 'config/listremotes':return {remotes:Object.keys(stores).filter(x=>x.endsWith(':')).map(x=>x.slice(0,-1))};
  case 'config/create':stores[b.name+':']={};return {};
  case 'operations/list':{const prefix=b.remote?b.remote+'/':'';return {list:Object.entries(files).filter(([k])=>k.startsWith(prefix)&&k!==prefix&&!k.slice(prefix.length).includes('/')).map(([k,v])=>({Name:k.slice(prefix.length),Path:k,IsDir:v===null,Size:v===null?0:new Blob([v]).size,ModTime:now}))};}
@@ -739,49 +742,134 @@ const dialog=document.querySelector('#config');
 const form=$(dialog,'form');
 const fields=form.elements;
 for (const btn of document.querySelectorAll('.close')) btn.onclick=()=>btn.closest('dialog').close();
-document.querySelector('#add').onclick=()=>{ $(form,'output').textContent=''; dialog.showModal(); };
+let catalog=null;
+let pending=null;
+let submitting=false;
+const step=$(form,'#backend-step');
+const submitConfig=$(form,'.primary');
+document.querySelector('#add').onclick=async()=>{
+  dialog.showModal();
+  if(catalog)return;
+  submitConfig.disabled=true;
+  try {
+    const {providers}=await rc('config/providers');
+    catalog=providers.filter(p=>!p.Hide).sort((a,b)=>a.Name.localeCompare(b.Name));
+    fields.type.replaceChildren(...catalog.map(p=>new Option(p.Name+' — '+p.Description,p.Name)));
+    fields.type.value='webdav';
+    switchType();
+  } catch(error){$(form,'output').textContent=message(error);}
+  finally{submitConfig.disabled=!catalog;}
+};
 function switchType() {
-  const ssh=fields.type.value==='sftp';
+  const type=fields.type.value;
+  const ssh=type==='sftp', drive=type==='drive', dav=type==='webdav';
   $(form,'#ssh').hidden=!ssh;
-  const drive = fields.type.value === 'drive';
-  $(form,'#drive').hidden = !drive;
-  $(form,'#drive').disabled = !drive;
-  $(form,'#account').hidden = drive;
-  $(form,'#endpoint').hidden=ssh || drive;
-  fields.url.disabled=ssh || drive;
+  $(form,'#drive').hidden=!drive;
+  $(form,'#drive').disabled=!drive;
+  $(form,'#account').hidden=!(ssh||dav);
+  $(form,'#endpoint').hidden=!dav;
+  fields.url.disabled=!dav;
   fields.host.required=ssh;
+  step.hidden=ssh||drive||dav;
+  step.textContent=step.hidden?'':tr('按 rclone 提示逐步配置。关闭窗口后可在本次页面中继续。');
+}
+function askBackend(result){
+  pending=result;
+  fields.type.disabled=fields.namedItem('name').readOnly=true;
+  for(const group of ['#ssh','#drive','#account','#endpoint'])$(form,group).hidden=true;
+  step.hidden=false;
+  const option=result.Option;
+  const label=document.createElement('label');
+  label.textContent=option.Name;
+  const help=document.createElement('p');
+  help.style.whiteSpace='pre-wrap';
+  help.textContent=option.Help;
+  const choices=option.Examples||[];
+  if(option.Type==='bool' && !choices.length)choices.push({Value:'false'},{Value:'true'});
+  const fixed=(option.Exclusive || option.Type==='bool') && choices.length;
+  const answer=document.createElement(fixed?'select':'input');
+  const fallback=option.Name==='config_is_local'?'false':option.DefaultStr ?? '';
+  if(fixed){
+    if(!option.Required && !choices.some(c=>c.Value===''))answer.add(new Option('—',''));
+    for(const c of choices)answer.add(new Option(c.Help?c.Value+' — '+c.Help:c.Value,c.Value));
+  } else {
+    answer.type=option.IsPassword||option.Sensitive||option.Name==='config_token'?'password':'text';
+    answer.autocomplete='off';
+  }
+  answer.name='backendAnswer';
+  answer.required=option.Required && !fallback;
+  answer.value=fallback;
+  label.append(answer);
+  step.replaceChildren(help,label);
+  if(!fixed && choices.length){
+    const list=document.createElement('datalist');
+    list.id='backend-choices';
+    for(const c of choices)list.append(new Option(c.Help||c.Value,c.Value));
+    answer.setAttribute('list',list.id);
+    step.append(list);
+  }
+  $(form,'output').textContent=result.Error||'';
+  submitConfig.textContent=tr('继续');
+  answer.focus();
 }
 fields.type.onchange=switchType;
 switchType();
-dialog.onclose=()=>{form.reset();switchType();};
+dialog.addEventListener('cancel',event=>{if(submitting)event.preventDefault();});
+dialog.onclose=()=>{
+  if(pending)return;
+  form.reset();
+  if(catalog)fields.type.value='webdav';
+  fields.type.disabled=fields.namedItem('name').readOnly=false;
+  submitConfig.textContent=tr('创建配置');
+  $(form,'output').textContent='';
+  switchType();
+};
 form.onsubmit=async event=>{
   event.preventDefault();
   const submit=$(form,'.primary');
+  submitting=true;
   submit.disabled=true;
+  $(form,'.close').disabled=true;
   try {
     const name=fields.namedItem('name').value.trim();
-    const {remotes}=await rc('config/listremotes');
-    if ((remotes||[]).some(x=>x.toLowerCase()===name.toLowerCase())) throw Error(tr('该配置名称已存在。'));
-    const type=fields.type.value;
-    let parameters;
-    if (type === 'drive') {
-      let token;
-      try { token=JSON.parse(fields.token.value.trim()); } catch { throw Error(tr('请粘贴 authorize 输出的 JSON 对象。')); }
-      if (!token?.access_token || !token.refresh_token) throw Error(tr('授权结果需要 access_token 和 refresh_token。'));
-      parameters={client_id:fields.clientID.value.trim(),client_secret:fields.secret.value.trim(),token:JSON.stringify(token),
-        config_refresh_token:false,config_change_team_drive:false};
-    } else {
-      parameters=type==='sftp'?{host:fields.host.value.trim(),port:fields.port.value||'22'}:{url:fields.url.value.trim(),vendor:'other'};
-    parameters.user=fields.user.value;
-    parameters.pass=fields.pass.value;
+    let result;
+    if(pending){
+      let answer=fields.backendAnswer.value;
+      if(pending.Option.IsPassword && answer && answer!==pending.Option.DefaultStr){
+        answer=(await rc('core/obscure',{clear:answer})).obscured;
+      }
+      result=await rc('config/create',{name,type:fields.type.value,parameters:{},opt:{nonInteractive:true,continue:true,state:pending.State,result:answer}});
+    }else{
+      const {remotes}=await rc('config/listremotes');
+      if ((remotes||[]).some(x=>x.toLowerCase()===name.toLowerCase())) throw Error(tr('该配置名称已存在。'));
+      const type=fields.type.value;
+      let parameters;
+      if (type === 'drive') {
+        let token;
+        try { token=JSON.parse(fields.token.value.trim()); } catch { throw Error(tr('请粘贴 authorize 输出的 JSON 对象。')); }
+        if (!token?.access_token || !token.refresh_token) throw Error(tr('授权结果需要 access_token 和 refresh_token。'));
+        parameters={client_id:fields.clientID.value.trim(),client_secret:fields.secret.value.trim(),token:JSON.stringify(token),
+          config_refresh_token:false,config_change_team_drive:false};
+      } else if(type==='webdav'||type==='sftp'){
+        parameters=type==='sftp'?{host:fields.host.value.trim(),port:fields.port.value||'22'}:{url:fields.url.value.trim(),vendor:'other'};
+        parameters.user=fields.user.value;
+        parameters.pass=fields.pass.value;
+      }
+      result=await rc('config/create',{name,type,parameters:parameters||{},opt:{obscure:true,nonInteractive:true,all:!parameters}});
     }
-    const result = await rc('config/create',{name,type,parameters,opt:{obscure:true,nonInteractive:true}});
-    if (result.State || result.Error) throw Error(tr('配置需要继续完成，请使用 rclone config 检查。'));
+    if(result.State && result.Error && !result.Option){
+      const error=result.Error;
+      result=await rc('config/create',{name,type:fields.type.value,parameters:{},opt:{nonInteractive:true,continue:true,state:result.State,result:''}});
+      result.Error=result.Error||error;
+    }
+    if(result.State && result.Option){askBackend(result);return;}
+    if(result.State || result.Error)throw Error(result.Error||tr('配置需要继续完成，请使用 rclone config 检查。'));
+    pending=null;
     dialog.close();
     await storage();
     notice.textContent=tr('已创建存储 {0}。',name);
   } catch(error) { (dialog.open?$(form,'output'):notice).textContent=message(error); }
-  finally {submit.disabled=false;}
+  finally {submitting=false;submit.disabled=false;$(form,'.close').disabled=false;}
 };
 storage(true).catch(error=>{notice.textContent=message(error);}).finally(()=>panes.forEach(list));
 
