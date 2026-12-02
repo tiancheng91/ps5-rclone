@@ -72,3 +72,7 @@ PS5 构建使用 SDK v0.50 的 CRT 和外部链接器，把 Go 入口、文件�
 ```sh
 curl -fsS -u "$RCLONE_RC_USER:$RCLONE_RC_PASS" -X POST http://127.0.0.1:7466/config/providers | python3 tools/build-preview.py
 ```
+
+### 静态官网与 Cloudflare
+
+官网入口为 `docs/index.html`，交互演示使用同目录的独立页面。Cloudflare Pages 使用仓库根目录作为工作目录、`docs` 作为输出目录；Workers Static Assets 可将 `docs` 设为静态资产目录。生产构建设置 `SITE_ORIGIN` 为最终 HTTPS 域名（例如自定义域名），运行 `python3 tools/site-seo.py` 生成 canonical、社交分享图片地址、robots.txt 和 sitemap.xml。预览部署请启用 noindex，其他公开域名应重定向到正式域名。域名确定后可向搜索引擎提交 `/sitemap.xml`。

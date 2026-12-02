@@ -676,9 +676,7 @@ dialog .actions,
 #panes.local-only {
   grid-template-columns: minmax(0, 1fr);
 }
-#panes.local-only :is(.copy, .destination) {
-  display: none;
-}
+
 
 .view-switch {
   display: flex;

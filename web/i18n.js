@@ -1,4 +1,9 @@
 const translations = {
+  "复制到…": ["Copy to…", "コピー先…"],
+  "移动到…": ["Move to…", "移動先…"],
+  "移动到{0}": ["Move to {0}", "{0}へ移動"],
+  操作时输入目标目录: ["Enter the destination when prompted", "操作時に宛先を入力"],
+  "将 {0} 项移动到 {1}？目标中同名文件可能被覆盖。": ["Move {0} items to {1}? Existing files may be overwritten.", "{0} 件を {1} に移動しますか？同名ファイルは上書きされる場合があります。"],
   "无法读取媒体或设备不支持此格式。": [
     "Media unavailable or unsupported by this device.",
     "メディアを読み込めないか、この端末では再生できません。",

@@ -1,0 +1,4 @@
+/ps5-rclone-preview*
+  X-Robots-Tag: noindex, follow
+/fixtures/*
+  X-Robots-Tag: noindex

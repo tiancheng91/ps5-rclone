@@ -106,12 +106,12 @@ function updateButtons() {
     const count = p.selected.size;
     $(p.el, ".more").disabled = !count || !p.ready || p.busy;
     const side = p === panes[0] ? tr("右侧") : tr("左侧");
-    $(p.el, ".copy").textContent = count
-      ? tr("复制 {0} 项到{1}", count, side)
-      : tr("复制到{0}", side);
-    $(p.el, ".destination").textContent = other
-      ? tr("目标") + "  " + other.fs + other.path
-      : "";
+    const single = !other || other.el.hidden;
+    $(p.el, ".copy").textContent = single ? tr("复制到…") : tr("复制到{0}", side);
+    $(p.el, 'footer [data-op="move"]').textContent = single ? tr("移动到…") : tr("移动到{0}", side);
+    $(p.el, ".destination").textContent = single
+      ? tr("操作时输入目标目录")
+      : tr("目标") + " · " + side + " · " + other.fs + other.path;
     for (const button of p.el.querySelectorAll("[data-op]")) {
       const op = button.dataset.op;
       button.disabled =
@@ -123,10 +123,10 @@ function updateButtons() {
     }
     $(p.el, ".copy").disabled =
       p.busy ||
-      other?.busy ||
+      (!single && other.busy) ||
       !p.selected.size ||
       !p.ready ||
-      !other?.ready ||
+      (!single && !other.ready) ||
       copying;
   }
 }
@@ -305,7 +305,7 @@ async function copy(p, dst, kind = "copy") {
     !(await fileQuestion(
       tr(
         kind === "move"
-          ? "将 {0} 项移动到 {1}？"
+          ? "将 {0} 项移动到 {1}？目标中同名文件可能被覆盖。"
           : "复制 {0} 项到 {1}？目标中同名文件可能被覆盖。",
         items.length,
         fsPath(target.fs, target.path),

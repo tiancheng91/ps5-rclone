@@ -1,0 +1,37 @@
+:root { color-scheme: light; font-family: Inter, system-ui, sans-serif; color: #172c47; background: #f7f9fc; }
+* { box-sizing: border-box; }
+body, figure, dd { margin: 0; }
+.wrap { width: min(1180px, 91%); margin-inline: auto; }
+header { background: white; border-bottom: 1px solid #dde4ed; }
+.bar, nav, .actions, .brand, footer, figcaption { display: flex; align-items: center; gap: 1.2rem; }
+.bar, footer, figcaption { justify-content: space-between; }
+.bar { padding-block: 1rem; flex-wrap: wrap; }
+a { color: #214e80; text-underline-offset: .25em; }
+.brand, nav a, .actions a { text-decoration: none; font-weight: 650; }
+.brand { color: inherit; gap: .6rem; font-size: 1.3rem; }
+.hero { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 3rem; padding-block: clamp(3rem, 8vw, 7rem); }
+h1 { font-size: clamp(2.35rem, 4.3vw, 4rem); line-height: 1.17; letter-spacing: -.055em; margin: .8rem 0; }
+em { font-style: normal; color: #275dac; }
+.status { font-weight: bold; color: #79501a; }
+p, small { line-height: 1.75; }
+.lead { color: #455976; max-width: 35em; }
+.actions { flex-wrap: wrap; margin: 1.5rem 0 .6rem; }
+.primary { background: #224b82; color: white; padding: .8rem 1.25rem; border-radius: .65rem; }
+figure { padding: 1rem; background: #203854; border-radius: 1.4rem; box-shadow: 0 20px 55px #193f6a29; }
+figure img { display: block; width: 100%; height: auto; border-radius: .6rem; }
+figcaption { padding: .9rem .2rem 0; color: #e3edfa; font-size: .85rem; }
+main > section + section { padding: 2rem 0; border-top: 1px solid #d3dfed; }
+.cards, dl { display: grid; gap: 1rem; }
+.cards { grid-template-columns: repeat(3, 1fr); }
+article, dl div { background: white; border: 1px solid #dce4ee; border-radius: 1rem; padding: 1.3rem; }
+h3 { margin-top: 0; }
+dl { grid-template-columns: repeat(4, 1fr); }
+dt { font-size: 1.3rem; font-weight: bold; color: #275dac; }
+dd { margin-top: .5rem; }
+footer { padding-block: 2rem; }
+:focus-visible { outline: 3px solid #377fd3; outline-offset: 4px; }
+@media (max-width: 800px) {
+  .hero, .cards { grid-template-columns: 1fr; }
+  dl { grid-template-columns: repeat(2, 1fr); }
+  nav { gap: .8rem; }
+}

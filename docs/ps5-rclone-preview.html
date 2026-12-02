@@ -682,9 +682,7 @@ dialog .actions,
 #panes.local-only {
   grid-template-columns: minmax(0, 1fr);
 }
-#panes.local-only :is(.copy, .destination) {
-  display: none;
-}
+
 
 .view-switch {
   display: flex;
@@ -1135,6 +1133,11 @@ dialog .actions,
     <pre></pre>
   </dialog>
   <script>const translations = {
+  "复制到…": ["Copy to…", "コピー先…"],
+  "移动到…": ["Move to…", "移動先…"],
+  "移动到{0}": ["Move to {0}", "{0}へ移動"],
+  操作时输入目标目录: ["Enter the destination when prompted", "操作時に宛先を入力"],
+  "将 {0} 项移动到 {1}？目标中同名文件可能被覆盖。": ["Move {0} items to {1}? Existing files may be overwritten.", "{0} 件を {1} に移動しますか？同名ファイルは上書きされる場合があります。"],
   "无法读取媒体或设备不支持此格式。": [
     "Media unavailable or unsupported by this device.",
     "メディアを読み込めないか、この端末では再生できません。",
@@ -2114,12 +2117,12 @@ function updateButtons() {
     const count = p.selected.size;
     $(p.el, ".more").disabled = !count || !p.ready || p.busy;
     const side = p === panes[0] ? tr("右侧") : tr("左侧");
-    $(p.el, ".copy").textContent = count
-      ? tr("复制 {0} 项到{1}", count, side)
-      : tr("复制到{0}", side);
-    $(p.el, ".destination").textContent = other
-      ? tr("目标") + "  " + other.fs + other.path
-      : "";
+    const single = !other || other.el.hidden;
+    $(p.el, ".copy").textContent = single ? tr("复制到…") : tr("复制到{0}", side);
+    $(p.el, 'footer [data-op="move"]').textContent = single ? tr("移动到…") : tr("移动到{0}", side);
+    $(p.el, ".destination").textContent = single
+      ? tr("操作时输入目标目录")
+      : tr("目标") + " · " + side + " · " + other.fs + other.path;
     for (const button of p.el.querySelectorAll("[data-op]")) {
       const op = button.dataset.op;
       button.disabled =
@@ -2131,10 +2134,10 @@ function updateButtons() {
     }
     $(p.el, ".copy").disabled =
       p.busy ||
-      other?.busy ||
+      (!single && other.busy) ||
       !p.selected.size ||
       !p.ready ||
-      !other?.ready ||
+      (!single && !other.ready) ||
       copying;
   }
 }
@@ -2313,7 +2316,7 @@ async function copy(p, dst, kind = "copy") {
     !(await fileQuestion(
       tr(
         kind === "move"
-          ? "将 {0} 项移动到 {1}？"
+          ? "将 {0} 项移动到 {1}？目标中同名文件可能被覆盖。"
           : "复制 {0} 项到 {1}？目标中同名文件可能被覆盖。",
         items.length,
         fsPath(target.fs, target.path),
