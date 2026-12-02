@@ -35,6 +35,8 @@ rclone authorize drive "CLIENT_ID" "CLIENT_SECRET"
 
 也可在电脑运行 `rclone config`，通过交互式 CLI 完成授权，然后将相应 remote 配置节合并到 PS5 的 `/data/rclone/rclone.conf`。上游 rclone v1.76.0 的完整 GUI 命令为 `rclone gui`，其前端源码见 https://github.com/rclone/rclone-web 。
 
+点击图片可查看原图，点击 MP4、WebM 等媒体文件可使用浏览器播放器。视频支持 HTTP Range 拖动定位，播放能力取决于设备的容器和编解码器支持。媒体从已登录的实例读取。PS5 WebView 实际播放效果待验证。
+
 ## 开发者指南
 
 ### 构建与架构

@@ -737,3 +737,10 @@ dialog .actions,
 #storage-manager .storage-add {
   margin-top: 0.8rem;
 }
+
+#media-preview :is(img, video, audio) {
+  display: block;
+  width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+}

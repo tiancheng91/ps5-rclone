@@ -1,4 +1,8 @@
 const translations = {
+  "无法读取媒体或设备不支持此格式。": [
+    "Media unavailable or unsupported by this device.",
+    "メディアを読み込めないか、この端末では再生できません。",
+  ],
   更多操作: ["More actions", "その他の操作"],
   确定: ["Confirm", "確定"],
   "十字键移动 · △ 文件操作 · × 确认 · ○ 返回": [

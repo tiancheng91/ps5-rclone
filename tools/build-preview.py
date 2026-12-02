@@ -120,6 +120,19 @@ app=app[:app.index('async function rc(')]+mock+app[app.index('function size('):]
 app=app[:app.index('async function uploadTo(')]+'''async function uploadTo(fs,remote,file){stores[fs][join(remote,file.name)]=await file.text();demoTasks.push({ID:String(demoTasks.length+1),Kind:'upload',Item:{Path:file.name},Source:'',Destination:fs,TargetDir:remote,Status:'done',Bytes:file.size,Total:file.size});}
 '''+app[app.index('async function uploadSelection'): ]
 import re
+# Static media fixtures stay in the browser; the live app streams from rclone.
+import base64
+demo_media = {
+    "data/rclone/Preview.png": ("image/png", root / "assets/branding/icon0.png"),
+    "data/rclone/Preview.mp4": ("video/mp4", root / "docs/fixtures/preview.mp4"),
+}
+media_urls = {name: "data:" + mime + ";base64," + base64.b64encode(file.read_bytes()).decode()
+              for name, (mime, file) in demo_media.items()}
+start = app.index("function mediaURL(")
+end = app.index("const viewer", start)
+app = app[:start] + ("const demoMedia=" + json.dumps(media_urls) +
+    "; for(const path of Object.keys(demoMedia))stores['/'][path]='';" +
+    "function mediaURL(p,item){return demoMedia[item.Path]||'';}\n") + app[end:]
 modules=[(web/name).read_text() for name in ['i18n.js','navigation.js','settings.js','storage-manager.js']]+[app]
 app='\n'.join(re.sub(r'^export \{[^}]*\};|^import [^;]*;','',module,flags=re.M).replace('export function ','function ') for module in modules)
 html=(web/'index.html').read_text()

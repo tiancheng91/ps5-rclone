@@ -28,6 +28,7 @@ import (
 	_ "github.com/rclone/rclone/cmd/sync"
 	_ "github.com/rclone/rclone/cmd/version"
 	"github.com/rclone/rclone/fs/rc"
+	"github.com/rclone/rclone/fs/rc/rcserver"
 	"github.com/spf13/cobra"
 )
 
@@ -178,6 +179,7 @@ func run() error {
 	args := []string{os.Args[0], "--config", root + "/rclone.conf", "--cache-dir", root + "/cache", "--temp-dir", root + "/tmp"}
 	extra := os.Args[1:]
 	if len(extra) == 0 || extra[0] == "webui" {
+		rcserver.WebMedia = serveMedia
 		if len(extra) > 0 {
 			extra = extra[1:]
 		}

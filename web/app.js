@@ -34,6 +34,20 @@ function size(bytes) {
   );
 }
 
+function mediaURL(p, item) {
+  return "/ps5/media?" + new URLSearchParams({ fs: p.fs, remote: item.Path });
+}
+const viewer = document.querySelector("#viewer");
+viewer.addEventListener("close", () => {
+  preview.sequence++;
+  const media = viewer.querySelector("#media-preview").firstElementChild;
+  if (media) {
+    media.onerror = null;
+    media.removeAttribute("src");
+    if (media.load) media.load();
+    media.remove();
+  }
+});
 async function preview(p, item) {
   const dialog = document.querySelector("#viewer");
   $(dialog, "h2").textContent = item.Name;
@@ -43,6 +57,34 @@ async function preview(p, item) {
   content.textContent = tr("正在读取…");
   const request = ++preview.sequence;
   dialog.showModal();
+  const ext = item.Name.toLowerCase().split(".").pop();
+  const tag = ["png", "jpg", "jpeg", "webp", "gif"].includes(ext)
+    ? "img"
+    : ["mp4", "m4v", "mov", "webm"].includes(ext)
+      ? "video"
+      : ["mp3", "m4a", "wav", "ogg"].includes(ext)
+        ? "audio"
+        : "";
+  content.hidden = Boolean(tag);
+  if (tag) {
+    const media = document.createElement(tag);
+    if (tag === "img") media.alt = item.Name;
+    else {
+      media.controls = true;
+      media.preload = "metadata";
+      media.tabIndex = 0;
+      media.setAttribute("playsinline", "");
+    }
+    media.onerror = () => {
+      if (preview.sequence === request) {
+        content.hidden = false;
+        content.textContent = tr("无法读取媒体或设备不支持此格式。");
+      }
+    };
+    dialog.querySelector("#media-preview").replaceChildren(media);
+    media.src = mediaURL(p, item);
+    return;
+  }
   try {
     const result = await rc("ps5/preview", { fs: p.fs, remote: item.Path });
     if (request === preview.sequence)
