@@ -631,7 +631,7 @@ dialog .actions,
 .provider-control button {
   border-radius: 0 8px 8px 0;
 }
-#provider-results {
+[role="listbox"] {
   max-height: min(12rem, 32vh);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -639,24 +639,24 @@ dialog .actions,
   border-radius: 8px;
   padding: 3px;
 }
-#provider-results button {
+[role="listbox"] button {
   width: 100%;
   justify-content: flex-start;
   min-width: 0;
   border: 0;
   text-align: start;
 }
-#provider-results span,
-#provider-results strong {
+[role="listbox"] span,
+[role="listbox"] strong {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#provider-results strong {
+[role="listbox"] strong {
   flex-shrink: 0;
   max-width: 55%;
 }
-#provider-results span {
+[role="listbox"] span {
   color: var(--muted);
 }
 </style>
@@ -2303,97 +2303,115 @@ document.querySelector("#add").onclick = async () => {
   }
 };
 const picker = form.querySelector("#provider-picker");
-const query = fields.providerSearch;
-const results = picker.querySelector("#provider-results");
-const toggle = picker.querySelector("#provider-toggle");
-let committed = "";
-function closePicker() {
-  results.hidden = true;
-  query.setAttribute("aria-expanded", "false");
-  query.value = committed;
-  fields.type.value = committed;
-  submitConfig.disabled = !committed;
-}
-function filterProviders(selected) {
-  committed = selected;
-  closePicker();
-  switchType();
-}
-function showProviders(term = "") {
-  if (!catalog || pending || query.disabled) return;
-  const words = term.trim().toLowerCase().split(/\s+/);
-  const matches = catalog.filter((p) =>
-    words.every((w) =>
-      (p.Name + " " + p.Description).toLowerCase().includes(w),
-    ),
-  );
-  results.replaceChildren();
-  for (const p of matches) {
-    const row = document.createElement("button");
-    row.type = "button";
-    row.setAttribute("role", "option");
-    row.setAttribute("aria-selected", String(p.Name === committed));
-    const label = document.createElement("strong");
-    label.textContent = p.Name;
-    const detail = document.createElement("span");
-    detail.textContent = p.Description;
-    row.append(label, detail);
-    row.onclick = () => {
-      filterProviders(p.Name);
+const toggle = picker.querySelector("button");
+const filterProviders = bindChoicePicker(
+  picker,
+  () => catalog,
+  false,
+  (value) => {
+    fields.type.value = value;
+    submitConfig.disabled = !value;
+    switchType();
+  },
+);
+function bindChoicePicker(picker, options, custom, onChange) {
+  const query = picker.querySelector('[role="combobox"]');
+  const toggle = picker.querySelector("button");
+  const results = picker.querySelector('[role="listbox"]');
+  let committed = "";
+  function closePicker(value = committed) {
+    committed = value;
+    results.hidden = true;
+    query.setAttribute("aria-expanded", "false");
+    query.value = committed;
+    onChange(committed);
+  }
+  function filterProviders(selected) {
+    committed = selected;
+    closePicker();
+  }
+  function showProviders(term = "") {
+    if (query.disabled || !options()) return;
+    const words = term.trim().toLowerCase().split(/\s+/);
+    const matches = options().filter((p) =>
+      words.every((w) =>
+        (p.Name + " " + p.Description).toLowerCase().includes(w),
+      ),
+    );
+    results.replaceChildren();
+    for (const p of matches) {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.setAttribute("role", "option");
+      row.setAttribute("aria-selected", String(p.Name === committed));
+      const label = document.createElement("strong");
+      label.textContent = p.Name || "—";
+      const detail = document.createElement("span");
+      detail.textContent = p.Description;
+      row.append(label, detail);
+      row.onclick = () => {
+        filterProviders(p.Name);
+        query.focus();
+      };
+      results.append(row);
+    }
+    if (!matches.length) results.textContent = tr("没有匹配的类型");
+    results.hidden = false;
+    query.setAttribute("aria-expanded", "true");
+    results.scrollTop = 0;
+  }
+  query.onclick = () => {
+    if (results.hidden) {
+      showProviders();
+      query.select();
+    }
+  };
+  toggle.onclick = () => {
+    if (results.hidden) {
       query.focus();
-    };
-    results.append(row);
-  }
-  if (!matches.length) results.textContent = tr("没有匹配的类型");
-  results.hidden = false;
-  query.setAttribute("aria-expanded", "true");
-  results.scrollTop = 0;
-}
-query.onclick = () => {
-  if (results.hidden) {
-    showProviders();
-    query.select();
-  }
-};
-toggle.onclick = () => {
-  if (results.hidden) {
-    query.focus();
-    query.select();
-    showProviders();
-  } else closePicker();
-};
-query.oninput = () => {
-  showProviders(query.value);
-  submitConfig.disabled = true;
-};
-picker.onfocusout = (e) => {
-  if (!picker.contains(e.relatedTarget) && !results.hidden) closePicker();
-};
-picker.onkeydown = (e) => {
-  if (e.isComposing) return;
-  if (e.key === "Escape" && !results.hidden) {
+      query.select();
+      showProviders();
+    } else closePicker();
+  };
+  query.oninput = () => {
+    showProviders(query.value);
+    if (custom) committed = query.value;
+  };
+  picker.onfocusout = (e) => {
+    if (!picker.contains(e.relatedTarget) && !results.hidden) closePicker();
+  };
+  picker.onkeydown = (e) => {
+    if (e.isComposing) return;
+    if (e.key === "Escape" && !results.hidden) {
+      e.preventDefault();
+      e.stopPropagation();
+      closePicker();
+      query.focus();
+      return;
+    }
+    if (e.target === query && e.key === "Enter") {
+      e.preventDefault();
+      if (results.hidden) showProviders();
+      else if (custom && !results.querySelector("button"))
+        closePicker(query.value);
+      else results.querySelector("button")?.click();
+      return;
+    }
+    if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
     e.preventDefault();
     e.stopPropagation();
-    closePicker();
-    query.focus();
-    return;
-  }
-  if (e.target === query && e.key === "Enter") {
-    e.preventDefault();
     if (results.hidden) showProviders();
-    else results.querySelector("button")?.click();
-    return;
-  }
-  if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
-  e.preventDefault();
-  e.stopPropagation();
-  if (results.hidden) showProviders();
-  const rows = [...results.querySelectorAll("button")];
-  const i = rows.indexOf(document.activeElement);
-  rows[
-    Math.max(0, Math.min(rows.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))
-  ]?.focus();
-};
+    const rows = [...results.querySelectorAll("button")];
+    const i = rows.indexOf(document.activeElement);
+    rows[
+      Math.max(
+        0,
+        Math.min(rows.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)),
+      )
+    ]?.focus();
+  };
+  return filterProviders;
+}
 function switchType() {
   const type = fields.type.value;
   const ssh = type === "sftp",
@@ -2436,36 +2454,56 @@ function askBackend(result) {
   if (option.Type === "bool" && !choices.length)
     choices.push({ Value: "false" }, { Value: "true" });
   const fixed = (option.Exclusive || option.Type === "bool") && choices.length;
-  const answer = document.createElement(fixed ? "select" : "input");
   const fallback =
     option.Name === "config_is_local" ? "false" : (option.DefaultStr ?? "");
-  if (fixed) {
-    if (!option.Required && !choices.some((c) => c.Value === ""))
-      answer.add(new Option("—", ""));
-    for (const c of choices)
-      answer.add(
-        new Option(c.Help ? c.Value + " — " + c.Help : c.Value, c.Value),
-      );
+  let answer;
+  if (choices.length) {
+    const wrapper = picker.cloneNode(true);
+    wrapper.removeAttribute("id");
+    wrapper.className = "choice-picker";
+    wrapper.querySelector('input[type="hidden"]').remove();
+    const caption = wrapper.querySelector("label");
+    caption.htmlFor = "backend-answer";
+    caption.textContent = option.Name;
+    answer = wrapper.querySelector('[role="combobox"]');
+    answer.id = "backend-answer";
+    answer.disabled = false;
+    const menu = wrapper.querySelector('[role="listbox"]');
+    menu.id = "backend-options";
+    menu.replaceChildren();
+    menu.setAttribute("aria-label", option.Name);
+    const trigger = wrapper.querySelector("button");
+    trigger.removeAttribute("id");
+    trigger.disabled = false;
+    trigger.setAttribute("aria-label", option.Name);
+    for (const el of [trigger, answer])
+      el.setAttribute("aria-controls", menu.id);
+    const items = choices.map((c) => ({
+      Name: c.Value,
+      Description: c.Help || "",
+    }));
+    if (!option.Required && !items.some((x) => x.Name === ""))
+      items.unshift({ Name: "", Description: "" });
+    bindChoicePicker(
+      wrapper,
+      () => items,
+      !fixed,
+      () => {},
+    )(fallback);
+    step.replaceChildren(help, wrapper);
   } else {
-    answer.type =
-      option.IsPassword || option.Sensitive || option.Name === "config_token"
-        ? "password"
-        : "text";
-    answer.autocomplete = "off";
+    answer = document.createElement("input");
+    label.append(answer);
+    step.replaceChildren(help, label);
   }
+  answer.type =
+    option.IsPassword || option.Sensitive || option.Name === "config_token"
+      ? "password"
+      : "text";
+  answer.autocomplete = "off";
   answer.name = "backendAnswer";
   answer.required = option.Required && !fallback;
   answer.value = fallback;
-  label.append(answer);
-  step.replaceChildren(help, label);
-  if (!fixed && choices.length) {
-    const list = document.createElement("datalist");
-    list.id = "backend-choices";
-    for (const c of choices)
-      list.append(new Option(c.Help || c.Value, c.Value));
-    answer.setAttribute("list", list.id);
-    step.append(list);
-  }
   $(form, "output").textContent = result.Error || "";
   submitConfig.textContent = tr("继续");
   answer.focus();

@@ -625,7 +625,7 @@ dialog .actions,
 .provider-control button {
   border-radius: 0 8px 8px 0;
 }
-#provider-results {
+[role="listbox"] {
   max-height: min(12rem, 32vh);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -633,23 +633,23 @@ dialog .actions,
   border-radius: 8px;
   padding: 3px;
 }
-#provider-results button {
+[role="listbox"] button {
   width: 100%;
   justify-content: flex-start;
   min-width: 0;
   border: 0;
   text-align: start;
 }
-#provider-results span,
-#provider-results strong {
+[role="listbox"] span,
+[role="listbox"] strong {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#provider-results strong {
+[role="listbox"] strong {
   flex-shrink: 0;
   max-width: 55%;
 }
-#provider-results span {
+[role="listbox"] span {
   color: var(--muted);
 }
