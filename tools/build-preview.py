@@ -124,7 +124,7 @@ import re
 import base64
 demo_media = {
     "data/rclone/Preview.png": ("image/png", root / "assets/branding/icon0.png"),
-    "data/rclone/Preview.mp4": ("video/mp4", root / "docs/fixtures/preview.mp4"),
+    "data/rclone/Preview.mp4": ("video/mp4", root / "docs/demo/fixtures/preview.mp4"),
 }
 media_urls = {name: "data:" + mime + ";base64," + base64.b64encode(file.read_bytes()).decode()
               for name, (mime, file) in demo_media.items()}
@@ -143,4 +143,4 @@ html=html.replace('name="clientID" required','name="clientID" value="demo-client
 html=html.replace('在有浏览器的电脑上使用 rclone v1.76.0 和自己的 Google 桌面应用 OAuth 凭据。将下方占位符替换为实际值，运行命令后在浏览器登录。','演示已填入模拟授权结果。实际部署时，在电脑上运行下列命令完成 Google 登录，再回填结果。')
 import base64
 html=html.replace('"icon.png"','"data:image/png;base64,'+base64.b64encode((web/'icon.png').read_bytes()).decode()+'"')
-(root / 'docs/ps5-rclone-preview.html').write_text(html)
+(root / 'docs/demo/index.html').write_text(html)

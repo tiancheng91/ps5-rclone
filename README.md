@@ -39,6 +39,8 @@ rclone authorize drive "CLIENT_ID" "CLIENT_SECRET"
 
 ## 开发者指南
 
+[项目架构](docs/design/architecture.md) 介绍原生启动流程、Web 服务、传输任务与验证范围。
+
 ### 构建与架构
 
 构建脚本从固定的 rclone v1.76.0 源码树编译独立入口，Go 版本为 1.27.1。完整的依赖安装和 Runtime 补丁步骤见 [Actions 工作流](.github/workflows/build.yml)。
