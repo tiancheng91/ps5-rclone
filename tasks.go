@@ -25,6 +25,7 @@ type copyItem struct {
 
 type copyTask struct {
 	ID, Source, Destination, TargetDir string
+	RetryID                            string `json:",omitempty"`
 	Item                               copyItem
 	Status, Error                      string
 	Bytes, Total                       int64
@@ -132,17 +133,56 @@ func enqueue(_ context.Context, in rc.Params) (rc.Params, error) {
 	if err = queue.open(); err != nil {
 		return nil, err
 	}
-	prev := len(queue.tasks)
-	queue.tasks = append(queue.tasks, batch...)
-	if err = queue.save(); err != nil {
-		queue.tasks = queue.tasks[:prev]
+	if err := queue.append(batch); err != nil {
 		return nil, err
 	}
-	if !queue.working {
-		queue.working = true
-		go queue.run()
-	}
 	return rc.Params{"count": len(batch)}, nil
+}
+
+// Caller holds q.Mutex. Publish the task to the worker only after saving it.
+func (q *taskQueue) append(batch []copyTask) error {
+	prev := len(q.tasks)
+	q.tasks = append(q.tasks, batch...)
+	if err := q.save(); err != nil {
+		q.tasks = q.tasks[:prev]
+		return err
+	}
+	if !q.working {
+		q.working = true
+		go q.run()
+	}
+	return nil
+}
+
+func retryTask(_ context.Context, in rc.Params) (rc.Params, error) {
+	id, err := in.GetString("id")
+	if err != nil {
+		return nil, err
+	}
+	queue.Lock()
+	defer queue.Unlock()
+	if err = queue.open(); err != nil {
+		return nil, err
+	}
+	for i, original := range queue.tasks {
+		if original.ID != id {
+			continue
+		}
+		if original.RetryID != "" {
+			return rc.Params{"id": original.RetryID}, nil
+		}
+		if original.Status != "failed" && original.Status != "interrupted" {
+			return nil, errors.New("only failed or interrupted tasks can be retried")
+		}
+		next := copyTask{ID: rand.Text(), Source: original.Source, Destination: original.Destination, TargetDir: original.TargetDir, Item: original.Item, Status: "queued"}
+		queue.tasks[i].RetryID = next.ID
+		if err = queue.append([]copyTask{next}); err != nil {
+			queue.tasks[i].RetryID = ""
+			return nil, err
+		}
+		return rc.Params{"id": next.ID}, nil
+	}
+	return nil, errors.New("task not found")
 }
 
 func (t *copyTask) progress(ctx context.Context) {
@@ -214,5 +254,6 @@ func (q *taskQueue) run() {
 
 func init() {
 	rc.Add(rc.Call{Path: "ps5/tasks/add", Title: "Queue local copy tasks", Fn: enqueue})
+	rc.Add(rc.Call{Path: "ps5/tasks/retry", Title: "Retry a failed or interrupted copy", Fn: retryTask})
 	rc.Add(rc.Call{Path: "ps5/tasks/list", Title: "Read local copy tasks", Fn: taskList})
 }

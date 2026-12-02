@@ -4,9 +4,28 @@
 
 构建步骤见 .github/workflows/build.yml。build.sh 先编译 probe，然后从指定版本的 rclone 工作树编译独立入口。未修改 rclone 源码。跨编译主机为 Linux，目标为使用 PS5 Runtime 补丁的 FreeBSD/amd64。
 
-入口注册 copy、sync、ls、config 和 rcd，显式引入 local、Google Drive、SFTP 和 WebDAV 后端。不带参数或执行 webui 时启动内置双栏文件管理器。配置文件为 /data/rclone/rclone.conf，缓存与临时目录分别为该目录下的 cache 和 tmp。网页随程序打包，可离线加载。
+入口注册 copy、sync、ls、config、version、rc 和 rcd，显式引入 local、Google Drive、SFTP 和 WebDAV 后端。不带参数或执行 webui 时启动内置双栏文件管理器。配置文件为 /data/rclone/rclone.conf，缓存与临时目录分别为该目录下的 cache 和 tmp。网页随程序打包，可离线加载。
 
 应用入口最多使用 4 个 Go 调度处理器。上游在进入 Go 之前降低原生线程优先级，失败时放弃启动。本项目未移植外层启动器，因而没有实现这项保护。
+
+## 启动模式
+
+| 参数 | 行为 |
+| --- | --- |
+| 无参数或 `webui` | 前台运行 `rcd`，同一 HTTP 端口提供 RC API、双栏网页和设备端任务队列。默认监听 127.0.0.1:5572。 |
+| `rcd` | 使用上游 RC 服务参数；需要指定 `--rc-files` 才会托管静态网页。 |
+| `rc` | 连接正在运行的 RC 服务。 |
+| `copy`、`sync`、`ls`、`config`、`version` | 执行相应 CLI 命令，结束后退出。 |
+
+在另一终端设置服务对应的登录凭据后，可以查询版本、查看队列，或重新排队失败和中断的任务。示例中的 ps5-rclone 代表当前平台上可运行的程序。
+
+```sh
+ps5-rclone version
+ps5-rclone rc ps5/tasks/list --url http://127.0.0.1:5572 --user "$RCLONE_RC_USER" --pass "$RCLONE_RC_PASS"
+ps5-rclone rc ps5/tasks/retry id=任务ID --url http://127.0.0.1:5572 --user "$RCLONE_RC_USER" --pass "$RCLONE_RC_PASS"
+```
+
+重试返回新任务 ID。同一个旧 ID 重复提交会返回同一次重试；若新任务再次失败，使用新 ID 重试。
 
 ## Web UI
 

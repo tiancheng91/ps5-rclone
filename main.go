@@ -6,7 +6,6 @@ import (
 	"crypto/rand"
 	"embed"
 	"fmt"
-	"github.com/rclone/rclone/fs/rc"
 	"io"
 	"os"
 	"path/filepath"
@@ -21,8 +20,12 @@ import (
 	_ "github.com/rclone/rclone/cmd/config"
 	_ "github.com/rclone/rclone/cmd/copy"
 	_ "github.com/rclone/rclone/cmd/ls"
+	_ "github.com/rclone/rclone/cmd/rc"
 	_ "github.com/rclone/rclone/cmd/rcd"
 	_ "github.com/rclone/rclone/cmd/sync"
+	_ "github.com/rclone/rclone/cmd/version"
+	"github.com/rclone/rclone/fs/rc"
+	"github.com/spf13/cobra"
 )
 
 //go:embed web/*
@@ -103,17 +106,26 @@ func run() error {
 				return err
 			}
 		}
-		if os.Getenv("RCLONE_RC_USER") == "" {
-			if err := os.Setenv("RCLONE_RC_USER", "admin"); err != nil {
-				return err
+		user := os.Getenv("RCLONE_RC_USER")
+		if user == "" {
+			user = "admin"
+		}
+		args = append(args, "rcd", "--rc-files", dir, "--rc-user", user)
+		// Command-line credentials override environment defaults. Resolve them
+		// after Cobra has parsed both forms of --rc-user and --rc-pass.
+		cobra.OnInitialize(func() {
+			flags := cmd.Root.PersistentFlags()
+			password, _ := flags.GetString("rc-pass")
+			if password != "" {
+				return
 			}
-		}
-		if os.Getenv("RCLONE_RC_PASS") == "" {
-			password := rand.Text()
-			fmt.Fprintf(os.Stderr, "Web UI login: %s / %s\n", os.Getenv("RCLONE_RC_USER"), password)
-			args = append(args, "--rc-pass", password)
-		}
-		args = append(args, "rcd", "--rc-files", dir, "--rc-user", os.Getenv("RCLONE_RC_USER"))
+			password = rand.Text()
+			if err := flags.Set("rc-pass", password); err != nil {
+				panic(err)
+			}
+			login, _ := flags.GetString("rc-user")
+			fmt.Fprintf(os.Stderr, "Web UI login: %s / %s\n", login, password)
+		})
 	}
 	os.Args = append(args, extra...)
 	cmd.Main()
