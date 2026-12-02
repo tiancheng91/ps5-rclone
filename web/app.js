@@ -1,5 +1,5 @@
 import { initStorageManager } from "./storage-manager.js";
-import { tr, localize, language } from "./i18n.js";
+import { tr, localize, language, prefs } from "./i18n.js";
 import { initSettings } from "./settings.js";
 import "./navigation.js";
 const $ = (root, selector) => root.querySelector(selector);
@@ -496,6 +496,7 @@ for (const [index, title] of [tr("左侧"), tr("右侧")].entries()) {
   };
   $(el, ".storage").onchange = (event) => {
     p.fs = event.target.value;
+    prefs.setItem("ps5-storage-" + index, p.fs);
     p.path = p.fs === local ? localStart : "";
     list(p);
   };
@@ -510,21 +511,30 @@ async function storage(initial = false) {
     });
   }
   const { remotes } = await rc("config/listremotes");
+  document
+    .querySelector("#panes")
+    .classList.toggle("local-only", !remotes?.length);
   for (const [i, p] of panes.entries()) {
     const select = $(p.el, ".storage");
     select.replaceChildren(
       new Option(tr("本地文件系统"), local),
       ...(remotes || []).map((name) => new Option(name, name + ":")),
     );
-    if (initial && i === 1 && remotes?.length) {
-      p.fs = remotes[0] + ":";
-      p.path = "";
+    if (initial) {
+      p.fs = prefs.getItem("ps5-storage-" + i) || local;
+      p.path = p.fs === local ? localStart : "";
     }
     if (p.fs !== local && !(remotes || []).includes(p.fs.slice(0, -1))) {
       p.fs = local;
       p.path = localStart;
     }
+    prefs.setItem("ps5-storage-" + i, p.fs);
     select.value = p.fs;
+    p.el.hidden = i === 1 && !remotes?.length;
+    if (p.el.hidden && p.el.classList.contains("active")) {
+      p.el.classList.remove("active");
+      panes[0].el.classList.add("active");
+    }
   }
 }
 

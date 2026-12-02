@@ -49,8 +49,6 @@ header {
   background: #191a1c;
 }
 header strong,
-.rail,
-.rail a,
 button,
 .page-head,
 .pane-label,
@@ -81,30 +79,6 @@ header strong {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.rail {
-  height: 100%;
-  gap: 20px;
-}
-.rail a {
-  gap: 9px;
-  position: relative;
-  min-height: var(--hit);
-  height: 100%;
-  text-decoration: none;
-  color: var(--muted);
-}
-.rail a[aria-current] {
-  color: var(--text);
-}
-.rail a[aria-current]:after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--accent);
-}
 button,
 input,
 select {
@@ -125,8 +99,7 @@ button {
   gap: 8px;
   cursor: pointer;
 }
-button:hover:enabled,
-.rail a:hover {
+button:hover:enabled {
   background: #323338;
 }
 button:disabled {
@@ -478,14 +451,6 @@ output:not(:empty) {
     gap: 8px 15px;
     padding-block: 6px;
   }
-  .rail {
-    order: 3;
-    width: 100%;
-    height: auto;
-  }
-  .rail a {
-    padding: 3px 0;
-  }
   main {
     padding-block: 20px;
   }
@@ -693,4 +658,17 @@ dialog .actions,
   padding: 0;
   font-size: 1.5rem;
   line-height: 1;
+}
+
+.copy:enabled:hover,
+.primary:enabled:hover,
+#add:enabled:hover {
+  background: #dbe5f0;
+  color: #14181d;
+}
+#panes.local-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+#panes.local-only :is(.copy, .destination, [data-op="move"]) {
+  display: none;
 }

@@ -142,16 +142,6 @@ export function initStorageManager(rc, refresh) {
   dialog.querySelector("#code-mode").onclick = () => {
     if (panel.hidden || revision === undefined) run(code);
   };
-  panel.querySelector("#format-ini").onclick = () => {
-    if (editor.disabled) return;
-    // Only normalize simple assignment delimiters. Quoted keys, comments,
-    // section order and the contents of values remain as entered.
-    editor.value = editor.value.replace(
-      /^([ \t]*[A-Za-z0-9_.-]+)[ \t]*=[ \t]*/gm,
-      "$1 = ",
-    );
-    editor.focus();
-  };
   panel.querySelector("#save-code").onclick = () =>
     run(async () => {
       if (revision === undefined || editor.value === original) return;

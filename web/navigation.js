@@ -140,12 +140,3 @@ function readPad(time) {
 }
 document.addEventListener("visibilitychange", syncPadPolling);
 syncPadPolling();
-function markRoute() {
-  const hash = location.hash === "#tasks" ? "#tasks" : "#files";
-  for (const a of document.querySelectorAll(".rail a")) {
-    if (a.hash === hash) a.setAttribute("aria-current", "location");
-    else a.removeAttribute("aria-current");
-  }
-}
-window.addEventListener("hashchange", markRoute);
-markRoute();

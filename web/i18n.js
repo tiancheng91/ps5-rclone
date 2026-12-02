@@ -1,5 +1,4 @@
 const translations = {
-  "格式化 INI": ["Format INI", "INI を整形"],
   删除存储: ["Remove storage", "ストレージを削除"],
   "移除存储「{0}」的连接配置？远程文件会保留。": [
     "Remove the connection settings for {0}? Remote files will be kept.",
