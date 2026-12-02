@@ -8,11 +8,14 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	_ "github.com/rclone/rclone/backend/all"
@@ -31,7 +34,7 @@ import (
 //go:embed web/*
 var webAssets embed.FS
 
-const defaultListen = "0.0.0.0:5572"
+const defaultListen = "0.0.0.0:7466"
 
 var listenFile string
 
@@ -111,6 +114,42 @@ func preview(ctx context.Context, in rc.Params) (rc.Params, error) {
 	return rc.Params{"text": string(data), "truncated": truncated}, nil
 }
 
+// Keep the URL registered by a local WebView usable after an address change.
+func startWebViewEntry(addresses []string, scheme, base string) {
+	const entry = "127.0.0.1:7466"
+	for _, address := range addresses {
+		host, port, err := net.SplitHostPort(address)
+		if err != nil || port == "0" {
+			continue
+		}
+		if host == "" || host == "0.0.0.0" {
+			host = "127.0.0.1"
+		}
+		if host == "::" {
+			host = "::1"
+		}
+		target := url.URL{Scheme: scheme, Host: net.JoinHostPort(host, port), Path: strings.TrimRight(base, "/") + "/"}
+		if target.Host == entry {
+			return
+		}
+		listener, err := net.Listen("tcp4", entry)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "WebView entry %s unavailable: %v\n", entry, err)
+			return
+		}
+		server := &http.Server{ReadHeaderTimeout: 5 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path != "/" || (r.Method != http.MethodGet && r.Method != http.MethodHead) {
+				http.NotFound(w, r)
+				return
+			}
+			w.Header().Set("Cache-Control", "no-store")
+			http.Redirect(w, r, target.String(), http.StatusTemporaryRedirect)
+		})}
+		go server.Serve(listener)
+		return
+	}
+}
+
 func run() error {
 	if runtime.GOMAXPROCS(0) > 4 {
 		runtime.GOMAXPROCS(4)
@@ -181,6 +220,16 @@ func run() error {
 		// after Cobra has parsed both forms of --rc-user and --rc-pass.
 		cobra.OnInitialize(func() {
 			flags := cmd.Root.PersistentFlags()
+			addresses, _ := flags.GetStringArray("rc-addr")
+			cert, _ := flags.GetString("rc-cert")
+			base, _ := flags.GetString("rc-baseurl")
+			scheme := "http"
+			if cert != "" {
+				scheme = "https"
+			}
+			if len(addresses) == 1 {
+				startWebViewEntry(addresses, scheme, base)
+			}
 			password, _ := flags.GetString("rc-pass")
 			if password != "" {
 				return

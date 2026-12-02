@@ -19,7 +19,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ps5-rclone-inner-images
-          path: dist/*.inner.elf
+          path: |
+            dist/*.inner.elf
+            dist/SHA256SUMS
+            LICENSE
+            licenses/
   linux:
     runs-on: ubuntu-24.04
     steps:

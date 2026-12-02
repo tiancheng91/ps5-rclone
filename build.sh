@@ -8,7 +8,7 @@ mkdir -p "$root/dist"
 if [[ ${1:-ps5} == linux ]]; then
   GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' \
     -o "$root/dist/ps5-rclone" "$root/main.go" "$root/tasks.go"
-  tar -czf "$root/dist/ps5-rclone-linux-amd64.tar.gz" -C "$root/dist" ps5-rclone -C "$root" licenses
+  tar -czf "$root/dist/ps5-rclone-linux-amd64.tar.gz" -C "$root/dist" ps5-rclone -C "$root" LICENSE licenses
   exit 0
 fi
 : "${PATCHED_GO:?Set PATCHED_GO to the patched go executable}"
@@ -23,3 +23,4 @@ for target in probe main; do
   "$PATCHED_GO" build -trimpath -buildmode=pie -ldflags='-s -w' -o "$root/dist/$name.inner.elf" "${files[@]}"
   readelf -h "$root/dist/$name.inner.elf" | grep 'Type:.*DYN'
 done
+(cd "$root/dist" && sha256sum probe.inner.elf rclone.inner.elf > SHA256SUMS)

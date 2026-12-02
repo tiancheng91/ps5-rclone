@@ -1,4 +1,10 @@
-# ps5-rclone 应用层移植
+# ps5-rclone
+
+基于 rclone 的双栏文件管理器，可在浏览器中配置云存储、浏览文件和管理后台复制任务。Linux x86-64 版本可用于本地测试。
+
+[构建与下载](https://github.com/tiancheng91/ps5-rclone/actions/workflows/build.yml) · [项目许可证](LICENSE) · [第三方许可与署名](licenses/README.md)
+
+## PS5 移植进度
 
 构建完成后，GitHub Actions 将两个内层 x86-64 PIE 上传到该次运行的 Artifacts。本地构建输出位于 dist/。项目未提供 PS5 ELF Loader 的外层入口，未验证 PS5 Slim 12.40 + OnionHEN。请勿将内层映像作为可发送到主机的 payload。
 
@@ -14,10 +20,10 @@ GitHub Actions 的 linux 作业提供 Linux x86-64 测试包。从该次运行�
 
 ```sh
 tar -xzf ps5-rclone-linux-amd64.tar.gz
-./ps5-rclone webui --rc-addr 127.0.0.1:5572
+./ps5-rclone webui --rc-addr 127.0.0.1:7466
 ```
 
-浏览器打开 http://127.0.0.1:5572 ，使用终端输出的账号密码登录。Linux 默认在 `$XDG_CONFIG_HOME/ps5-rclone`（通常是 `~/.config/ps5-rclone`）保存 rclone.conf 和任务历史。`RCLONE_PS5_DATA` 可以覆盖数据目录。新目录没有预配置的远程存储。在线静态演示中的 WebDAV 是示例数据。
+浏览器打开 http://127.0.0.1:7466 ，使用终端输出的账号密码登录。Linux 默认在 `$XDG_CONFIG_HOME/ps5-rclone`（通常是 `~/.config/ps5-rclone`）保存 rclone.conf 和任务历史。`RCLONE_PS5_DATA` 可以覆盖数据目录。新目录没有预配置的远程存储。在线静态演示中的 WebDAV 是示例数据。
 
 使用未打补丁的 Go 1.27.1 从源码构建：设置 `RCLONE_SRC` 为上游 v1.76.0 检出路径，然后运行 `./build.sh linux`。
 
@@ -25,7 +31,7 @@ tar -xzf ps5-rclone-linux-amd64.tar.gz
 
 | 参数 | 行为 |
 | --- | --- |
-| 无参数或 `webui` | 前台运行 `rcd`，同一 HTTP 端口提供 RC API、双栏网页和设备端任务队列。默认监听 0.0.0.0:5572。 |
+| 无参数或 `webui` | 前台运行 `rcd`，同一 HTTP 端口提供 RC API、双栏网页和设备端任务队列。默认监听 0.0.0.0:7466。 |
 | `rcd` | 使用上游 RC 服务参数；需要指定 `--rc-files` 才会托管静态网页。 |
 | `rc` | 连接正在运行的 RC 服务。 |
 | `copy`、`sync`、`ls`、`config`、`version` | 执行相应 CLI 命令，结束后退出。 |
@@ -34,17 +40,19 @@ tar -xzf ps5-rclone-linux-amd64.tar.gz
 
 ```sh
 ps5-rclone version
-ps5-rclone rc ps5/tasks/list --url http://127.0.0.1:5572 --user "$RCLONE_RC_USER" --pass "$RCLONE_RC_PASS"
-ps5-rclone rc ps5/tasks/retry id=任务ID --url http://127.0.0.1:5572 --user "$RCLONE_RC_USER" --pass "$RCLONE_RC_PASS"
+ps5-rclone rc ps5/tasks/list --url http://127.0.0.1:7466 --user "$RCLONE_RC_USER" --pass "$RCLONE_RC_PASS"
+ps5-rclone rc ps5/tasks/retry id=任务ID --url http://127.0.0.1:7466 --user "$RCLONE_RC_USER" --pass "$RCLONE_RC_PASS"
 ```
 
 在网页任务列表中，失败或中断的任务可点击「重试」。默认高层最多尝试 3 次（含首次），低层重试参数默认为 10。重试返回新任务 ID。同一个旧 ID 重复提交会返回同一次重试；若新任务再次失败，使用新 ID 重试。
 
 ## Web UI
 
-启动后在同一设备访问 `http://127.0.0.1:5572/`，浏览器会提示登录。默认用户名为 admin，随机密码打印到启动终端。可通过 RCLONE_RC_USER、RCLONE_RC_PASS 设置登录凭据，通过 `webui --rc-addr 地址:端口` 指定监听地址。RC 登录后可访问进程有权读取的本地文件和已配置存储。
+启动后在同一设备访问 `http://127.0.0.1:7466/`，浏览器会提示登录。默认用户名为 admin，随机密码打印到启动终端。可通过 RCLONE_RC_USER、RCLONE_RC_PASS 设置登录凭据，通过 `webui --rc-addr 地址:端口` 指定监听地址。RC 登录后可访问进程有权读取的本地文件和已配置存储。
 
-局域网浏览器可访问 http://设备IP:5572/。设置页可保存 IPv4 或 IPv6 监听地址和端口，重启 Web UI 后生效。显式 --rc-addr 或 RCLONE_RC_ADDR 优先。自动模式按浏览器第一首选语言匹配：简繁中文使用中文，日语使用日文，其余使用英文，可手动选择；语言和蓝、绿、橙、红主题保存在当前浏览器。文件栏支持上传（同名目标跳过并报错）、新建目录、重命名、移动到对侧和删除，删除目录包含其内容。
+WebView 注册地址使用 `http://127.0.0.1:7466/`。修改设置中的端口并重启后，程序在这个本机入口临时重定向到新地址。入口端口须可用；局域网浏览器请直接使用实际端口。已注册旧端口 5572 的快捷方式需要更新一次。
+
+局域网浏览器可访问 http://设备IP:7466/。设置页可保存 IPv4 或 IPv6 监听地址和端口，重启 Web UI 后生效。显式 --rc-addr 或 RCLONE_RC_ADDR 优先。自动模式按浏览器第一首选语言匹配：简繁中文使用中文，日语使用日文，其余使用英文，可手动选择；语言和蓝、绿、橙、红主题保存在当前浏览器。文件栏支持上传（同名目标跳过并报错）、新建目录、重命名、移动到对侧和删除，删除目录包含其内容。
 
 「新增存储」从运行中的 rclone 读取类型列表。Google Drive、WebDAV 和 SFTP 使用快捷表单，其余类型使用 rclone 配置向导，按后端提示填写参数或完成授权。向导分步写入配置，关闭窗口可在当前页面继续；刷新后可使用 rclone config 继续编辑已创建的配置。点击目录进入，点击文件查看信息及最多 64 KiB 的 UTF-8 文本预览。勾选文件或目录，点击复制按钮，将所选项目复制到对侧当前目录。同名文件可能被更新。选中的文件或目录一次提交到服务端本地队列，按顺序执行。关闭页面后仍会复制。任务列表显示状态、传输字节、速度和错误；目录总量随扫描更新。历史位于 tasks/history.json。服务重启后，未完成任务标为已中断，可重新选择并提交。
 
@@ -73,7 +81,7 @@ rclone authorize drive "CLIENT_ID" "CLIENT_SECRET"
 - Go Authors 提供 Go 编译器与运行时。https://go.dev/
 - ps5-payload-dev/sdk 是上游外层启动器的 SDK。本项目的内层映像未链接该 SDK。https://github.com/ps5-payload-dev/sdk
 
-许可证见 licenses/。
+项目原创代码采用 GPL-3.0-only。随附的第三方代码和素材各自保留上游许可与署名，详见 [第三方说明](licenses/README.md)。
 
 ### 电视与手柄操作
 
