@@ -477,12 +477,19 @@ output:not(:empty) {
     flex-wrap: wrap;
   }
 }
-:root[data-scale="tv"] .tools button[aria-label] {
-  width: auto;
-  padding-inline: 9px;
+#panes > section {
+  container-type: inline-size;
 }
-:root[data-scale="tv"] .tools button[aria-label]:after {
-  content: attr(aria-label);
+.tools .wide-action {
+  display: none;
+}
+@container (min-width: 30rem) {
+  .tools .wide-action {
+    display: inline-flex;
+  }
+  .tools .more {
+    display: none;
+  }
 }
 
 .setting-info {
@@ -853,6 +860,27 @@ dialog .actions,
         >
           <svg class="icon" aria-hidden="true"><use href="#i-mkdir" /></svg
           >新建目录
+        </button>
+        <button
+          class="wide-action"
+          type="button"
+          data-op="rename"
+          aria-label="重命名"
+          title="重命名"
+          disabled
+        >
+          <svg class="icon" aria-hidden="true">
+            <use href="#i-rename" />
+          </svg></button
+        ><button
+          class="wide-action"
+          type="button"
+          data-op="delete"
+          aria-label="删除"
+          title="删除"
+          disabled
+        >
+          <svg class="icon" aria-hidden="true"><use href="#i-delete" /></svg>
         </button>
         <button class="more" type="button" aria-haspopup="dialog">
           更多操作

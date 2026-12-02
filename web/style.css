@@ -471,12 +471,19 @@ output:not(:empty) {
     flex-wrap: wrap;
   }
 }
-:root[data-scale="tv"] .tools button[aria-label] {
-  width: auto;
-  padding-inline: 9px;
+#panes > section {
+  container-type: inline-size;
 }
-:root[data-scale="tv"] .tools button[aria-label]:after {
-  content: attr(aria-label);
+.tools .wide-action {
+  display: none;
+}
+@container (min-width: 30rem) {
+  .tools .wide-action {
+    display: inline-flex;
+  }
+  .tools .more {
+    display: none;
+  }
 }
 
 .setting-info {
