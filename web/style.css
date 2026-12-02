@@ -186,19 +186,19 @@ footer span,
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
-section,
+#panes > section,
 dialog,
 #tasks {
   background: var(--panel);
   border: 1px solid var(--edge);
   border-radius: 14px;
 }
-section {
+#panes > section {
   min-width: 0;
   overflow: hidden;
   position: relative;
 }
-section.active:before {
+#panes > section.active:before {
   content: "";
   position: absolute;
   top: 0;
@@ -571,4 +571,53 @@ output:not(:empty) {
   background: var(--bg);
   color: var(--text);
   font: 1rem/1.5 monospace;
+}
+
+.storage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.page-head .storage-actions {
+  margin-inline-start: auto;
+}
+dialog {
+  padding: clamp(14px, 4vw, 24px);
+}
+dialog form,
+dialog label,
+dialog fieldset {
+  min-inline-size: 0;
+}
+dialog label {
+  grid-template-columns: minmax(0, 1fr);
+}
+dialog button,
+dialog output,
+.setting-info {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+dialog .actions,
+.setting-info {
+  flex-wrap: wrap;
+}
+.settings-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+#config select[name="type"] {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: min(10rem, 32vh);
+  overflow: auto;
+  padding: 3px;
+}
+#config select[name="type"] option {
+  padding: 0.35em 0.5em;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

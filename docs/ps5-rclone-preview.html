@@ -192,19 +192,19 @@ footer span,
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
-section,
+#panes > section,
 dialog,
 #tasks {
   background: var(--panel);
   border: 1px solid var(--edge);
   border-radius: 14px;
 }
-section {
+#panes > section {
   min-width: 0;
   overflow: hidden;
   position: relative;
 }
-section.active:before {
+#panes > section.active:before {
   content: "";
   position: absolute;
   top: 0;
@@ -578,6 +578,55 @@ output:not(:empty) {
   color: var(--text);
   font: 1rem/1.5 monospace;
 }
+
+.storage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.page-head .storage-actions {
+  margin-inline-start: auto;
+}
+dialog {
+  padding: clamp(14px, 4vw, 24px);
+}
+dialog form,
+dialog label,
+dialog fieldset {
+  min-inline-size: 0;
+}
+dialog label {
+  grid-template-columns: minmax(0, 1fr);
+}
+dialog button,
+dialog output,
+.setting-info {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+dialog .actions,
+.setting-info {
+  flex-wrap: wrap;
+}
+.settings-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+#config select[name="type"] {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: min(10rem, 32vh);
+  overflow: auto;
+  padding: 3px;
+}
+#config select[name="type"] option {
+  padding: 0.35em 0.5em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 </style>
   <svg aria-hidden="true" style="display: none">
     <symbol id="i-files" viewBox="0 0 24 24">
@@ -646,11 +695,13 @@ output:not(:empty) {
         <h1 class="sr-only">文件管理器</h1>
         <p>在两侧选择位置，浏览文件或复制到对侧目录。</p>
       </div>
-      <button id="manage-storage">管理存储</button>
-      <button id="add">
-        <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg
-        >新增存储
-      </button>
+      <div class="storage-actions">
+        <button id="manage-storage">管理存储</button>
+        <button id="add">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg
+          >新增存储
+        </button>
+      </div>
     </div>
     <div id="panes"></div>
     <output id="notice" role="status"></output>
@@ -760,9 +811,13 @@ output:not(:empty) {
       </section>
       <section class="network-settings" id="icon-settings">
         <h3>主屏幕图标</h3>
-        <button type="button" id="icon-install" disabled>安装或更新图标</button>
-        <button type="button" id="icon-remove" disabled>卸载图标</button
-        ><output role="status"></output>
+        <div class="storage-actions">
+          <button type="button" id="icon-install" disabled>
+            安装或更新图标
+          </button>
+          <button type="button" id="icon-remove" disabled>卸载图标</button>
+        </div>
+        <output role="status"></output>
       </section>
       <div class="setting-info">
         <span>构建版本</span><code id="build-id">…</code>
@@ -798,7 +853,7 @@ output:not(:empty) {
           required
           pattern="[A-Za-z0-9_-]+"
           title="使用字母、数字、下划线或连字符" /></label
-      ><label>类型<select name="type" required></select></label
+      ><label>类型<select name="type" size="4" required></select></label
       ><label id="endpoint"
         >服务地址<input
           name="url"
