@@ -254,12 +254,24 @@ func run() error {
 		})
 	}
 	os.Args = append(args, extra...)
+	startupLog("starting rclone command")
 	cmd.Main()
 	return nil
 }
 
+func startupLog(message string) {
+	if runtime.GOOS != "freebsd" {
+		return
+	}
+	if f, err := os.OpenFile("/data/rclone/rclone-startup.log", os.O_APPEND|os.O_WRONLY, 0); err == nil {
+		fmt.Fprintln(f, message)
+		f.Close()
+	}
+}
 func main() {
+	startupLog("Go main entered")
 	if err := run(); err != nil {
+		startupLog(err.Error())
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}

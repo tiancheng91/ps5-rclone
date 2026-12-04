@@ -2,6 +2,10 @@
 #include <sys/types.h>
 #include <sys/rtprio.h>
 #include <stdio.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 extern int __real_main(int, char **);
 
@@ -10,14 +14,31 @@ int __wrap_main(int argc, char **argv) {
     (void)argc;
     (void)argv;
     static char *args[] = {"ps5-rclone", NULL, "GOMAXPROCS=4", NULL, NULL, NULL};
+    (void)mkdir("/data/rclone", 0700);
+    int fd = open("/data/rclone/" PAYLOAD_NAME "-startup.log",
+                   O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+    FILE *log = fd >= 0 ? fdopen(fd, "w") : NULL;
+    if (log) setvbuf(log, NULL, _IONBF, 0);
+    if (log) fprintf(log, "native entry, pid=%d\n", (int)getpid());
     const unsigned short classes[] = {RTP_PRIO_NORMAL, RTP_PRIO_REALTIME};
     for (unsigned i = 0; i < sizeof(classes)/sizeof(classes[0]); i++) {
         struct rtprio want = {classes[i], 767}, actual = {0};
-        if (rtprio_thread(RTP_SET, 0, &want) == 0 &&
-            rtprio_thread(RTP_LOOKUP, 0, &actual) == 0 &&
-            actual.type == want.type && actual.prio == want.prio)
+        int set = rtprio_thread(RTP_SET, 0, &want);
+        int set_errno = set < 0 ? errno : 0;
+        int lookup = rtprio_thread(RTP_LOOKUP, 0, &actual);
+        int lookup_errno = lookup < 0 ? errno : 0;
+        if (log)
+            fprintf(log, "priority type=%u set=%d errno=%d lookup=%d errno=%d actual=%u/%u\n",
+                    classes[i], set, set_errno, lookup, lookup_errno, actual.type, actual.prio);
+        if (set == 0 && lookup == 0 && actual.type == want.type && actual.prio == want.prio) {
+            if (log) {
+                fprintf(log, "entering Go runtime\n");
+                fclose(log);
+            }
             return __real_main(1, args);
+        }
     }
+    if (log) fclose(log);
     fputs("ps5-rclone: unable to verify low scheduling priority\n", stderr);
     return 1;
 }

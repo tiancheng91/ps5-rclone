@@ -24,8 +24,8 @@ export CC="${PS5_PAYLOAD_SDK:?Set PS5_PAYLOAD_SDK to SDK v0.50}/bin/prospero-cla
 # Go's per-thread runtime pointer requires an ELF TLS program header.
 sed '/ph_dyn    PT_DYNAMIC;/a\    ph_tls PT_TLS FLAGS(4);' "$PS5_PAYLOAD_SDK/ldscripts/elf_x86_64.x" | \
   sed '/^[[:space:]]*\.bss : {/i\    .tdata : { *(.tdata .tdata.*) } :ph_data :ph_tls\n    .tbss : { *(.tbss .tbss.*) } :ph_data :ph_tls' | sed '/__bss_end = /{n;s/}/} :ph_data/;}' > "$PS5_LINK_DIR/payload.ld"
-"$CC" -Wall -Wextra -Werror -c "$root/native/start.c" -o "$PS5_LINK_DIR/start.o"
 for target in probe rclone; do
+  "$CC" -DPAYLOAD_NAME=\"$target\" -Wall -Wextra -Werror -c "$root/native/start.c" -o "$PS5_LINK_DIR/start.o"
   files=("$root/probe.go")
   if [[ $target == rclone ]]; then
     files=("$root/main.go" "$root/tasks.go" "$root/rest.go" "$root/oauthidentity.go" "$root/icon.go" "$root/media.go" "$root/configtext.go" "$root/icon_ps5.go")
