@@ -6,6 +6,7 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <string.h>
 
 extern int __real_main(int, char **);
 
@@ -16,7 +17,7 @@ int __wrap_main(int argc, char **argv) {
     static char *args[] = {"ps5-rclone", NULL, "GOMAXPROCS=4", NULL, NULL, NULL};
     (void)mkdir("/data/rclone", 0700);
     int fd = open("/data/rclone/" PAYLOAD_NAME "-startup.log",
-                   O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+                   O_WRONLY | O_CREAT | O_APPEND | O_TRUNC | O_CLOEXEC, 0600);
     FILE *log = fd >= 0 ? fdopen(fd, "w") : NULL;
     if (log) setvbuf(log, NULL, _IONBF, 0);
     if (log) fprintf(log, "native entry, pid=%d\n", (int)getpid());
@@ -33,6 +34,12 @@ int __wrap_main(int argc, char **argv) {
         if (set == 0 && lookup == 0 && actual.type == want.type && actual.prio == want.prio) {
             if (log) {
                 fprintf(log, "entering Go runtime\n");
+                // The probe has no credentials. Keep its runtime output even
+                // when the manager provides no console or Go cannot reopen a file.
+                if (strcmp(PAYLOAD_NAME, "probe") == 0) {
+                    if (dup2(fd, STDOUT_FILENO) < 0 || dup2(fd, STDERR_FILENO) < 0)
+                        fprintf(log, "probe console capture failed: errno=%d\n", errno);
+                }
                 fclose(log);
             }
             return __real_main(1, args);
