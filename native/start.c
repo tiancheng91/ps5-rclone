@@ -20,6 +20,14 @@ int __wrap_main(int argc, char **argv) {
                    O_WRONLY | O_CREAT | O_APPEND | O_TRUNC | O_CLOEXEC, 0600);
     FILE *log = fd >= 0 ? fdopen(fd, "w") : NULL;
     if (log) setvbuf(log, NULL, _IONBF, 0);
+    if (strcmp(PAYLOAD_NAME, "rclone") == 0) {
+        int service = open("/data/rclone/rclone.log", O_WRONLY | O_CREAT | O_APPEND, 0600);
+        if (service >= 0) {
+            if (dup2(service, STDERR_FILENO) >= 0)
+                dprintf(STDERR_FILENO, "native entry, pid=%d\n", (int)getpid());
+            if (service != STDERR_FILENO) close(service);
+        }
+    }
     if (log) fprintf(log, "native entry, pid=%d\n", (int)getpid());
     const unsigned short classes[] = {RTP_PRIO_NORMAL, RTP_PRIO_REALTIME};
     for (unsigned i = 0; i < sizeof(classes)/sizeof(classes[0]); i++) {
@@ -34,6 +42,8 @@ int __wrap_main(int argc, char **argv) {
         if (set == 0 && lookup == 0 && actual.type == want.type && actual.prio == want.prio) {
             if (log) {
                 fprintf(log, "entering Go runtime\n");
+                if (strcmp(PAYLOAD_NAME, "rclone") == 0)
+                    dprintf(STDERR_FILENO, "priority verified, entering Go runtime\n");
                 // The probe has no credentials. Keep its runtime output even
                 // when the manager provides no console or Go cannot reopen a file.
                 if (strcmp(PAYLOAD_NAME, "probe") == 0) {
