@@ -1,5 +1,13 @@
 // Translation order: English, Japanese, Spanish, French, Korean, Traditional Chinese.
 const translations = {
+  "可用 {0} / 总容量 {1}": [
+    "{0} free / {1} total",
+    "空き {0} / 合計 {1}",
+    "{0} disponibles / {1} en total",
+    "{0} disponibles / {1} au total",
+    "사용 가능 {0} / 전체 {1}",
+    "可用 {0} / 總容量 {1}",
+  ],
   清除已完成: [
     "Clear completed",
     "完了履歴を消去",

@@ -20,6 +20,7 @@ with tempfile.TemporaryDirectory() as data, sync_playwright() as playwright:
         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
         page.goto("http://127.0.0.1:18976/")
         pane = page.locator("#panes section").first
+        expect(pane.locator(".disk-space")).to_be_visible()
         pane.get_by_role("button", name="review.txt", exact=True).click()
         expect(page.locator("#viewer pre")).to_have_text("preview fixture")
         page.locator("#viewer .close").click()

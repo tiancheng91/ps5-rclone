@@ -137,8 +137,32 @@ function updateButtons() {
   }
 }
 
+function renderDiskSpace(p) {
+  const label = $(p.el, ".disk-space");
+  label.hidden = !p.capacity;
+  label.textContent = p.capacity
+    ? tr("可用 {0} / 总容量 {1}", size(p.capacity.free), size(p.capacity.total))
+    : "";
+}
+
+async function readDiskSpace(p, sequence) {
+  try {
+    const usage = await rc("operations/about", { fs: "/" + p.path });
+    if (p.sequence !== sequence) return;
+    if ([usage.free, usage.total].every((value) => Number.isFinite(value) && value >= 0)) {
+      p.capacity = usage;
+      renderDiskSpace(p);
+    }
+  } catch {
+    // Some mounts allow directory listing but cannot report capacity.
+  }
+}
+
 async function list(p) {
   const seq = ++p.sequence;
+  p.capacity = null;
+  renderDiskSpace(p);
+  if (p.fs === local) readDiskSpace(p, seq);
   p.ready = false;
   p.selected.clear();
   p.items = [];
@@ -1228,6 +1252,7 @@ window.addEventListener("hashchange", () => {
 
 initSettings(rc, message, () => {
   panes.forEach((p, i) => {
+    renderDiskSpace(p);
     $(p.el, "h2").textContent = tr(i ? "右侧" : "左侧");
   });
   updateButtons();
