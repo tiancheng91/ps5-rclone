@@ -7,6 +7,7 @@ import (
 	"embed"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
@@ -153,7 +154,7 @@ func startWebViewEntry(addresses []string, scheme, base string) {
 	}
 }
 
-func run() error {
+func run() (runErr error) {
 	if runtime.GOMAXPROCS(0) > 4 {
 		runtime.GOMAXPROCS(4)
 	}
@@ -169,11 +170,26 @@ func run() error {
 		}
 	}
 	listenFile = filepath.Join(root, "listen-address")
+	if err := os.MkdirAll(root, 0700); err != nil {
+		return err
+	}
+	logFile, err := os.OpenFile(filepath.Join(root, "rclone.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
+	if err != nil {
+		return err
+	}
+	defer logFile.Close()
+	logger := slog.New(slog.NewTextHandler(logFile, nil))
+	defer func() {
+		if runErr != nil {
+			logger.Error("startup failed", "error", runErr)
+		}
+	}()
+	logger.Info("Go startup", "pid", os.Getpid(), "commit", buildCommit)
 	queue.file = filepath.Join(root, "tasks", "history.json")
 	for _, path := range []string{root, root + "/cache", root + "/tmp"} {
 		if err := os.MkdirAll(path, 0700); err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
+			logger.Error("prepare directories", "error", err)
+			return err
 		}
 	}
 	args := []string{os.Args[0], "--config", root + "/rclone.conf", "--cache-dir", root + "/cache", "--temp-dir", root + "/tmp"}
@@ -199,6 +215,7 @@ func run() error {
 			savedAddr = addr
 			args = append(args, "--rc-addr", addr)
 		}
+		logger.Info("preparing Web UI", "configured_address", savedAddr)
 		dir, err := os.MkdirTemp(filepath.Join(root, "tmp"), "webui-")
 		if err != nil {
 			return err
@@ -222,10 +239,31 @@ func run() error {
 			user = "admin"
 		}
 		rc.Add(rc.Call{Path: "ps5/config/text", Title: "Read or replace rclone.conf", Fn: configText})
-		args = append(args, "rcd", "--rc-files", dir, "--rc-user", user)
-		// Command-line credentials override environment defaults. Resolve them
-		// after Cobra has parsed both forms of --rc-user and --rc-pass.
+		args = append(args, "--log-file", logFile.Name(), "rcd", "--rc-files", dir, "--rc-user", user)
+		explicitPass := os.Getenv("RCLONE_RC_PASS") != ""
+		for _, arg := range extra {
+			if arg == "--rc-pass" || strings.HasPrefix(arg, "--rc-pass=") {
+				explicitPass = true
+			}
+		}
+		if !explicitPass {
+			logger.Info("generating Web UI credentials")
+			password := rand.Text()
+
+			// rclone registers its environment defaults at package initialization.
+			if err := cmd.Root.PersistentFlags().Set("rc-pass", password); err != nil {
+				return err
+			}
+			if runtime.GOOS == "freebsd" {
+				if err := os.WriteFile(filepath.Join(root, "webui-password"), []byte(password+"\n"), 0600); err != nil {
+					return err
+				}
+			} else {
+				fmt.Fprintf(os.Stderr, "Web UI password: %s\n", password)
+			}
+		}
 		cobra.OnInitialize(func() {
+			logger.Info("command options initialized")
 			startPowerMonitor()
 			flags := cmd.Root.PersistentFlags()
 			addresses, _ := flags.GetStringArray("rc-addr")
@@ -241,20 +279,12 @@ func run() error {
 			if len(addresses) == 1 {
 				startWebViewEntry(addresses, scheme, base)
 			}
-			password, _ := flags.GetString("rc-pass")
-			if password != "" {
-				return
-			}
-			password = rand.Text()
-			if err := flags.Set("rc-pass", password); err != nil {
-				panic(err)
-			}
-			login, _ := flags.GetString("rc-user")
-			fmt.Fprintf(os.Stderr, "Web UI login: %s / %s\n", login, password)
+			logger.Info("starting Web UI", "addresses", addresses, "scheme", scheme)
 		})
 	}
 	os.Args = append(args, extra...)
 	startupLog("starting rclone command")
+	logger.Info("dispatching rclone command")
 	cmd.Main()
 	return nil
 }
