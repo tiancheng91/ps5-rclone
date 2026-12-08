@@ -774,6 +774,20 @@ dialog .actions,
   max-height: 65vh;
   object-fit: contain;
 }
+
+#tools {
+  max-width: 54rem;
+  margin: 1rem auto;
+  padding: 1.25rem;
+  background: var(--panel);
+  border-radius: 1rem;
+}
+#tools label, .backup-path, #tools output { display: block; margin: .6rem 0; }
+.backup-games input { margin-inline-end: .65rem; }
+.backup-tree details { margin: .35rem 0 .35rem 1rem; }
+.backup-picker summary { cursor: pointer; padding: .4rem; }
+.backup-path { overflow-wrap: anywhere; }
+.backup-start { margin-top: 1rem; }
 </style>
   <svg aria-hidden="true" style="display: none">
     <symbol id="i-files" viewBox="0 0 24 24">
@@ -833,8 +847,22 @@ dialog .actions,
   </header>
   <main>
     <nav class="view-switch">
-      <a href="#files">文件管理器</a><a href="#tasks">传输任务</a>
+      <a href="#files">文件管理器</a><a href="#tasks">传输任务</a><a href="#tools">工具</a>
     </nav>
+    <section id="tools" hidden>
+      <h2>存档备份</h2>
+      <p>请先退出游戏，再备份原始存档。</p>
+      <label>用户<select class="backup-user"></select></label>
+      <button class="select-games" type="button">全选</button>
+      <div class="backup-games"></div>
+      <h3>目标目录</h3>
+      <code class="backup-path"></code>
+      <details class="backup-picker"><summary>选择目录</summary><div class="backup-tree"></div>
+        <button class="backup-mkdir" type="button">新建目录</button>
+      </details>
+      <button class="primary backup-start" disabled>开始备份</button>
+      <output role="status"></output>
+    </section>
     <div id="files">
       <div class="page-head">
         <div>
@@ -1182,6 +1210,21 @@ dialog .actions,
   </dialog>
   <script>// Translation order: English, Japanese, Spanish, French, Korean, Traditional Chinese.
 const translations = {
+  "工具": ["Tools", "ツール", "Herramientas", "Outils", "도구", "工具"],
+  "存档备份": ["Save backups", "セーブデータのバックアップ", "Copias de partidas", "Sauvegardes de jeux", "게임 저장 데이터 백업", "存檔備份"],
+  "请先退出游戏，再备份原始存档。": ["Close the game before backing up its original save files.", "ゲームを終了してからセーブデータをバックアップしてください。", "Cierra el juego antes de copiar sus archivos de guardado.", "Quittez le jeu avant de copier ses fichiers de sauvegarde.", "게임을 종료한 후 원본 저장 파일을 백업하세요.", "請先退出遊戲，再備份原始存檔。"],
+  "用户": ["User", "ユーザー", "Usuario", "Utilisateur", "사용자", "使用者"],
+  "全选": ["Select all", "すべて選択", "Seleccionar todo", "Tout sélectionner", "모두 선택", "全選"],
+  "目标目录": ["Destination folder", "保存先フォルダー", "Carpeta de destino", "Dossier de destination", "대상 폴더", "目標目錄"],
+  "选择目录": ["Choose folder", "フォルダーを選択", "Elegir carpeta", "Choisir un dossier", "폴더 선택", "選擇目錄"],
+  "选择此目录": ["Use this folder", "このフォルダーを使用", "Usar esta carpeta", "Utiliser ce dossier", "이 폴더 사용", "選擇此目錄"],
+  "开始备份": ["Start backup", "バックアップ開始", "Iniciar copia", "Lancer la sauvegarde", "백업 시작", "開始備份"],
+  "备份所选 {0} 款游戏": ["Back up selected games ({0})", "選択したゲームをバックアップ（{0}）", "Copiar juegos seleccionados ({0})", "Sauvegarder les jeux sélectionnés ({0})", "선택한 게임 백업 ({0})", "備份所選 {0} 款遊戲"],
+  "没有找到游戏存档": ["No game saves found", "セーブデータが見つかりません", "No hay partidas guardadas", "Aucune sauvegarde trouvée", "저장 데이터가 없습니다", "沒有找到遊戲存檔"],
+  "已备份": ["Backed up", "バックアップ済み", "Copia realizada", "Sauvegardé", "백업됨", "已備份"],
+  "有更新": ["Changed", "変更あり", "Modificado", "Modifié", "변경됨", "有更新"],
+  "正在打包": ["Creating ZIP", "ZIP 作成中", "Creando ZIP", "Création du ZIP", "ZIP 생성 중", "正在打包"],
+
   "保存存储配置？": ["Save storage configuration?", "ストレージ設定を保存しますか？", "¿Guardar la configuración?", "Enregistrer la configuration ?", "저장소 설정을 저장할까요?", "儲存儲存空間設定？"],
   "保存后，rclone 将使用编辑器中的配置连接存储。": ["After saving, rclone will use the configuration in the editor to connect to your storage.", "保存すると、rclone はエディターの設定でストレージに接続します。", "Al guardar, rclone usará esta configuración para conectarse al almacenamiento.", "Après l’enregistrement, rclone utilisera cette configuration pour accéder au stockage.", "저장하면 rclone이 편집기의 설정으로 저장소에 연결합니다.", "儲存後，rclone 將使用編輯器中的設定連線至儲存空間。"],
   "继续编辑": ["Keep editing", "編集を続ける", "Seguir editando", "Continuer la modification", "계속 편집", "繼續編輯"],
@@ -2474,11 +2517,13 @@ document.addEventListener("navigationchange", syncPadPolling);
 syncPadPolling();
 
 function selectView() {
+  const tools = location.hash === "#tools";
+  document.querySelector("#tools").hidden = !tools;
   const tasks = location.hash === "#tasks";
-  document.querySelector("#files").hidden = tasks;
+  document.querySelector("#files").hidden = tasks || tools;
   document.querySelector("#tasks").hidden = !tasks;
   for (const link of document.querySelectorAll(".view-switch a")) {
-    if (link.hash === (tasks ? "#tasks" : "#files"))
+    if (link.hash === (tools ? "#tools" : tasks ? "#tasks" : "#files"))
       link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
@@ -2809,6 +2854,200 @@ function initStorageManager(rc, refresh) {
 
 
 
+function initBackup(rc, question) {
+  const page = document.querySelector("#tools");
+  const find = (selector) => page.querySelector(selector);
+  const user = find(".backup-user");
+  const list = find(".backup-games");
+  const tree = find(".backup-tree");
+  const start = find(".backup-start");
+  const status = find("output");
+  let games = [],
+    selected = new Set(),
+    target,
+    busy = false,
+    session = 0;
+  try {
+    target = JSON.parse(prefs.getItem("backup-target"));
+  } catch {}
+  function paint() {
+    find(".backup-path").textContent = target
+      ? target.fs + target.dir
+      : tr("选择目录");
+    start.disabled = busy || !target || !selected.size;
+    start.textContent = tr("备份所选 {0} 款游戏", selected.size);
+  }
+  function rows() {
+    list.replaceChildren();
+    selected.clear();
+    for (const game of games.filter((g) => g.User === user.value)) {
+      const label = document.createElement("label");
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = !game.Unchanged;
+      if (check.checked) selected.add(game.Path);
+      check.onchange = () => {
+        if (check.checked) selected.add(game.Path);
+        else selected.delete(game.Path);
+        paint();
+      };
+      label.append(
+        check,
+        game.Name +
+          " · " +
+          game.Platform +
+          (game.Name === game.ID ? "" : " · " + game.ID),
+      );
+      if (game.LastBackup)
+        label.append(
+          " · " +
+            tr(game.Unchanged ? "已备份" : "有更新") +
+            " · " +
+            new Date(game.LastBackup).toLocaleString(),
+        );
+      list.append(label);
+    }
+    paint();
+  }
+  user.onchange = rows;
+  find(".select-games").onclick = () => {
+    const all = [...list.querySelectorAll("input")];
+    const value = all.some((check) => !check.checked);
+    for (const check of all) {
+      check.checked = value;
+      check.onchange();
+    }
+  };
+  function branch(fs, dir, label) {
+    const node = document.createElement("details"),
+      head = document.createElement("summary");
+    head.textContent = label;
+    const choose = document.createElement("button");
+    choose.textContent = tr("选择此目录");
+    choose.onclick = () => {
+      target = { fs, dir };
+      find(".backup-picker").open = false;
+      load();
+    };
+    const children = document.createElement("div");
+    node.append(head, choose, children);
+    let loaded = false,
+      loading = false;
+    node.ontoggle = async () => {
+      if (!node.open || loaded || loading) return;
+      loading = true;
+      children.textContent = tr("正在读取…");
+      try {
+        const data = await rc("operations/list", {
+          fs,
+          remote: dir,
+          opt: { dirsOnly: true },
+        });
+        children.replaceChildren();
+        for (const item of (data.list || [])
+          .filter((i) => i.IsDir)
+          .sort((a, b) => a.Name.localeCompare(b.Name))) {
+          children.append(branch(fs, item.Path, item.Name));
+        }
+        loaded = true;
+      } catch (err) {
+        children.textContent = err.message;
+      } finally {
+        loading = false;
+      }
+    };
+    return node;
+  }
+  async function load() {
+    if (location.hash !== "#tools") return;
+    const seq = ++session;
+    games = [];
+    rows();
+    tree.replaceChildren();
+    status.textContent = tr("正在读取…");
+    try {
+      const [catalog, stores] = await Promise.all([
+        rc(
+          "ps5/backup/games",
+          target ? { dstFs: target.fs, targetDir: target.dir } : {},
+        ),
+        rc("config/listremotes"),
+      ]);
+      if (seq !== session) return;
+      games = catalog.games || [];
+      const previousUser = user.value;
+      user.replaceChildren(
+        ...[...new Set(games.map((g) => g.User))].map(
+          (id) => new Option(id, id),
+        ),
+      );
+      if (games.some((g) => g.User === previousUser)) user.value = previousUser;
+      tree.append(branch("/", "", "/"));
+      for (const name of stores.remotes || [])
+        tree.append(branch(name + ":", "", name + ":"));
+      rows();
+      status.textContent = games.length ? "" : tr("没有找到游戏存档");
+    } catch (err) {
+      if (seq === session) status.textContent = err.message;
+    }
+  }
+  find(".backup-mkdir").onclick = async () => {
+    if (!target) {
+      status.textContent = tr("选择目录");
+      return;
+    }
+    const parent = target;
+    const name = await question(
+      tr("新建目录") + " · " + parent.fs + parent.dir,
+      "",
+    );
+    if (!name) return;
+    if (name === "." || name === ".." || /[\\/\x00]/.test(name)) {
+      status.textContent = tr("请输入单个文件名。");
+      return;
+    }
+    const dir = [parent.dir, name].filter(Boolean).join("/");
+    try {
+      await rc("operations/mkdir", { fs: parent.fs, remote: dir });
+      target = { fs: parent.fs, dir };
+      find(".backup-picker").open = false;
+      await load();
+    } catch (err) {
+      status.textContent = err.message;
+    }
+  };
+  start.onclick = async () => {
+    if (start.disabled) return;
+    const destination = target;
+    busy = true;
+    paint();
+    try {
+      const result = await rc("ps5/backup/start", {
+        dstFs: destination.fs,
+        targetDir: destination.dir,
+        targetKey: destination.key || "",
+        games: [...selected],
+      });
+      prefs.setItem(
+        "backup-target",
+        JSON.stringify({ ...destination, key: result.targetKey }),
+      );
+      target = { ...destination, key: result.targetKey };
+      location.hash = "tasks";
+    } catch (err) {
+      status.textContent = err.message;
+    } finally {
+      busy = false;
+      paint();
+    }
+  };
+  window.addEventListener("hashchange", load);
+  load();
+}
+
+
+
+
 
 
 // Older console WebViews expose append() but lack replaceChildren().
@@ -2851,6 +3090,8 @@ async function rc(method,b={}) {
  case 'ps5/icon/status':return {status:'unsupported'};
  case 'ps5/settings/get':return {version:'preview',localDirectory:'/data',address:sessionStorage.getItem('demo-address')||'0.0.0.0:7466'};
  case 'ps5/settings/save':sessionStorage.setItem('demo-address',b.address);return {};
+ case 'ps5/backup/games':return {games:[{User:'00000001',ID:'PPSA12345',Name:'PPSA12345',Platform:'PS5',Path:'00000001/savedata_prospero/PPSA12345'}]};
+ case 'ps5/backup/start':demoTasks.push(...b.games.map(p=>({ID:String(++demoID),Kind:'backup',Status:'queued',Source:'/',Item:{Path:p,Dir:true},Destination:b.dstFs,TargetDir:b.targetDir,Bytes:0,Total:0})));return {targetKey:'demo'};
  case 'operations/about':return {free:384*1024**3,total:825*1024**3};
  case 'operations/stat':return {item:Object.hasOwn(files,b.remote)?{IsDir:files[b.remote]===null}:null};
  case 'operations/mkdir':files[b.remote]=null;return {};
@@ -3408,7 +3649,7 @@ async function refreshTasks() {
       const title = document.createElement("strong");
       title.textContent =
         tr(
-          { move: "移动", upload: "上传", download: "下载", copy: "复制" }[
+          { backup: "存档备份", move: "移动", upload: "上传", download: "下载", copy: "复制" }[
             t.Kind
           ] || "复制",
         ) +
@@ -3422,7 +3663,7 @@ async function refreshTasks() {
         t.Item.Path +
         " → " +
         t.Destination +
-        join(t.TargetDir, t.Item.Path.split("/").pop());
+        (t.Archive || (t.Kind === "backup" ? t.TargetDir : join(t.TargetDir, t.Item.Path.split("/").pop())));
       const bar = document.createElement("progress");
       bar.max = 100;
       const completed = t.Status === "done";
@@ -3438,6 +3679,7 @@ async function refreshTasks() {
           ? Math.floor(bar.value) + "%"
           : "";
       detail.textContent = [
+        t.Kind === "backup" && t.Status === "running" ? tr(t.BackupStage === "upload" ? "上传" : "正在打包") : "",
         percent,
         size(t.Bytes) + (t.Total ? " / " + size(t.Total) : ""),
         t.Status === "running" ? size(t.Speed) + "/s" : "",
@@ -4156,5 +4398,7 @@ initStorageManager(rc, async () => {
   await storage();
   await Promise.all(panes.map(list));
 });
+
+initBackup(rc, fileQuestion);
 </script>
 </html>

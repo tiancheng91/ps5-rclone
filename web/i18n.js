@@ -1,5 +1,20 @@
 // Translation order: English, Japanese, Spanish, French, Korean, Traditional Chinese.
 const translations = {
+  "工具": ["Tools", "ツール", "Herramientas", "Outils", "도구", "工具"],
+  "存档备份": ["Save backups", "セーブデータのバックアップ", "Copias de partidas", "Sauvegardes de jeux", "게임 저장 데이터 백업", "存檔備份"],
+  "请先退出游戏，再备份原始存档。": ["Close the game before backing up its original save files.", "ゲームを終了してからセーブデータをバックアップしてください。", "Cierra el juego antes de copiar sus archivos de guardado.", "Quittez le jeu avant de copier ses fichiers de sauvegarde.", "게임을 종료한 후 원본 저장 파일을 백업하세요.", "請先退出遊戲，再備份原始存檔。"],
+  "用户": ["User", "ユーザー", "Usuario", "Utilisateur", "사용자", "使用者"],
+  "全选": ["Select all", "すべて選択", "Seleccionar todo", "Tout sélectionner", "모두 선택", "全選"],
+  "目标目录": ["Destination folder", "保存先フォルダー", "Carpeta de destino", "Dossier de destination", "대상 폴더", "目標目錄"],
+  "选择目录": ["Choose folder", "フォルダーを選択", "Elegir carpeta", "Choisir un dossier", "폴더 선택", "選擇目錄"],
+  "选择此目录": ["Use this folder", "このフォルダーを使用", "Usar esta carpeta", "Utiliser ce dossier", "이 폴더 사용", "選擇此目錄"],
+  "开始备份": ["Start backup", "バックアップ開始", "Iniciar copia", "Lancer la sauvegarde", "백업 시작", "開始備份"],
+  "备份所选 {0} 款游戏": ["Back up selected games ({0})", "選択したゲームをバックアップ（{0}）", "Copiar juegos seleccionados ({0})", "Sauvegarder les jeux sélectionnés ({0})", "선택한 게임 백업 ({0})", "備份所選 {0} 款遊戲"],
+  "没有找到游戏存档": ["No game saves found", "セーブデータが見つかりません", "No hay partidas guardadas", "Aucune sauvegarde trouvée", "저장 데이터가 없습니다", "沒有找到遊戲存檔"],
+  "已备份": ["Backed up", "バックアップ済み", "Copia realizada", "Sauvegardé", "백업됨", "已備份"],
+  "有更新": ["Changed", "変更あり", "Modificado", "Modifié", "변경됨", "有更新"],
+  "正在打包": ["Creating ZIP", "ZIP 作成中", "Creando ZIP", "Création du ZIP", "ZIP 생성 중", "正在打包"],
+
   "保存存储配置？": ["Save storage configuration?", "ストレージ設定を保存しますか？", "¿Guardar la configuración?", "Enregistrer la configuration ?", "저장소 설정을 저장할까요?", "儲存儲存空間設定？"],
   "保存后，rclone 将使用编辑器中的配置连接存储。": ["After saving, rclone will use the configuration in the editor to connect to your storage.", "保存すると、rclone はエディターの設定でストレージに接続します。", "Al guardar, rclone usará esta configuración para conectarse al almacenamiento.", "Après l’enregistrement, rclone utilisera cette configuration pour accéder au stockage.", "저장하면 rclone이 편집기의 설정으로 저장소에 연결합니다.", "儲存後，rclone 將使用編輯器中的設定連線至儲存空間。"],
   "继续编辑": ["Keep editing", "編集を続ける", "Seguir editando", "Continuer la modification", "계속 편집", "繼續編輯"],

@@ -768,3 +768,17 @@ dialog .actions,
   max-height: 65vh;
   object-fit: contain;
 }
+
+#tools {
+  max-width: 54rem;
+  margin: 1rem auto;
+  padding: 1.25rem;
+  background: var(--panel);
+  border-radius: 1rem;
+}
+#tools label, .backup-path, #tools output { display: block; margin: .6rem 0; }
+.backup-games input { margin-inline-end: .65rem; }
+.backup-tree details { margin: .35rem 0 .35rem 1rem; }
+.backup-picker summary { cursor: pointer; padding: .4rem; }
+.backup-path { overflow-wrap: anywhere; }
+.backup-start { margin-top: 1rem; }

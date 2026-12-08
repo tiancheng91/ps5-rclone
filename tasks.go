@@ -31,6 +31,8 @@ type copyItem struct {
 }
 
 type copyTask struct {
+	BackupFingerprint, BackupTime, BackupStage               string   `json:",omitempty"`
+	Archive                                                  string   `json:",omitempty"`
 	Overwrite                                                bool     `json:",omitempty"`
 	Skipped, Failed                                          []string `json:",omitempty"`
 	Cleared                                                  bool     `json:",omitempty"`
@@ -234,6 +236,9 @@ func retryTask(_ context.Context, in rc.Params) (rc.Params, error) {
 			return nil, errors.New("select the browser file again to upload")
 		}
 		next := copyTask{Overwrite: original.Overwrite, Kind: original.Kind, ID: rand.Text(), Source: original.Source, Destination: original.Destination, TargetDir: original.TargetDir, Item: original.Item, Status: "queued"}
+		if original.Kind == "backup" {
+			next.TargetKey = original.TargetKey
+		}
 		if original.resumable() && (original.SourceWait != "" || original.TargetWait != "") {
 			next.SourceKey = original.SourceKey
 			next.TargetKey = original.TargetKey
@@ -276,7 +281,7 @@ func taskList(ctx context.Context, in rc.Params) (rc.Params, error) {
 		if limit > 0 && int64(len(out)) >= limit && !canCancel(t.Status) {
 			continue
 		}
-		if t.Status == "running" && t.Kind != "upload" {
+		if t.Status == "running" && t.Kind != "upload" && (t.Kind != "backup" || t.BackupStage == "upload") {
 			t.progress(ctx)
 		}
 		out = append(out, t)
@@ -419,6 +424,9 @@ func transfer(ctx context.Context, t *copyTask) error {
 	cfg.IgnoreExisting = !t.Overwrite
 	cfg.IgnoreTimes = t.Overwrite
 	cfg.NoCheckDest = false
+	if t.Kind == "backup" {
+		return transferBackup(ctx, t)
+	}
 	target := path.Join(t.TargetDir, path.Base(t.Item.Path))
 	dstFS, err := cache.Get(ctx, t.Destination)
 	if err != nil {

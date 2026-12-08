@@ -25,6 +25,7 @@ import (
 	"sync"
 	"unsafe"
 
+	"github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/rc"
 )
 
@@ -40,9 +41,11 @@ func iconOperation(_ context.Context, op byte) (rc.Params, error) {
 		if op == '+' {
 			install = 1
 		}
-		result := C.ps5_change_icon(install, (*C.uchar)(unsafe.Pointer(&homeIcon[0])), C.size_t(len(homeIcon)))
+		var stage *C.char
+		result := C.ps5_change_icon(install, (*C.uchar)(unsafe.Pointer(&homeIcon[0])), C.size_t(len(homeIcon)), &stage)
+		fs.Logf(nil, "WebView icon %c: %s, result=0x%08x", op, C.GoString(stage), uint32(result))
 		if result != 0 {
-			return nil, fmt.Errorf("PS5 icon operation: 0x%08x", uint32(result))
+			return nil, fmt.Errorf("PS5 icon: %s (0x%08x)", C.GoString(stage), uint32(result))
 		}
 	}
 	return rc.Params{"status": "ready"}, nil

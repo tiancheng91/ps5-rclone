@@ -66,8 +66,22 @@
   </header>
   <main>
     <nav class="view-switch">
-      <a href="#files">文件管理器</a><a href="#tasks">传输任务</a>
+      <a href="#files">文件管理器</a><a href="#tasks">传输任务</a><a href="#tools">工具</a>
     </nav>
+    <section id="tools" hidden>
+      <h2>存档备份</h2>
+      <p>请先退出游戏，再备份原始存档。</p>
+      <label>用户<select class="backup-user"></select></label>
+      <button class="select-games" type="button">全选</button>
+      <div class="backup-games"></div>
+      <h3>目标目录</h3>
+      <code class="backup-path"></code>
+      <details class="backup-picker"><summary>选择目录</summary><div class="backup-tree"></div>
+        <button class="backup-mkdir" type="button">新建目录</button>
+      </details>
+      <button class="primary backup-start" disabled>开始备份</button>
+      <output role="status"></output>
+    </section>
     <div id="files">
       <div class="page-head">
         <div>

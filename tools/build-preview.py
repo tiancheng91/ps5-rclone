@@ -30,6 +30,8 @@ async function rc(method,b={}) {
  case 'ps5/icon/status':return {status:'unsupported'};
  case 'ps5/settings/get':return {version:'preview',localDirectory:'/data',address:sessionStorage.getItem('demo-address')||'0.0.0.0:7466'};
  case 'ps5/settings/save':sessionStorage.setItem('demo-address',b.address);return {};
+ case 'ps5/backup/games':return {games:[{User:'00000001',ID:'PPSA12345',Name:'PPSA12345',Platform:'PS5',Path:'00000001/savedata_prospero/PPSA12345'}]};
+ case 'ps5/backup/start':demoTasks.push(...b.games.map(p=>({ID:String(++demoID),Kind:'backup',Status:'queued',Source:'/',Item:{Path:p,Dir:true},Destination:b.dstFs,TargetDir:b.targetDir,Bytes:0,Total:0})));return {targetKey:'demo'};
  case 'operations/about':return {free:384*1024**3,total:825*1024**3};
  case 'operations/stat':return {item:Object.hasOwn(files,b.remote)?{IsDir:files[b.remote]===null}:null};
  case 'operations/mkdir':files[b.remote]=null;return {};
@@ -151,7 +153,7 @@ end = app.index("const viewer", start)
 app = app[:start] + ("const demoMedia=" + json.dumps(media_urls) +
     "; for(const path of Object.keys(demoMedia))stores['/'][path]='';" +
     "function mediaURL(p,item){return demoMedia[item.Path]||'';}\n") + app[end:]
-modules=[(web/name).read_text() for name in ['i18n.js','navigation.js','settings.js','storage-manager.js']]+[app]
+modules=[(web/name).read_text() for name in ['i18n.js','navigation.js','settings.js','storage-manager.js','backup.js']]+[app]
 app='\n'.join(re.sub(r'^export \{[^}]*\};|^import [^;]*;','',module,flags=re.M).replace('export function ','function ') for module in modules)
 html=(web/'index.html').read_text()
 html=re.sub(r'<link\s+rel="stylesheet"\s+href="style.css"\s*/?>',lambda _: '<style>'+(web/'style.css').read_text()+'</style>',html)

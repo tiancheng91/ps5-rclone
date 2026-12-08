@@ -1,3 +1,4 @@
+import { initBackup } from "./backup.js";
 import { initStorageManager } from "./storage-manager.js";
 import { tr, localize, language, prefs } from "./i18n.js";
 import { initSettings } from "./settings.js";
@@ -499,7 +500,7 @@ async function refreshTasks() {
       const title = document.createElement("strong");
       title.textContent =
         tr(
-          { move: "移动", upload: "上传", download: "下载", copy: "复制" }[
+          { backup: "存档备份", move: "移动", upload: "上传", download: "下载", copy: "复制" }[
             t.Kind
           ] || "复制",
         ) +
@@ -513,7 +514,7 @@ async function refreshTasks() {
         t.Item.Path +
         " → " +
         t.Destination +
-        join(t.TargetDir, t.Item.Path.split("/").pop());
+        (t.Archive || (t.Kind === "backup" ? t.TargetDir : join(t.TargetDir, t.Item.Path.split("/").pop())));
       const bar = document.createElement("progress");
       bar.max = 100;
       const completed = t.Status === "done";
@@ -529,6 +530,7 @@ async function refreshTasks() {
           ? Math.floor(bar.value) + "%"
           : "";
       detail.textContent = [
+        t.Kind === "backup" && t.Status === "running" ? tr(t.BackupStage === "upload" ? "上传" : "正在打包") : "",
         percent,
         size(t.Bytes) + (t.Total ? " / " + size(t.Total) : ""),
         t.Status === "running" ? size(t.Speed) + "/s" : "",
@@ -1263,3 +1265,5 @@ initStorageManager(rc, async () => {
   await storage();
   await Promise.all(panes.map(list));
 });
+
+initBackup(rc, fileQuestion);

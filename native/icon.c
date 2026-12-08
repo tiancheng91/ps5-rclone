@@ -41,7 +41,8 @@ static int put(const char *path, const unsigned char *data, size_t len) {
     return -1;
 }
 
-int ps5_change_icon(int install, const unsigned char *icon, size_t icon_size) {
+int ps5_change_icon(int install, const unsigned char *icon, size_t icon_size, const char **stage) {
+    *stage = "load AppInstUtil";
     void *module = dlopen("/system/common/lib/libSceAppInstUtil.sprx", RTLD_NOW);
     if (!module) module = dlopen("libSceAppInstUtil.sprx", RTLD_NOW);
     if (!module) return -ENOENT;
@@ -49,17 +50,34 @@ int ps5_change_icon(int install, const unsigned char *icon, size_t icon_size) {
     int (*term)(void) = dlsym(module, "sceAppInstUtilTerminate");
     int (*add)(const char *, const char *, void *) = dlsym(module, "sceAppInstUtilAppInstallTitleDir");
     int (*remove_title)(const char *) = dlsym(module, "sceAppInstUtilAppUnInstall");
+    int (*scan)(void *) = dlsym(module, "sceAppInstUtilAppInstallAll");
+    int (*exists)(const char *, int *) = dlsym(module, "sceAppInstUtilAppExists");
+    *stage = "resolve AppInstUtil functions";
     int result = -ENOSYS;
-    if (!init || !term || (install ? !add : !remove_title)) goto done;
+    if (!init || !term || (install ? ((!add && !scan) || !exists) : !remove_title)) goto done;
+    *stage = "write " SYS;
     if (install && (directory(APP, 0755) || directory(SYS, 0755) ||
         put(SYS "/icon0.png", icon, icon_size) ||
         put(SYS "/param.json", (const unsigned char *)param, sizeof(param)-1))) {
-        result = -1;
+        result = errno ? -errno : -EIO;
         goto done;
     }
+    *stage = "initialize AppInstUtil";
     result = init();
     if (result == 0) {
-        result = install ? add(TITLE, "/user/app/", NULL) : remove_title(TITLE);
+        if (!install) {
+            *stage = "uninstall " TITLE;
+            result = remove_title(TITLE);
+        } else {
+            *stage = add ? "register title directory" : "scan application directory";
+            result = add ? add(TITLE, "/user/app/", NULL) : scan(NULL);
+            if (result == 0 || (unsigned)result == 0x80990002u) {
+                int registered = 0;
+                *stage = "verify registered title " TITLE;
+                result = exists(TITLE, &registered);
+                if (result == 0 && !registered) result = -ENOENT;
+            }
+        }
         term();
     }
 done:

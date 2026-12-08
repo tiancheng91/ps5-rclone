@@ -149,11 +149,13 @@ document.addEventListener("navigationchange", syncPadPolling);
 syncPadPolling();
 
 function selectView() {
+  const tools = location.hash === "#tools";
+  document.querySelector("#tools").hidden = !tools;
   const tasks = location.hash === "#tasks";
-  document.querySelector("#files").hidden = tasks;
+  document.querySelector("#files").hidden = tasks || tools;
   document.querySelector("#tasks").hidden = !tasks;
   for (const link of document.querySelectorAll(".view-switch a")) {
-    if (link.hash === (tasks ? "#tasks" : "#files"))
+    if (link.hash === (tools ? "#tools" : tasks ? "#tasks" : "#files"))
       link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
