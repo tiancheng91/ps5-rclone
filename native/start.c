@@ -24,7 +24,7 @@ int __wrap_main(int argc, char **argv) {
         int service = open("/data/rclone/rclone.log", O_WRONLY | O_CREAT | O_APPEND, 0600);
         if (service >= 0) {
             if (dup2(service, STDERR_FILENO) >= 0)
-                dprintf(STDERR_FILENO, "native entry, pid=%d\n", (int)getpid());
+                fprintf(stderr, "native entry, pid=%d\n", (int)getpid());
             if (service != STDERR_FILENO) close(service);
         }
     }
@@ -43,7 +43,7 @@ int __wrap_main(int argc, char **argv) {
             if (log) {
                 fprintf(log, "entering Go runtime\n");
                 if (strcmp(PAYLOAD_NAME, "rclone") == 0)
-                    dprintf(STDERR_FILENO, "priority verified, entering Go runtime\n");
+                    fprintf(stderr, "priority verified, entering Go runtime\n");
                 // The probe has no credentials. Keep its runtime output even
                 // when the manager provides no console or Go cannot reopen a file.
                 if (strcmp(PAYLOAD_NAME, "probe") == 0) {
