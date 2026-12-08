@@ -47,6 +47,13 @@ jobs:
           (cd "$RUNNER_TEMP/rclone" && go test -overlay="$RUNNER_TEMP/test-overlay/overlay.json" "$GITHUB_WORKSPACE/tasks.go" "$GITHUB_WORKSPACE/rest.go" "$GITHUB_WORKSPACE/oauthidentity.go" "$GITHUB_WORKSPACE/rest_test.go")
           RCLONE_SRC="$RUNNER_TEMP/rclone" ./build.sh linux
           RCLONE_PS5_DATA="$RUNNER_TEMP/smoke" dist/ps5-rclone version
+      - name: Exercise packaged Web UI in Chromium
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser-test"
+          source "$RUNNER_TEMP/browser-test/bin/activate"
+          pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          python tools/test-webui.py
       - uses: actions/upload-artifact@v4
         with:
           name: ps5-rclone-linux-amd64

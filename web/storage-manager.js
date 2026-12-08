@@ -84,11 +84,10 @@ export function initStorageManager(rc, refresh) {
           }
           list.append(
             button(tr("保存配置"), async () => {
-              const changes = Object.fromEntries(
-                inputs
-                  .filter(([, f, v]) => f.value !== v)
-                  .map(([k, f]) => [k, f.value]),
-              );
+              const changes = Object.create(null);
+              for (const [key, field, value] of inputs) {
+                if (field.value !== value) changes[key] = field.value;
+              }
               if (Object.keys(changes).length)
                 await rc("ps5/config/text", {
                   name,
@@ -129,9 +128,12 @@ export function initStorageManager(rc, refresh) {
     editor.focus();
   }
   function sections(text) {
-    return new Set(
-      Array.from(text.matchAll(/^\s*\[([^\]\r\n]+)\]\s*$/gm), (m) => m[1]),
-    );
+    const names = new Set();
+    for (const line of text.split(/\r?\n/)) {
+      const section = /^\s*\[([^\]\r\n]+)\]\s*$/.exec(line);
+      if (section) names.add(section[1]);
+    }
+    return names;
   }
   dialog.querySelector("#visual-mode").onclick = () => run(visual);
   dialog.querySelector("#code-mode").onclick = () => {

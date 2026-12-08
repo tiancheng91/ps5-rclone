@@ -1044,7 +1044,7 @@ dialog .actions,
         >配置名称<input
           name="name"
           required
-          pattern="[A-Za-z0-9_-]+"
+          pattern="[A-Za-z0-9_\-]+"
           title="使用字母、数字、下划线或连字符"
       /></label>
       <div id="provider-picker">
@@ -2276,7 +2276,7 @@ function moveFocus(dx, dy) {
   const scope = document.querySelector("dialog[open]") || document;
   const candidates = [
     ...scope.querySelectorAll(
-      "button:not(:disabled),a[href],select:not(:disabled),input:not(:disabled)",
+      "button:not(:disabled),a[href],select:not(:disabled),input:not(:disabled),textarea:not(:disabled),summary",
     ),
   ].filter((el) => el.getClientRects().length && !el.matches(":disabled"));
   const active = document.activeElement;
@@ -2325,6 +2325,7 @@ document.addEventListener("keydown", (event) => {
     return;
   if (
     !directions[event.key] ||
+    !(event.target instanceof Element) ||
     event.target.matches("select,input:not([type=checkbox]),textarea")
   )
     return;
@@ -2380,7 +2381,7 @@ function readPad(time) {
       } else if (edge(0)) {
         if (el instanceof HTMLSelectElement)
           editSelect = editSelect ? null : el;
-        else if (el.matches("a,button,input")) el.click();
+        else if (el.matches("a,button,input,textarea,summary")) el.click();
         else moveFocus(0, 1);
       } else {
         const i = [12, 13, 14, 15].find((i) => pressed[i]);
@@ -2659,11 +2660,10 @@ function initStorageManager(rc, refresh) {
           }
           list.append(
             button(tr("保存配置"), async () => {
-              const changes = Object.fromEntries(
-                inputs
-                  .filter(([, f, v]) => f.value !== v)
-                  .map(([k, f]) => [k, f.value]),
-              );
+              const changes = Object.create(null);
+              for (const [key, field, value] of inputs) {
+                if (field.value !== value) changes[key] = field.value;
+              }
               if (Object.keys(changes).length)
                 await rc("ps5/config/text", {
                   name,
@@ -2704,9 +2704,12 @@ function initStorageManager(rc, refresh) {
     editor.focus();
   }
   function sections(text) {
-    return new Set(
-      Array.from(text.matchAll(/^\s*\[([^\]\r\n]+)\]\s*$/gm), (m) => m[1]),
-    );
+    const names = new Set();
+    for (const line of text.split(/\r?\n/)) {
+      const section = /^\s*\[([^\]\r\n]+)\]\s*$/.exec(line);
+      if (section) names.add(section[1]);
+    }
+    return names;
   }
   dialog.querySelector("#visual-mode").onclick = () => run(visual);
   dialog.querySelector("#code-mode").onclick = () => {
@@ -2742,6 +2745,13 @@ function initStorageManager(rc, refresh) {
 
 
 
+// Older console WebViews expose append() but lack replaceChildren().
+if (!Element.prototype.replaceChildren) {
+  Element.prototype.replaceChildren = function (...children) {
+    this.textContent = "";
+    this.append(...children);
+  };
+}
 const $ = (root, selector) => root.querySelector(selector);
 const notice = document.querySelector("#notice");
 const panes = [];

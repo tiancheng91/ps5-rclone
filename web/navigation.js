@@ -3,7 +3,7 @@ function moveFocus(dx, dy) {
   const scope = document.querySelector("dialog[open]") || document;
   const candidates = [
     ...scope.querySelectorAll(
-      "button:not(:disabled),a[href],select:not(:disabled),input:not(:disabled)",
+      "button:not(:disabled),a[href],select:not(:disabled),input:not(:disabled),textarea:not(:disabled),summary",
     ),
   ].filter((el) => el.getClientRects().length && !el.matches(":disabled"));
   const active = document.activeElement;
@@ -52,6 +52,7 @@ document.addEventListener("keydown", (event) => {
     return;
   if (
     !directions[event.key] ||
+    !(event.target instanceof Element) ||
     event.target.matches("select,input:not([type=checkbox]),textarea")
   )
     return;
@@ -107,7 +108,7 @@ function readPad(time) {
       } else if (edge(0)) {
         if (el instanceof HTMLSelectElement)
           editSelect = editSelect ? null : el;
-        else if (el.matches("a,button,input")) el.click();
+        else if (el.matches("a,button,input,textarea,summary")) el.click();
         else moveFocus(0, 1);
       } else {
         const i = [12, 13, 14, 15].find((i) => pressed[i]);
