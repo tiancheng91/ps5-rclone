@@ -266,10 +266,7 @@ func run() (runErr error) {
 			logger.Info("command options initialized")
 			startPowerMonitor()
 			flags := cmd.Root.PersistentFlags()
-			addresses, _ := flags.GetStringArray("rc-addr")
-			if savedAddr != "" {
-				addresses = []string{savedAddr}
-			}
+			addresses := rc.Opt.HTTP.ListenAddr
 			cert, _ := flags.GetString("rc-cert")
 			base, _ := flags.GetString("rc-baseurl")
 			scheme := "http"
