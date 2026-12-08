@@ -1,7 +1,6 @@
 package main
 
 /*
-#cgo LDFLAGS: -lSceIpmi -lSceAppInstUtil -lSceUserService -lSceSystemService
 #include "native/icon.c"
 #include <stdint.h>
 extern int sceKernelOpenEventFlag(intptr_t *, const char *);
