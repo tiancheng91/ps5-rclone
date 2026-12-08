@@ -267,6 +267,32 @@ dialog,
   padding: 7px 8px 7px calc(var(--hit) + 7px);
   border-block: 1px solid var(--edge);
 }
+.list-loading:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  font-size: .85em;
+}
+.list-loading::before {
+  content: "";
+  width: .85em;
+  height: .85em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  color: var(--accent);
+  animation: list-loading-spin .8s linear infinite;
+}
+@keyframes list-loading-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .list-loading::before { animation: none; }
+}
+.list[aria-busy="true"] {
+  opacity: .5;
+  pointer-events: none;
+}
 .list {
   height: clamp(195px, 30vh, 430px);
   overflow: auto;

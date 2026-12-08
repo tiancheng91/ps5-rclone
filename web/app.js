@@ -147,9 +147,10 @@ async function list(p) {
     ? document.activeElement
     : null;
   const oldPath = oldFocus?.closest(".row")?.dataset.path;
+  const loading = $(p.el, ".list-loading");
+  loading.hidden = false;
   area.setAttribute("aria-busy", "true");
   area.inert = true;
-  if (!area.childNodes.length) area.textContent = tr("正在读取…");
   $(p.el, "code").textContent = p.fs + p.path;
   $(p.el, ".up").disabled = !p.path;
   updateButtons();
@@ -224,6 +225,7 @@ async function list(p) {
   if (seq === p.sequence) {
     area.inert = false;
     area.setAttribute("aria-busy", "false");
+    loading.hidden = true;
   }
   updateButtons();
 }

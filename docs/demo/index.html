@@ -273,6 +273,32 @@ dialog,
   padding: 7px 8px 7px calc(var(--hit) + 7px);
   border-block: 1px solid var(--edge);
 }
+.list-loading:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  font-size: .85em;
+}
+.list-loading::before {
+  content: "";
+  width: .85em;
+  height: .85em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  color: var(--accent);
+  animation: list-loading-spin .8s linear infinite;
+}
+@keyframes list-loading-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .list-loading::before { animation: none; }
+}
+.list[aria-busy="true"] {
+  opacity: .5;
+  pointer-events: none;
+}
 .list {
   height: clamp(195px, 30vh, 430px);
   overflow: auto;
@@ -840,6 +866,7 @@ dialog .actions,
         <div class="pane-label">
           <svg class="icon" aria-hidden="true"><use href="#i-pane" /></svg>
           <h2></h2>
+          <span class="list-loading" role="status" hidden>正在读取…</span>
         </div>
         <button class="refresh" aria-label="刷新" title="刷新">
           <svg class="icon" aria-hidden="true">
@@ -2989,9 +3016,10 @@ async function list(p) {
     ? document.activeElement
     : null;
   const oldPath = oldFocus?.closest(".row")?.dataset.path;
+  const loading = $(p.el, ".list-loading");
+  loading.hidden = false;
   area.setAttribute("aria-busy", "true");
   area.inert = true;
-  if (!area.childNodes.length) area.textContent = tr("正在读取…");
   $(p.el, "code").textContent = p.fs + p.path;
   $(p.el, ".up").disabled = !p.path;
   updateButtons();
@@ -3066,6 +3094,7 @@ async function list(p) {
   if (seq === p.sequence) {
     area.inert = false;
     area.setAttribute("aria-busy", "false");
+    loading.hidden = true;
   }
   updateButtons();
 }
