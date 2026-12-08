@@ -861,7 +861,8 @@ const submitConfig = $(form, ".primary");
 document.querySelector("#add").onclick = async () => {
   document.querySelector("#storage-manager").close();
   dialog.showModal();
-  if (catalog) return;
+  if (catalog || fields.providerSearch.disabled) return;
+  fields.providerSearch.disabled = toggle.disabled = true;
   submitConfig.disabled = true;
   try {
     const { providers } = await rc("config/providers");
@@ -872,6 +873,7 @@ document.querySelector("#add").onclick = async () => {
   } catch (error) {
     $(form, "output").textContent = message(error);
   } finally {
+    fields.providerSearch.disabled = toggle.disabled = false;
     submitConfig.disabled = !fields.type.value;
   }
 };
