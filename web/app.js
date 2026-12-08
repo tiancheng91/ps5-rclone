@@ -14,7 +14,7 @@ const notice = document.querySelector("#notice");
 const panes = [];
 const join = (...parts) => parts.filter(Boolean).join("/");
 const local = "/";
-let localStart = "data/rclone";
+let localStart = "data";
 const message = (error) => error.message || String(error);
 
 async function rc(method, body = {}) {
@@ -824,8 +824,8 @@ for (const [index, title] of [tr("左侧"), tr("右侧")].entries()) {
 
 async function storage(initial = false) {
   if (initial) {
-    const paths = await rc("config/paths");
-    localStart = paths.config.split("/").slice(1, -1).join("/");
+    const { localDirectory } = await rc("ps5/settings/get");
+    localStart = localDirectory.replace(/^\/+/, "");
     panes.forEach((p) => {
       p.path = localStart;
     });

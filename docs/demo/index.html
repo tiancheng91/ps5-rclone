@@ -2784,7 +2784,7 @@ const notice = document.querySelector("#notice");
 const panes = [];
 const join = (...parts) => parts.filter(Boolean).join("/");
 const local = "/";
-let localStart = "data/rclone";
+let localStart = "data";
 const message = (error) => error.message || String(error);
 
 
@@ -2810,7 +2810,7 @@ async function rc(method,b={}) {
  const files=stores[b.fs], now=new Date().toISOString();
  switch(method){
  case 'ps5/icon/status':return {status:'unsupported'};
- case 'ps5/settings/get':return {version:'preview',address:sessionStorage.getItem('demo-address')||'0.0.0.0:7466'};
+ case 'ps5/settings/get':return {version:'preview',localDirectory:'/data',address:sessionStorage.getItem('demo-address')||'0.0.0.0:7466'};
  case 'ps5/settings/save':sessionStorage.setItem('demo-address',b.address);return {};
  case 'operations/stat':return {item:Object.hasOwn(files,b.remote)?{IsDir:files[b.remote]===null}:null};
  case 'operations/mkdir':files[b.remote]=null;return {};
@@ -3677,8 +3677,8 @@ for (const [index, title] of [tr("左侧"), tr("右侧")].entries()) {
 
 async function storage(initial = false) {
   if (initial) {
-    const paths = await rc("config/paths");
-    localStart = paths.config.split("/").slice(1, -1).join("/");
+    const { localDirectory } = await rc("ps5/settings/get");
+    localStart = localDirectory.replace(/^\/+/, "");
     panes.forEach((p) => {
       p.path = localStart;
     });

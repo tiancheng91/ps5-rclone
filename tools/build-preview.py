@@ -28,7 +28,7 @@ async function rc(method,b={}) {
  const files=stores[b.fs], now=new Date().toISOString();
  switch(method){
  case 'ps5/icon/status':return {status:'unsupported'};
- case 'ps5/settings/get':return {version:'preview',address:sessionStorage.getItem('demo-address')||'0.0.0.0:7466'};
+ case 'ps5/settings/get':return {version:'preview',localDirectory:'/data',address:sessionStorage.getItem('demo-address')||'0.0.0.0:7466'};
  case 'ps5/settings/save':sessionStorage.setItem('demo-address',b.address);return {};
  case 'operations/stat':return {item:Object.hasOwn(files,b.remote)?{IsDir:files[b.remote]===null}:null};
  case 'operations/mkdir':files[b.remote]=null;return {};
