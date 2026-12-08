@@ -298,6 +298,17 @@
     </section>
     <output role="status"></output>
   </dialog>
+  <dialog id="config-confirm" aria-labelledby="config-confirm-title" aria-describedby="config-confirm-description">
+    <form method="dialog">
+      <h2 id="config-confirm-title">保存存储配置？</h2>
+      <p id="config-confirm-description">保存后，rclone 将使用编辑器中的配置连接存储。</p>
+      <ul hidden></ul>
+      <div class="actions">
+        <button value="cancel" autofocus>继续编辑</button>
+        <button class="primary" value="save">保存配置</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="config">
     <form>
       <h2>新增存储</h2>

@@ -1,5 +1,10 @@
 // Translation order: English, Japanese, Spanish, French, Korean, Traditional Chinese.
 const translations = {
+  "保存存储配置？": ["Save storage configuration?", "ストレージ設定を保存しますか？", "¿Guardar la configuración?", "Enregistrer la configuration ?", "저장소 설정을 저장할까요?", "儲存儲存空間設定？"],
+  "保存后，rclone 将使用编辑器中的配置连接存储。": ["After saving, rclone will use the configuration in the editor to connect to your storage.", "保存すると、rclone はエディターの設定でストレージに接続します。", "Al guardar, rclone usará esta configuración para conectarse al almacenamiento.", "Après l’enregistrement, rclone utilisera cette configuration pour accéder au stockage.", "저장하면 rclone이 편집기의 설정으로 저장소에 연결합니다.", "儲存後，rclone 將使用編輯器中的設定連線至儲存空間。"],
+  "继续编辑": ["Keep editing", "編集を続ける", "Seguir editando", "Continuer la modification", "계속 편집", "繼續編輯"],
+  "新增连接：{0}": ["Add connections: {0}", "追加する接続：{0}", "Añadir conexiones: {0}", "Connexions à ajouter : {0}", "추가할 연결: {0}", "新增連線：{0}"],
+  "移除连接：{0}": ["Remove connections: {0}", "削除する接続：{0}", "Eliminar conexiones: {0}", "Connexions à supprimer : {0}", "삭제할 연결: {0}", "移除連線：{0}"],
   "可用 {0} / 总容量 {1}": [
     "{0} free / {1} total",
     "空き {0} / 合計 {1}",

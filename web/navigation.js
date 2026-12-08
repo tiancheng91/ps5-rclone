@@ -1,6 +1,9 @@
 // Spatial navigation is opt-in. Native keyboard editing stays with the browser.
+function activeDialog() {
+  return document.activeElement?.closest("dialog[open]") || document.querySelector("dialog[open]");
+}
 function moveFocus(dx, dy) {
-  const scope = document.querySelector("dialog[open]") || document;
+  const scope = activeDialog() || document;
   const candidates = [
     ...scope.querySelectorAll(
       "button:not(:disabled),a[href],select:not(:disabled),input:not(:disabled),textarea:not(:disabled),summary",
@@ -97,12 +100,12 @@ function readPad(time) {
       const edge = (i) => pressed[i] && !held[i];
       const el = document.activeElement;
       if (editSelect !== el) editSelect = null;
-      if (edge(3) && !document.querySelector("dialog[open]")) {
+      if (edge(3) && !activeDialog()) {
         el.dispatchEvent(new Event("fileactions", { bubbles: true }));
       } else if (edge(1)) {
         if (editSelect) editSelect = null;
-        else if (document.querySelector("dialog[open]"))
-          document.querySelector("dialog[open]").close();
+        else if (activeDialog())
+          activeDialog().close();
         else
           document.querySelector("section.active .up:not(:disabled)")?.click();
       } else if (edge(0)) {

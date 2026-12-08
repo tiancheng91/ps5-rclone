@@ -144,17 +144,28 @@ export function initStorageManager(rc, refresh) {
       if (revision === undefined || editor.value === original) return;
       const before = sections(original),
         after = sections(editor.value);
-      const diff = (x, y) => [...x].filter((k) => !y.has(k)).join(", ") || "—";
-      if (
-        !confirm(
-          tr(
-            "替换整个配置？新增：{0}；移除：{1}",
-            diff(after, before),
-            diff(before, after),
-          ),
-        )
-      )
+      const confirmBox = document.querySelector("#config-confirm");
+      const summary = confirmBox.querySelector("ul");
+      summary.replaceChildren();
+      for (const [label, names, previous] of [
+        ["新增连接：{0}", after, before],
+        ["移除连接：{0}", before, after],
+      ]) {
+        const changed = [...names].filter((name) => !previous.has(name));
+        if (changed.length) {
+          const item = document.createElement("li");
+          item.textContent = tr(label, changed.join(", "));
+          summary.append(item);
+        }
+      }
+      summary.hidden = !summary.children.length;
+      confirmBox.returnValue = "cancel";
+      confirmBox.showModal();
+      await new Promise((resolve) => confirmBox.addEventListener("close", resolve, { once: true }));
+      if (confirmBox.returnValue !== "save") {
+        editor.focus();
         return;
+      }
       await rc("ps5/config/text", { text: editor.value, revision });
       await refresh();
       await visual();
