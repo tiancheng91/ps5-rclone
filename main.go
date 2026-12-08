@@ -250,8 +250,8 @@ func run() (runErr error) {
 			logger.Info("generating Web UI credentials")
 			password := rand.Text()
 
-			// rclone registers its environment defaults at package initialization.
-			if err := cmd.Root.PersistentFlags().Set("rc-pass", password); err != nil {
+			// cmd.Main registers RC flags after this point and reads their environment defaults.
+			if err := os.Setenv("RCLONE_RC_PASS", password); err != nil {
 				return err
 			}
 			if runtime.GOOS == "freebsd" {
