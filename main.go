@@ -262,7 +262,12 @@ func run() (runErr error) {
 				fmt.Fprintf(os.Stderr, "Web UI password: %s\n", password)
 			}
 		}
-		cobra.OnInitialize(func() {
+		rcd, _, err := cmd.Root.Find([]string{"rcd"})
+		if err != nil {
+			return err
+		}
+		runRCD := rcd.Run
+		rcd.Run = func(command *cobra.Command, operands []string) {
 			logger.Info("command options initialized")
 			startPowerMonitor()
 			flags := cmd.Root.PersistentFlags()
@@ -277,7 +282,8 @@ func run() (runErr error) {
 				startWebViewEntry(addresses, scheme, base)
 			}
 			logger.Info("starting Web UI", "addresses", addresses, "scheme", scheme)
-		})
+			runRCD(command, operands)
+		}
 	}
 	os.Args = append(args, extra...)
 	startupLog("starting rclone command")
