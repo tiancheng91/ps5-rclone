@@ -5,6 +5,7 @@ root=$(cd "$(dirname "$0")" && pwd)
 commit=$(git -C "$root" rev-parse --short=12 HEAD)
 version=$(git -C "$root" describe --tags --exact-match HEAD 2>/dev/null || echo dev)
 link_flags="-s -w -X main.buildCommit=$commit -X main.buildVersion=$version"
+(cd "$root" && npm ci --no-audit --no-fund && npm run build)
 cd "$RCLONE_SRC"
 test "$(git rev-parse HEAD)" = e982ff36668f5130d94b4f70409babb3d964df42
 mkdir -p "$root/dist"

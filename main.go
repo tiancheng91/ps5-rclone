@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"context"
-	"crypto/rand"
 	"embed"
 	"fmt"
 	"io"
@@ -234,34 +233,8 @@ func run() (runErr error) {
 				return err
 			}
 		}
-		user := os.Getenv("RCLONE_RC_USER")
-		if user == "" {
-			user = "admin"
-		}
 		rc.Add(rc.Call{Path: "ps5/config/text", Title: "Read or replace rclone.conf", Fn: configText})
-		args = append(args, "--log-file", logFile.Name(), "rcd", "--rc-files", dir, "--rc-user", user)
-		explicitPass := os.Getenv("RCLONE_RC_PASS") != ""
-		for _, arg := range extra {
-			if arg == "--rc-pass" || strings.HasPrefix(arg, "--rc-pass=") {
-				explicitPass = true
-			}
-		}
-		if !explicitPass {
-			logger.Info("generating Web UI credentials")
-			password := rand.Text()
-
-			// cmd.Main registers RC flags after this point and reads their environment defaults.
-			if err := os.Setenv("RCLONE_RC_PASS", password); err != nil {
-				return err
-			}
-			if runtime.GOOS == "freebsd" {
-				if err := os.WriteFile(filepath.Join(root, "webui-password"), []byte(password+"\n"), 0600); err != nil {
-					return err
-				}
-			} else {
-				fmt.Fprintf(os.Stderr, "Web UI password: %s\n", password)
-			}
-		}
+		args = append(args, "--log-file", logFile.Name(), "rcd", "--rc-files", dir, "--rc-no-auth")
 		rcd, _, err := cmd.Root.Find([]string{"rcd"})
 		if err != nil {
 			return err

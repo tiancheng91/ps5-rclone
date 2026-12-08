@@ -1,0 +1,8 @@
+{
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  },
+  "scripts": {
+    "build": "esbuild web/app.js --bundle --format=iife --target=es2016 --outfile=web/app-compat.js"
+  }
+}

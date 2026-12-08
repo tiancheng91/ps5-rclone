@@ -2,6 +2,13 @@ import { initStorageManager } from "./storage-manager.js";
 import { tr, localize, language, prefs } from "./i18n.js";
 import { initSettings } from "./settings.js";
 import "./navigation.js";
+// Older console WebViews expose append() but lack replaceChildren().
+if (!Element.prototype.replaceChildren) {
+  Element.prototype.replaceChildren = function (...children) {
+    this.textContent = "";
+    this.append(...children);
+  };
+}
 const $ = (root, selector) => root.querySelector(selector);
 const notice = document.querySelector("#notice");
 const panes = [];

@@ -9,7 +9,7 @@ text = source.read_text()
 anchor = '\trouter.Get("/*", s.handler)'
 if text.count(anchor) != 1:
     raise RuntimeError("Unexpected upstream RC router")
-text = text.replace(anchor, '''	if WebMedia != nil && s.server.UsingAuth() {
+text = text.replace(anchor, '''	if WebMedia != nil && (s.noAuth || s.server.UsingAuth()) {
 		router.Get("/ps5/media", WebMedia)
 		router.Head("/ps5/media", WebMedia)
 	}

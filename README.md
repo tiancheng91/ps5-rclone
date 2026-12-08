@@ -15,7 +15,7 @@ tar -xzf ps5-rclone-linux-amd64.tar.gz
 ./ps5-rclone webui
 ```
 
-默认用户名为 `admin`，PS5 每次启动自动生成的密码保存在 `/data/rclone/webui-password`，Linux 版在终端显示。启动阶段、监听地址和服务错误记录在数据目录的 `rclone.log`。局域网访问请将地址中的 `127.0.0.1` 换成设备 IP。登录后可以读写当前进程能访问的文件。请只在可信网络开放此服务。
+默认直接打开 Web UI。启动阶段、监听地址和服务错误记录在数据目录的 `rclone.log`。局域网访问请将地址中的 `127.0.0.1` 换成设备 IP。同一局域网中的设备可以读写当前进程能访问的文件。请只在可信网络开放此服务。
 
 ## 使用文件管理器
 
@@ -56,7 +56,9 @@ PS5 构建使用 SDK v0.50 的 CRT 和外部链接器，把 Go 入口、文件�
 
 ### 运行参数与数据
 
-无参数或 `webui` 启动带认证的 rcd 和内置网页，默认监听 `0.0.0.0:7466`。支持 CLI 的 `rcd`、`rc`、`copy`、`sync`、`ls`、`config` 和 `version`；当前构建未启用 FUSE。PS5 配置和任务历史位于 `/data/rclone/`，Linux 默认使用 `~/.config/ps5-rclone/`。可用 `RCLONE_PS5_DATA` 覆盖数据目录，使用 `RCLONE_RC_USER`、`RCLONE_RC_PASS` 指定登录凭据。
+构建需要 Node.js 和 npm。构建脚本使用锁定版本的 esbuild 生成兼容旧版 WebView 的单文件脚本。
+
+无参数或 `webui` 启动rcd 和内置网页，默认监听 `0.0.0.0:7466`。支持 CLI 的 `rcd`、`rc`、`copy`、`sync`、`ls`、`config` 和 `version`；当前构建未启用 FUSE。PS5 配置和任务历史位于 `/data/rclone/`，Linux 默认使用 `~/.config/ps5-rclone/`。可用 `RCLONE_PS5_DATA` 覆盖数据目录。
 
 复制默认高层最多尝试 3 次（含首次），低层重试参数为 10。任务历史保存在 `tasks/history.json`。进程退出后没有通用的单文件字节级检查点。
 
@@ -72,7 +74,7 @@ PS5 构建使用 SDK v0.50 的 CRT 和外部链接器，把 Go 入口、文件�
 静态预览的通用向导从当前构建的 `config/providers` 生成各后端的基础配置项。启动本地 Web UI 后，可在项目根目录执行以下命令更新预览。预览中的输入仅用于演示；实际授权和后端动态问答由运行中的 rclone 处理。
 
 ```sh
-curl -fsS -u "$RCLONE_RC_USER:$RCLONE_RC_PASS" -X POST http://127.0.0.1:7466/config/providers | python3 tools/build-preview.py
+curl -fsS -X POST http://127.0.0.1:7466/config/providers | python3 tools/build-preview.py
 ```
 
 ### 静态官网与 Cloudflare

@@ -154,7 +154,7 @@ modules=[(web/name).read_text() for name in ['i18n.js','navigation.js','settings
 app='\n'.join(re.sub(r'^export \{[^}]*\};|^import [^;]*;','',module,flags=re.M).replace('export function ','function ') for module in modules)
 html=(web/'index.html').read_text()
 html=re.sub(r'<link\s+rel="stylesheet"\s+href="style.css"\s*/?>',lambda _: '<style>'+(web/'style.css').read_text()+'</style>',html)
-html=re.sub(r'<script type="module" src="app.js"></script\s*>',lambda _: '<script>'+app+'</script>',html)
+html=re.sub(r'<script defer src="app-compat.js"></script\s*>',lambda _: '<script>'+app+'</script>',html)
 html=html.replace('离线演示 · 使用示例文件，可预览和双向复制。新增存储仅在当前页面有效，请勿填写真实凭据。','演示使用示例文件。可双向复制或试建存储，刷新后还原。请勿输入真实凭据。')
 html=html.replace('name="clientID" required','name="clientID" value="demo-client" readonly required').replace('name="secret" type="password"','name="secret" value="demo-secret" readonly type="password"').replace('name="token" type="password"',"""name="token" value='{&quot;access_token&quot;:&quot;demo&quot;,&quot;refresh_token&quot;:&quot;demo&quot;}' readonly type="password" """)
 html=html.replace('在有浏览器的电脑上使用 rclone v1.76.0 和自己的 Google 桌面应用 OAuth 凭据。将下方占位符替换为实际值，运行命令后在浏览器登录。','演示已填入模拟授权结果。实际部署时，在电脑上运行下列命令完成 Google 登录，再回填结果。')
