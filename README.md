@@ -2,7 +2,7 @@
 
 # ps5-rclone
 
-**In development · release candidate.** Run rclone directly on a PS5 and manage files from a browser on your home network. The test target is PS5 Slim 12.40 with OnionHEN. Hardware validation of the current RC is still in progress.
+**In development · release candidate.** Run rclone directly on a PS5 and manage files from a browser on your home network. The test environment is a PS5 Slim running system software 12.40 with OnionHEN. Compatibility with other PS5 system software versions has yet to be verified.
 
 **English** · [简体中文](README.zh-CN.md)
 
