@@ -1,38 +1,42 @@
-// Translation order: English, Japanese, Spanish, French, Korean, Traditional Chinese.
+// Translation order: English, Japanese, Spanish, French, Korean, Traditional Chinese, German, Brazilian Portuguese.
 const translations = {
-  "更改目录": ["Change folder", "フォルダーを変更", "Cambiar carpeta", "Changer de dossier", "폴더 변경", "變更目錄"],
-  "选择备份目录": ["Choose a backup folder", "バックアップ先を選択", "Elegir carpeta de copias", "Choisir le dossier de sauvegarde", "백업 폴더 선택", "選擇備份目錄"],
-  "本机无对应存档": ["No matching local save", "本体に対応するセーブなし", "Sin partida local", "Aucune sauvegarde locale correspondante", "일치하는 로컬 저장 없음", "本機無對應存檔"],
-  "备份": ["Backup","バックアップ","Copia","Sauvegarder","백업","備份"],
-  "恢复": ["Restore","復元","Restaurar","Restaurer","복원","還原"],
-  "{0} 个版本": ["Versions: {0}", "バージョン数：{0}", "Versiones: {0}", "Versions : {0}", "버전 {0}개", "{0} 個版本"],
-  "备份版本": ["Backup versions", "バックアップ履歴", "Versiones de copia", "Versions sauvegardées", "백업 버전", "備份版本"],
-  "暂无备份版本": ["No backups in this folder", "このフォルダーにバックアップはありません", "No hay copias en esta carpeta", "Aucune sauvegarde dans ce dossier", "이 폴더에 백업이 없습니다", "此目錄尚無備份版本"],
-  "恢复存档": ["Restore save", "セーブを復元", "Restaurar partida", "Restaurer la sauvegarde", "저장 데이터 복원", "還原存檔"],
-  "请先退出游戏。将用 {0} 覆盖本地存档 {1}，并保留恢复前副本。": ["Close the game. Replace the local save at {1} with {0}? The previous save will be kept.", "ゲームを終了してください。{1} を {0} で上書きしますか？元のデータは保持されます。", "Cierra el juego. ¿Reemplazar {1} con {0}? Se conservará la copia anterior.", "Quittez le jeu. Remplacer {1} par {0} ? La sauvegarde précédente sera conservée.", "게임을 종료하세요. {0}으로 {1}을 덮어쓸까요? 기존 저장 데이터는 보관됩니다.", "請先退出遊戲。將用 {0} 覆蓋本機存檔 {1}，並保留還原前副本。"],
+  "可以先在电脑上配置好 rclone，再把 rclone.conf 的内容复制到这里。": ["You can set up rclone on your computer, then paste the contents of rclone.conf here.", "パソコンで rclone を設定してから、rclone.conf の内容をここに貼り付けられます。", "Puedes configurar rclone en tu ordenador y pegar aquí el contenido de rclone.conf.", "Vous pouvez configurer rclone sur votre ordinateur, puis coller ici le contenu de rclone.conf.", "컴퓨터에서 rclone을 설정한 뒤 rclone.conf 내용을 여기에 붙여넣을 수 있습니다.", "可以先在電腦上設定好 rclone，再將 rclone.conf 的內容複製到這裡。", "Du kannst rclone am Computer einrichten und anschließend den Inhalt der rclone.conf hier einfügen.", "Você pode configurar o rclone no computador e colar aqui o conteúdo do rclone.conf."],
+  "插入示例": ["Insert example", "記入例を挿入", "Insertar ejemplo", "Insérer un exemple", "예시 삽입", "插入範例", "Beispiel einfügen", "Inserir exemplo"],
+  "密码请填写 rclone obscure 的输出": ["For the password, use the output of rclone obscure", "パスワードには rclone obscure の出力を入力", "Para la contraseña, usa la salida de rclone obscure", "Pour le mot de passe, utilisez la sortie de rclone obscure", "비밀번호에는 rclone obscure 출력값을 입력하세요", "密碼請填寫 rclone obscure 的輸出", "Für das Passwort die Ausgabe von rclone obscure verwenden", "Para a senha, use a saída de rclone obscure"],
+  "更改目录": ["Change folder", "フォルダーを変更", "Cambiar carpeta", "Changer de dossier", "폴더 변경", "變更目錄", "Ordner wechseln", "Alterar pasta"],
+  "选择备份目录": ["Choose a backup folder", "バックアップ先を選択", "Elegir carpeta de copias", "Choisir le dossier de sauvegarde", "백업 폴더 선택", "選擇備份目錄", "Sicherungsordner auswählen", "Escolher pasta de backup"],
+  "本机无对应存档": ["No matching local save", "本体に対応するセーブなし", "Sin partida local", "Aucune sauvegarde locale correspondante", "일치하는 로컬 저장 없음", "本機無對應存檔", "Kein passender lokaler Spielstand", "Nenhum salvamento local correspondente"],
+  "备份": ["Backup","バックアップ","Copia","Sauvegarder","백업","備份", "Sichern", "Fazer backup"],
+  "恢复": ["Restore","復元","Restaurar","Restaurer","복원","還原", "Wiederherstellen", "Restaurar"],
+  "{0} 个版本": ["Versions: {0}", "バージョン数：{0}", "Versiones: {0}", "Versions : {0}", "버전 {0}개", "{0} 個版本", "Versionen: {0}", "Versões: {0}"],
+  "备份版本": ["Backup versions", "バックアップ履歴", "Versiones de copia", "Versions sauvegardées", "백업 버전", "備份版本", "Sicherungsversionen", "Versões do backup"],
+  "暂无备份版本": ["No backups in this folder", "このフォルダーにバックアップはありません", "No hay copias en esta carpeta", "Aucune sauvegarde dans ce dossier", "이 폴더에 백업이 없습니다", "此目錄尚無備份版本", "Keine Sicherungen in diesem Ordner", "Nenhum backup nesta pasta"],
+  "恢复最新": ["Restore latest", "最新版を復元", "Restaurar última versión", "Restaurer la dernière version", "최신 버전 복원", "還原最新版本", "Neueste wiederherstellen", "Restaurar mais recente"],
+  "恢复存档": ["Restore save", "セーブを復元", "Restaurar partida", "Restaurer la sauvegarde", "저장 데이터 복원", "還原存檔", "Spielstand wiederherstellen", "Restaurar salvamento"],
+  "请先退出游戏。将用 {0} 覆盖本地存档 {1}，并保留恢复前副本。": ["Close the game. Replace the local save at {1} with {0}? The previous save will be kept.", "ゲームを終了してください。{1} を {0} で上書きしますか？元のデータは保持されます。", "Cierra el juego. ¿Reemplazar {1} con {0}? Se conservará la copia anterior.", "Quittez le jeu. Remplacer {1} par {0} ? La sauvegarde précédente sera conservée.", "게임을 종료하세요. {0}으로 {1}을 덮어쓸까요? 기존 저장 데이터는 보관됩니다.", "請先退出遊戲。將用 {0} 覆蓋本機存檔 {1}，並保留還原前副本。", "Spiel schließen. Lokalen Spielstand unter {1} durch {0} ersetzen? Der bisherige Spielstand bleibt als Kopie erhalten.", "Feche o jogo. Substituir o salvamento local em {1} por {0}? Uma cópia do salvamento anterior será mantida."],
 
-  "最近目录": ["Recent folders","最近のフォルダー","Carpetas recientes","Dossiers récents","최근 폴더","最近目錄"],
-  "游戏存档": ["Game saves","セーブデータ","Partidas guardadas","Sauvegardes de jeux","게임 저장 데이터","遊戲存檔"],
-  "工具": ["Tools", "ツール", "Herramientas", "Outils", "도구", "工具"],
-  "存档备份": ["Save backups", "セーブデータのバックアップ", "Copias de partidas", "Sauvegardes de jeux", "게임 저장 데이터 백업", "存檔備份"],
-  "请先退出游戏，再备份原始存档。": ["Close the game before backing up its original save files.", "ゲームを終了してからセーブデータをバックアップしてください。", "Cierra el juego antes de copiar sus archivos de guardado.", "Quittez le jeu avant de copier ses fichiers de sauvegarde.", "게임을 종료한 후 원본 저장 파일을 백업하세요.", "請先退出遊戲，再備份原始存檔。"],
-  "用户": ["User", "ユーザー", "Usuario", "Utilisateur", "사용자", "使用者"],
-  "全选": ["Select all", "すべて選択", "Seleccionar todo", "Tout sélectionner", "모두 선택", "全選"],
-  "目标目录": ["Destination folder", "保存先フォルダー", "Carpeta de destino", "Dossier de destination", "대상 폴더", "目標目錄"],
-  "选择目录": ["Choose folder", "フォルダーを選択", "Elegir carpeta", "Choisir un dossier", "폴더 선택", "選擇目錄"],
-  "选择此目录": ["Use this folder", "このフォルダーを使用", "Usar esta carpeta", "Utiliser ce dossier", "이 폴더 사용", "選擇此目錄"],
-  "开始备份": ["Start backup", "バックアップ開始", "Iniciar copia", "Lancer la sauvegarde", "백업 시작", "開始備份"],
-  "备份所选 {0} 款游戏": ["Back up selected games ({0})", "選択したゲームをバックアップ（{0}）", "Copiar juegos seleccionados ({0})", "Sauvegarder les jeux sélectionnés ({0})", "선택한 게임 백업 ({0})", "備份所選 {0} 款遊戲"],
-  "没有找到游戏存档": ["No game saves found", "セーブデータが見つかりません", "No hay partidas guardadas", "Aucune sauvegarde trouvée", "저장 데이터가 없습니다", "沒有找到遊戲存檔"],
-  "已备份": ["Backed up", "バックアップ済み", "Copia realizada", "Sauvegardé", "백업됨", "已備份"],
-  "有更新": ["Changed", "変更あり", "Modificado", "Modifié", "변경됨", "有更新"],
-  "正在打包": ["Creating ZIP", "ZIP 作成中", "Creando ZIP", "Création du ZIP", "ZIP 생성 중", "正在打包"],
+  "最近目录": ["Recent folders","最近のフォルダー","Carpetas recientes","Dossiers récents","최근 폴더","最近目錄", "Zuletzt verwendete Ordner", "Pastas recentes"],
+  "游戏存档": ["Game saves","セーブデータ","Partidas guardadas","Sauvegardes de jeux","게임 저장 데이터","遊戲存檔", "Spielstände", "Dados salvos dos jogos"],
+  "工具": ["Tools", "ツール", "Herramientas", "Outils", "도구", "工具", "Werkzeuge", "Ferramentas"],
+  "存档备份": ["Save backups", "セーブデータのバックアップ", "Copias de partidas", "Sauvegardes de jeux", "게임 저장 데이터 백업", "存檔備份", "Spielstandsicherungen", "Backups de jogos"],
+  "请先退出游戏，再备份原始存档。": ["Close the game before backing up its original save files.", "ゲームを終了してからセーブデータをバックアップしてください。", "Cierra el juego antes de copiar sus archivos de guardado.", "Quittez le jeu avant de copier ses fichiers de sauvegarde.", "게임을 종료한 후 원본 저장 파일을 백업하세요.", "請先退出遊戲，再備份原始存檔。", "Spiel vor dem Sichern der Spielstände schließen.", "Feche o jogo antes de fazer backup dos dados salvos."],
+  "用户": ["User", "ユーザー", "Usuario", "Utilisateur", "사용자", "使用者", "Benutzer", "Usuário"],
+  "全选": ["Select all", "すべて選択", "Seleccionar todo", "Tout sélectionner", "모두 선택", "全選", "Alle auswählen", "Selecionar tudo"],
+  "目标目录": ["Destination folder", "保存先フォルダー", "Carpeta de destino", "Dossier de destination", "대상 폴더", "目標目錄", "Zielordner", "Pasta de destino"],
+  "选择目录": ["Choose folder", "フォルダーを選択", "Elegir carpeta", "Choisir un dossier", "폴더 선택", "選擇目錄", "Ordner auswählen", "Escolher pasta"],
+  "选择此目录": ["Use this folder", "このフォルダーを使用", "Usar esta carpeta", "Utiliser ce dossier", "이 폴더 사용", "選擇此目錄", "Diesen Ordner verwenden", "Usar esta pasta"],
+  "开始备份": ["Start backup", "バックアップ開始", "Iniciar copia", "Lancer la sauvegarde", "백업 시작", "開始備份", "Sicherung starten", "Iniciar backup"],
+  "备份所选 {0} 款游戏": ["Back up selected games ({0})", "選択したゲームをバックアップ（{0}）", "Copiar juegos seleccionados ({0})", "Sauvegarder les jeux sélectionnés ({0})", "선택한 게임 백업 ({0})", "備份所選 {0} 款遊戲", "Ausgewählte Spiele sichern ({0})", "Fazer backup dos jogos selecionados ({0})"],
+  "没有找到游戏存档": ["No game saves found", "セーブデータが見つかりません", "No hay partidas guardadas", "Aucune sauvegarde trouvée", "저장 데이터가 없습니다", "沒有找到遊戲存檔", "Keine Spielstände gefunden", "Nenhum salvamento encontrado"],
+  "已备份": ["Backed up", "バックアップ済み", "Copia realizada", "Sauvegardé", "백업됨", "已備份", "Gesichert", "Backup concluído"],
+  "有更新": ["Changed", "変更あり", "Modificado", "Modifié", "변경됨", "有更新", "Geändert", "Alterado"],
+  "正在打包": ["Creating ZIP", "ZIP 作成中", "Creando ZIP", "Création du ZIP", "ZIP 생성 중", "正在打包", "ZIP wird erstellt", "Criando ZIP"],
 
-  "保存存储配置？": ["Save storage configuration?", "ストレージ設定を保存しますか？", "¿Guardar la configuración?", "Enregistrer la configuration ?", "저장소 설정을 저장할까요?", "儲存儲存空間設定？"],
-  "保存后，rclone 将使用编辑器中的配置连接存储。": ["After saving, rclone will use the configuration in the editor to connect to your storage.", "保存すると、rclone はエディターの設定でストレージに接続します。", "Al guardar, rclone usará esta configuración para conectarse al almacenamiento.", "Après l’enregistrement, rclone utilisera cette configuration pour accéder au stockage.", "저장하면 rclone이 편집기의 설정으로 저장소에 연결합니다.", "儲存後，rclone 將使用編輯器中的設定連線至儲存空間。"],
-  "继续编辑": ["Keep editing", "編集を続ける", "Seguir editando", "Continuer la modification", "계속 편집", "繼續編輯"],
-  "新增连接：{0}": ["Add connections: {0}", "追加する接続：{0}", "Añadir conexiones: {0}", "Connexions à ajouter : {0}", "추가할 연결: {0}", "新增連線：{0}"],
-  "移除连接：{0}": ["Remove connections: {0}", "削除する接続：{0}", "Eliminar conexiones: {0}", "Connexions à supprimer : {0}", "삭제할 연결: {0}", "移除連線：{0}"],
+  "保存存储配置？": ["Save storage configuration?", "ストレージ設定を保存しますか？", "¿Guardar la configuración?", "Enregistrer la configuration ?", "저장소 설정을 저장할까요?", "儲存儲存空間設定？", "Speicherkonfiguration speichern?", "Salvar configuração de armazenamento?"],
+  "保存后，rclone 将使用编辑器中的配置连接存储。": ["After saving, rclone will use the configuration in the editor to connect to your storage.", "保存すると、rclone はエディターの設定でストレージに接続します。", "Al guardar, rclone usará esta configuración para conectarse al almacenamiento.", "Après l’enregistrement, rclone utilisera cette configuration pour accéder au stockage.", "저장하면 rclone이 편집기의 설정으로 저장소에 연결합니다.", "儲存後，rclone 將使用編輯器中的設定連線至儲存空間。", "Nach dem Speichern verbindet sich rclone mit den Einstellungen aus dem Editor mit deinem Speicher.", "Após salvar, o rclone usará as configurações do editor para se conectar ao armazenamento."],
+  "继续编辑": ["Keep editing", "編集を続ける", "Seguir editando", "Continuer la modification", "계속 편집", "繼續編輯", "Weiter bearbeiten", "Continuar editando"],
+  "新增连接：{0}": ["Add connections: {0}", "追加する接続：{0}", "Añadir conexiones: {0}", "Connexions à ajouter : {0}", "추가할 연결: {0}", "新增連線：{0}", "Verbindungen hinzufügen: {0}", "Adicionar conexões: {0}"],
+  "移除连接：{0}": ["Remove connections: {0}", "削除する接続：{0}", "Eliminar conexiones: {0}", "Connexions à supprimer : {0}", "삭제할 연결: {0}", "移除連線：{0}", "Verbindungen entfernen: {0}", "Remover conexões: {0}"],
   "可用 {0} / 总容量 {1}": [
     "{0} free / {1} total",
     "空き {0} / 合計 {1}",
@@ -40,6 +44,8 @@ const translations = {
     "{0} disponibles / {1} au total",
     "사용 가능 {0} / 전체 {1}",
     "可用 {0} / 總容量 {1}",
+    "{0} frei von {1}",
+    "{0} livres de {1}",
   ],
   清除已完成: [
     "Clear completed",
@@ -48,6 +54,8 @@ const translations = {
     "Effacer les tâches terminées",
     "완료 기록 삭제",
     "清除已完成",
+    "Abgeschlossene entfernen",
+    "Limpar concluídas",
   ],
   显示更多: [
     "Show more",
@@ -56,6 +64,8 @@ const translations = {
     "Afficher plus",
     "더 보기",
     "顯示更多",
+    "Mehr anzeigen",
+    "Mostrar mais",
   ],
   已取消: [
     "Cancelled",
@@ -64,6 +74,8 @@ const translations = {
     "Annulé",
     "취소됨",
     "已取消",
+    "Abgebrochen",
+    "Cancelada",
   ],
   已跳过同名项: [
     "Skipped existing items",
@@ -72,6 +84,8 @@ const translations = {
     "Éléments existants ignorés",
     "동일 이름 항목 건너뜀",
     "已略過同名項目",
+    "Vorhandene Einträge übersprungen",
+    "Itens existentes ignorados",
   ],
   "覆盖同名文件（默认跳过）": [
     "Overwrite existing files (default: skip)",
@@ -80,6 +94,8 @@ const translations = {
     "Écraser les fichiers existants (ignorés par défaut)",
     "같은 이름 파일 덮어쓰기 (기본: 건너뛰기)",
     "覆寫同名檔案（預設略過）",
+    "Vorhandene Dateien überschreiben (Standard: überspringen)",
+    "Sobrescrever arquivos existentes (padrão: ignorar)",
   ],
   "请在另一栏打开目标目录。": [
     "Open the destination folder in the other pane.",
@@ -88,6 +104,8 @@ const translations = {
     "Ouvrez la destination dans l’autre volet.",
     "반대쪽에서 대상 폴더를 여세요.",
     "請在另一欄開啟目標資料夾。",
+    "Zielordner auf der anderen Seite öffnen.",
+    "Abra a pasta de destino no outro painel.",
   ],
   "复制 {0} 项到 {1}？": [
     "Copy {0} items to {1}?",
@@ -96,6 +114,8 @@ const translations = {
     "Copier {0} éléments vers {1} ?",
     "{0}개 항목을 {1}(으)로 복사할까요?",
     "複製 {0} 個項目到 {1}？",
+    "{0} Einträge nach {1} kopieren?",
+    "Copiar {0} itens para {1}?",
   ],
   存储配置已移除: [
     "Storage configuration removed",
@@ -104,6 +124,8 @@ const translations = {
     "Configuration supprimée",
     "저장소 설정이 삭제됨",
     "儲存空間設定已移除",
+    "Speicherkonfiguration entfernt",
+    "Configuração de armazenamento removida",
   ],
   文件或目录不存在: [
     "File or folder not found",
@@ -112,6 +134,8 @@ const translations = {
     "Fichier ou dossier introuvable",
     "파일 또는 폴더가 없습니다",
     "檔案或資料夾不存在",
+    "Datei oder Ordner nicht gefunden",
+    "Arquivo ou pasta não encontrado",
   ],
   请检查存储授权或访问权限: [
     "Check credentials or access permissions",
@@ -120,6 +144,8 @@ const translations = {
     "Vérifiez les identifiants et les droits d’accès",
     "인증 또는 접근 권한을 확인하세요",
     "請檢查授權或存取權限",
+    "Anmeldedaten oder Zugriffsrechte prüfen",
+    "Verifique as credenciais ou permissões de acesso",
   ],
   "休眠暂停 · 等待原存储": [
     "Rest paused · waiting for original storage",
@@ -128,6 +154,8 @@ const translations = {
     "En pause · en attente du stockage d’origine",
     "대기 모드로 일시 정지 · 기존 저장소 대기 중",
     "休眠暫停 · 等待原儲存空間",
+    "Nach Ruhemodus pausiert · Warten auf ursprünglichen Speicher",
+    "Pausada após o repouso · aguardando o armazenamento original",
   ],
   "复制到…": [
     "Copy to…",
@@ -136,6 +164,8 @@ const translations = {
     "Copier vers…",
     "복사 위치…",
     "複製到…",
+    "Kopieren nach …",
+    "Copiar para…",
   ],
   "移动到…": [
     "Move to…",
@@ -144,6 +174,8 @@ const translations = {
     "Déplacer vers…",
     "이동 위치…",
     "移動到…",
+    "Verschieben nach …",
+    "Mover para…",
   ],
   "移动到{0}": [
     "Move to {0}",
@@ -152,6 +184,8 @@ const translations = {
     "Déplacer vers {0}",
     "{0}(으)로 이동",
     "移動到{0}",
+    "Nach {0} verschieben",
+    "Mover para {0}",
   ],
   操作时输入目标目录: [
     "Enter the destination when prompted",
@@ -160,6 +194,8 @@ const translations = {
     "Saisissez la destination au lancement",
     "작업할 때 대상 폴더를 입력하세요",
     "執行操作時輸入目標資料夾",
+    "Ziel bei Aufforderung eingeben",
+    "Informe o destino quando solicitado",
   ],
   "将 {0} 项移动到 {1}？目标中同名文件可能被覆盖。": [
     "Move {0} items to {1}? Existing files may be overwritten.",
@@ -168,6 +204,8 @@ const translations = {
     "Déplacer {0} éléments vers {1} ? Les fichiers du même nom peuvent être écrasés.",
     "{0}개 항목을 {1}(으)로 이동할까요? 이름이 같은 파일을 덮어쓸 수 있습니다.",
     "將 {0} 個項目移動到 {1}？可能會覆寫目標中同名的檔案。",
+    "{0} Einträge nach {1} verschieben? Vorhandene Dateien können überschrieben werden.",
+    "Mover {0} itens para {1}? Arquivos existentes podem ser sobrescritos.",
   ],
   "无法读取媒体或设备不支持此格式。": [
     "Media unavailable or unsupported by this device.",
@@ -176,6 +214,8 @@ const translations = {
     "Lecture impossible ou format incompatible avec cet appareil.",
     "미디어를 읽을 수 없거나 기기에서 지원하지 않는 형식입니다.",
     "無法讀取媒體，或此裝置不支援這個格式。",
+    "Medium nicht verfügbar oder vom Gerät nicht unterstützt.",
+    "Mídia indisponível ou incompatível com este dispositivo.",
   ],
   更多操作: [
     "More actions",
@@ -184,8 +224,10 @@ const translations = {
     "Autres actions",
     "더 보기",
     "更多操作",
+    "Weitere Aktionen",
+    "Mais ações",
   ],
-  确定: ["Confirm", "確定", "Confirmar", "Confirmer", "확인", "確定"],
+  确定: ["Confirm", "確定", "Confirmar", "Confirmer", "확인", "確定", "Bestätigen", "Confirmar"],
   "十字键移动 · △ 文件操作 · × 确认 · ○ 返回": [
     "D-pad · △ file actions · × select · ○ back",
     "方向キーで移動 · △ 操作 · × 決定 · ○ 戻る",
@@ -193,6 +235,8 @@ const translations = {
     "Croix directionnelle : naviguer · △ actions · × valider · ○ retour",
     "방향키 이동 · △ 파일 작업 · × 확인 · ○ 뒤로",
     "方向鍵移動 · △ 檔案操作 · × 確定 · ○ 返回",
+    "Steuerkreuz · △ Dateiaktionen · × auswählen · ○ zurück",
+    "Direcional · △ ações de arquivo · × selecionar · ○ voltar",
   ],
   传输任务: [
     "Transfers",
@@ -201,6 +245,8 @@ const translations = {
     "Transferts",
     "전송 작업",
     "傳輸工作",
+    "Übertragungen",
+    "Transferências",
   ],
   下载: [
     "Download",
@@ -209,9 +255,11 @@ const translations = {
     "Téléchargement",
     "다운로드",
     "下載",
+    "Herunterladen",
+    "Baixar",
   ],
-  移动: ["Move", "移動", "Mover", "Déplacer", "이동", "移動"],
-  复制: ["Copy", "コピー", "Copiar", "Copier", "복사", "複製"],
+  移动: ["Move", "移動", "Mover", "Déplacer", "이동", "移動", "Verschieben", "Mover"],
+  复制: ["Copy", "コピー", "Copiar", "Copier", "복사", "複製", "Kopieren", "Copiar"],
   "已加入 {0} 个传输任务。": [
     "Queued {0} transfers.",
     "{0} 件の転送を登録しました。",
@@ -219,6 +267,8 @@ const translations = {
     "{0} transferts en attente.",
     "전송 작업 {0}개를 대기열에 추가했습니다.",
     "已將 {0} 個傳輸工作加入佇列。",
+    "{0} Übertragungen eingereiht.",
+    "{0} transferências na fila.",
   ],
   暂无传输任务: [
     "No transfers yet",
@@ -227,6 +277,8 @@ const translations = {
     "Aucun transfert",
     "전송 작업이 없습니다",
     "目前沒有傳輸工作",
+    "Noch keine Übertragungen",
+    "Nenhuma transferência",
   ],
   等待存储确认: [
     "Waiting for storage confirmation",
@@ -235,6 +287,8 @@ const translations = {
     "En attente de confirmation du stockage",
     "저장소 확인 대기 중",
     "等待儲存空間確認",
+    "Warten auf Speicherbestätigung",
+    "Aguardando confirmação do armazenamento",
   ],
   目标本地目录: [
     "Destination folder on this device",
@@ -243,6 +297,8 @@ const translations = {
     "Dossier local de destination",
     "대상 로컬 폴더",
     "本機目標資料夾",
+    "Zielordner auf diesem Gerät",
+    "Pasta de destino neste dispositivo",
   ],
   请输入绝对路径: [
     "Enter an absolute path",
@@ -251,6 +307,8 @@ const translations = {
     "Saisissez un chemin absolu",
     "절대 경로를 입력하세요",
     "請輸入絕對路徑",
+    "Absoluten Pfad eingeben",
+    "Informe um caminho absoluto",
   ],
   访问范围: [
     "Network access",
@@ -259,6 +317,8 @@ const translations = {
     "Accès",
     "접근 범위",
     "存取範圍",
+    "Netzwerkzugriff",
+    "Acesso à rede",
   ],
   仅本机: [
     "This device only",
@@ -267,6 +327,8 @@ const translations = {
     "Cet appareil uniquement",
     "이 기기만",
     "僅限本機",
+    "Nur dieses Gerät",
+    "Somente este dispositivo",
   ],
   局域网: [
     "Local network",
@@ -275,6 +337,8 @@ const translations = {
     "Réseau local",
     "로컬 네트워크",
     "區域網路",
+    "Lokales Netzwerk",
+    "Rede local",
   ],
   删除存储: [
     "Remove storage",
@@ -283,6 +347,8 @@ const translations = {
     "Supprimer le stockage",
     "저장소 삭제",
     "移除儲存空間",
+    "Speicher entfernen",
+    "Remover armazenamento",
   ],
   "移除存储「{0}」的连接配置？远程文件会保留。": [
     "Remove the connection settings for {0}? Remote files will be kept.",
@@ -291,6 +357,8 @@ const translations = {
     "Supprimer la connexion à « {0} » ? Les fichiers distants seront conservés.",
     "‘{0}’ 연결 설정을 삭제할까요? 원격 파일은 유지됩니다.",
     "移除「{0}」的連線設定？遠端檔案會保留。",
+    "Verbindungseinstellungen für {0} entfernen? Die Dateien auf dem Speicher bleiben erhalten.",
+    "Remover as configurações de conexão de {0}? Os arquivos remotos serão mantidos.",
   ],
   搜索存储类型: [
     "Search storage types",
@@ -299,6 +367,8 @@ const translations = {
     "Rechercher un type de stockage",
     "저장소 유형 검색",
     "搜尋儲存空間類型",
+    "Speichertypen suchen",
+    "Buscar tipos de armazenamento",
   ],
   没有匹配的类型: [
     "No matching storage types",
@@ -307,6 +377,8 @@ const translations = {
     "Aucun type correspondant",
     "일치하는 유형이 없습니다",
     "沒有符合的類型",
+    "Keine passenden Speichertypen",
+    "Nenhum tipo de armazenamento correspondente",
   ],
   开始配置: [
     "Start setup",
@@ -315,6 +387,8 @@ const translations = {
     "Commencer la configuration",
     "설정 시작",
     "開始設定",
+    "Einrichtung starten",
+    "Iniciar configuração",
   ],
   "填写配置名称后，选择「开始配置」在此逐项填写。": [
     "Enter a configuration name, then select Start setup to answer the questions here.",
@@ -323,6 +397,8 @@ const translations = {
     "Saisissez un nom, puis sélectionnez « Commencer la configuration ».",
     "설정 이름을 입력하고 ‘설정 시작’을 선택하세요.",
     "輸入設定名稱後，選擇「開始設定」以逐項填寫。",
+    "Konfigurationsnamen eingeben und die Einrichtung starten, um die Fragen hier zu beantworten.",
+    "Informe um nome e selecione Iniciar configuração para responder às perguntas aqui.",
   ],
   管理存储: [
     "Manage storage",
@@ -331,6 +407,8 @@ const translations = {
     "Gérer les stockages",
     "저장소 관리",
     "管理儲存空間",
+    "Speicher verwalten",
+    "Gerenciar armazenamento",
   ],
   可视化: [
     "Visual editor",
@@ -339,6 +417,8 @@ const translations = {
     "Formulaire",
     "양식",
     "表單",
+    "Visueller Editor",
+    "Editor visual",
   ],
   保存配置: [
     "Save configuration",
@@ -347,6 +427,8 @@ const translations = {
     "Enregistrer la configuration",
     "설정 저장",
     "儲存設定",
+    "Konfiguration speichern",
+    "Salvar configuração",
   ],
   "粘贴完整配置，或在末尾追加存储。配置可能包含密码和令牌。": [
     "Paste a whole configuration or append storage sections. It may contain passwords and tokens.",
@@ -355,6 +437,8 @@ const translations = {
     "Collez la configuration complète ou ajoutez un stockage à la fin. Elle peut contenir des mots de passe et des jetons.",
     "전체 설정을 붙여넣거나 끝에 저장소를 추가하세요. 암호와 토큰이 포함될 수 있습니다.",
     "貼上完整設定，或在結尾新增儲存空間。設定可能包含密碼和權杖。",
+    "Gesamte Konfiguration einfügen oder Speicherabschnitte ergänzen. Sie kann Passwörter und Tokens enthalten.",
+    "Cole a configuração completa ou acrescente seções de armazenamento. Ela pode conter senhas e tokens.",
   ],
   "替换整个配置？新增：{0}；移除：{1}": [
     "Replace the entire configuration? Added: {0}. Removed: {1}.",
@@ -363,6 +447,8 @@ const translations = {
     "Remplacer toute la configuration ? Ajouts : {0}. Suppressions : {1}.",
     "전체 설정을 교체할까요? 추가: {0}. 삭제: {1}.",
     "取代整份設定？新增：{0}；移除：{1}",
+    "Gesamte Konfiguration ersetzen? Hinzugefügt: {0}. Entfernt: {1}.",
+    "Substituir toda a configuração? Adicionadas: {0}. Removidas: {1}.",
   ],
   构建版本: [
     "Build version",
@@ -371,6 +457,8 @@ const translations = {
     "Version de compilation",
     "빌드 버전",
     "建置版本",
+    "Build-Version",
+    "Versão da compilação",
   ],
   主屏幕图标: [
     "Home screen icon",
@@ -379,6 +467,8 @@ const translations = {
     "Icône d’accueil",
     "홈 화면 아이콘",
     "主畫面圖示",
+    "Startbildschirm-Symbol",
+    "Ícone da tela inicial",
   ],
   安装或更新图标: [
     "Install or update icon",
@@ -387,6 +477,8 @@ const translations = {
     "Installer ou mettre à jour l’icône",
     "아이콘 설치 또는 업데이트",
     "安裝或更新圖示",
+    "Symbol installieren oder aktualisieren",
+    "Instalar ou atualizar ícone",
   ],
   卸载图标: [
     "Uninstall icon",
@@ -395,6 +487,8 @@ const translations = {
     "Désinstaller l’icône",
     "아이콘 제거",
     "解除安裝圖示",
+    "Symbol deinstallieren",
+    "Desinstalar ícone",
   ],
   "仅 PS5 支持图标管理": [
     "Icon management is available on PS5 only.",
@@ -403,6 +497,8 @@ const translations = {
     "La gestion des icônes nécessite une PS5",
     "아이콘 관리는 PS5에서 지원됩니다",
     "僅 PS5 支援圖示管理",
+    "Symbolverwaltung nur auf PS5 verfügbar.",
+    "O gerenciamento de ícones está disponível apenas no PS5.",
   ],
   图标已安装或更新: [
     "Icon installed or updated.",
@@ -411,6 +507,8 @@ const translations = {
     "Icône installée ou mise à jour",
     "아이콘을 설치하거나 업데이트했습니다",
     "已安裝或更新圖示",
+    "Symbol installiert oder aktualisiert.",
+    "Ícone instalado ou atualizado.",
   ],
   图标已卸载: [
     "Icon uninstalled.",
@@ -419,6 +517,8 @@ const translations = {
     "Icône désinstallée",
     "아이콘을 제거했습니다",
     "已解除安裝圖示",
+    "Symbol deinstalliert.",
+    "Ícone desinstalado.",
   ],
   "卸载 ps5-rclone 主屏幕图标？": [
     "Uninstall the ps5-rclone home screen icon?",
@@ -427,6 +527,8 @@ const translations = {
     "Désinstaller l’icône d’accueil de ps5-rclone ?",
     "홈 화면에서 ps5-rclone 아이콘을 제거할까요?",
     "從主畫面移除 ps5-rclone 圖示？",
+    "ps5-rclone-Symbol vom Startbildschirm entfernen?",
+    "Remover o ícone do ps5-rclone da tela inicial?",
   ],
   保存监听地址: [
     "Save listen address",
@@ -435,6 +537,8 @@ const translations = {
     "Enregistrer l’adresse d’écoute",
     "수신 주소 저장",
     "儲存監聽位址",
+    "Lauschadresse speichern",
+    "Salvar endereço de escuta",
   ],
   "已保存，重启后生效": [
     "Saved. Restart to apply.",
@@ -443,8 +547,10 @@ const translations = {
     "Enregistré. Prendra effet au redémarrage.",
     "저장했습니다. 다시 시작하면 적용됩니다",
     "已儲存，重新啟動後生效",
+    "Gespeichert. Zum Anwenden neu starten.",
+    "Salvo. Reinicie para aplicar.",
   ],
-  重试: ["Retry", "再試行", "Reintentar", "Réessayer", "재시도", "重試"],
+  重试: ["Retry", "再試行", "Reintentar", "Réessayer", "재시도", "重試", "Erneut versuchen", "Tentar novamente"],
   已重新排队: [
     "Requeued",
     "再登録済み",
@@ -452,8 +558,10 @@ const translations = {
     "Remis en file d’attente",
     "대기열에 다시 추가됨",
     "已重新加入佇列",
+    "Erneut eingereiht",
+    "Recolocada na fila",
   ],
-  继续: ["Continue", "続ける", "Continuar", "Continuer", "계속", "繼續"],
+  继续: ["Continue", "続ける", "Continuar", "Continuer", "계속", "繼續", "Fortfahren", "Continuar"],
   "按 rclone 提示逐步配置。关闭窗口后可在本次页面中继续。": [
     "Follow the rclone configuration steps. Reopen this dialog to continue during this session.",
     "rclone の質問に従って設定します。このページを開いている間はダイアログを開き直して続行できます。",
@@ -461,6 +569,8 @@ const translations = {
     "Suivez les étapes de rclone. Vous pouvez fermer cette fenêtre et reprendre sur cette page.",
     "rclone 안내에 따라 설정하세요. 창을 닫아도 이 페이지에서 이어서 설정할 수 있습니다.",
     "依照 rclone 的提示逐步設定。關閉視窗後可在本頁繼續。",
+    "Den rclone-Einrichtungsschritten folgen. Dieses Fenster lässt sich in derselben Sitzung erneut öffnen.",
+    "Siga as etapas de configuração do rclone. Reabra esta janela para continuar nesta sessão.",
   ],
   跟随系统: [
     "System default",
@@ -469,9 +579,11 @@ const translations = {
     "Selon le système",
     "시스템 설정 사용",
     "依系統設定",
+    "Systemstandard",
+    "Padrão do sistema",
   ],
-  名称: ["Name", "名前", "Nombre", "Nom", "이름", "名稱"],
-  大小: ["Size", "サイズ", "Tamaño", "Taille", "크기", "大小"],
+  名称: ["Name", "名前", "Nombre", "Nom", "이름", "名稱", "Name", "Nome"],
+  大小: ["Size", "サイズ", "Tamaño", "Taille", "크기", "大小", "Größe", "Tamanho"],
   "十字键移动 · × 确认 · ○ 返回": [
     "D-pad to navigate · × confirm · ○ back",
     "方向キーで移動 · × 決定 · ○ 戻る",
@@ -479,6 +591,8 @@ const translations = {
     "Croix directionnelle : naviguer · × valider · ○ retour",
     "방향키 이동 · × 확인 · ○ 뒤로",
     "方向鍵移動 · × 確定 · ○ 返回",
+    "Steuerkreuz zum Navigieren · × bestätigen · ○ zurück",
+    "Direcional para navegar · × confirmar · ○ voltar",
   ],
   显示尺寸: [
     "Display size",
@@ -487,8 +601,10 @@ const translations = {
     "Taille d’affichage",
     "화면 크기",
     "顯示大小",
+    "Anzeigegröße",
+    "Tamanho da exibição",
   ],
-  标准: ["Standard", "標準", "Estándar", "Standard", "표준", "標準"],
+  标准: ["Standard", "標準", "Estándar", "Standard", "표준", "標準", "Standard", "Padrão"],
   电视大字: [
     "TV large text",
     "テレビ用大文字",
@@ -496,6 +612,8 @@ const translations = {
     "Grands caractères pour TV",
     "TV용 큰 글씨",
     "電視大字",
+    "Große TV-Schrift",
+    "Texto grande para TV",
   ],
   导航方式: [
     "Navigation",
@@ -504,6 +622,8 @@ const translations = {
     "Navigation",
     "탐색 방식",
     "導覽方式",
+    "Navigation",
+    "Navegação",
   ],
   浏览器原生: [
     "Browser default",
@@ -512,6 +632,8 @@ const translations = {
     "Navigation du navigateur",
     "브라우저 기본",
     "瀏覽器預設",
+    "Browserstandard",
+    "Padrão do navegador",
   ],
   方向键与手柄: [
     "Arrow keys and gamepad",
@@ -520,8 +642,10 @@ const translations = {
     "Flèches et manette",
     "방향키 및 컨트롤러",
     "方向鍵與控制器",
+    "Pfeiltasten und Controller",
+    "Setas e controle",
   ],
-  上传: ["Upload", "アップロード", "Subir", "Téléverser", "업로드", "上傳"],
+  上传: ["Upload", "アップロード", "Subir", "Téléverser", "업로드", "上傳", "Hochladen", "Enviar"],
   "文件管理器 · ps5-rclone": [
     "File manager · ps5-rclone",
     "ファイルマネージャー · ps5-rclone",
@@ -529,6 +653,8 @@ const translations = {
     "Gestionnaire de fichiers · ps5-rclone",
     "파일 관리자 · ps5-rclone",
     "檔案管理員 · ps5-rclone",
+    "Dateimanager · ps5-rclone",
+    "Gerenciador de arquivos · ps5-rclone",
   ],
   文件管理器: [
     "File manager",
@@ -537,6 +663,8 @@ const translations = {
     "Gestionnaire de fichiers",
     "파일 관리자",
     "檔案管理員",
+    "Dateimanager",
+    "Gerenciador de arquivos",
   ],
   "在两侧选择位置，浏览文件或复制到对侧目录。": [
     "Choose a location in each pane to browse and transfer files.",
@@ -545,6 +673,8 @@ const translations = {
     "Choisissez un emplacement de chaque côté pour parcourir ou copier des fichiers.",
     "양쪽에서 위치를 선택하여 파일을 보거나 반대편 폴더로 복사하세요.",
     "在兩側選擇位置，即可瀏覽檔案或複製到另一側的資料夾。",
+    "Auf jeder Seite einen Speicherort zum Durchsuchen und Übertragen auswählen.",
+    "Escolha um local em cada painel para navegar e transferir arquivos.",
   ],
   "演示使用示例文件。可双向复制或试建存储，刷新后还原。请勿输入真实凭据。": [
     "Demo with sample files. Changes reset on refresh. Use test credentials only.",
@@ -553,6 +683,8 @@ const translations = {
     "La démo utilise des exemples. Essayez les copies et les stockages. Le rechargement réinitialise les données. Ne saisissez aucun identifiant réel.",
     "예시 파일로 복사와 저장소 설정을 체험하세요. 새로 고치면 초기화됩니다. 실제 인증 정보는 입력하지 마세요.",
     "示範使用範例檔案。可雙向複製或試著新增儲存空間，重新整理後會還原。請勿輸入真實的登入資訊。",
+    "Demo mit Beispieldateien. Änderungen werden beim Neuladen verworfen. Nur Testzugangsdaten verwenden.",
+    "Demonstração com arquivos de exemplo. Atualizar a página descarta as alterações. Use apenas credenciais de teste.",
   ],
   "＋ 新增存储": [
     "＋ Add storage",
@@ -561,6 +693,8 @@ const translations = {
     "＋ Ajouter un stockage",
     "＋ 저장소 추가",
     "＋ 新增儲存空間",
+    "＋ Speicher hinzufügen",
+    "＋ Adicionar armazenamento",
   ],
   新增存储: [
     "Add storage",
@@ -569,10 +703,12 @@ const translations = {
     "Ajouter un stockage",
     "저장소 추가",
     "新增儲存空間",
+    "Speicher hinzufügen",
+    "Adicionar armazenamento",
   ],
-  设置: ["Settings", "設定", "Ajustes", "Paramètres", "설정", "設定"],
-  语言: ["Language", "言語", "Idioma", "Langue", "언어", "語言"],
-  自动: ["Automatic", "自動", "Automático", "Automatique", "자동", "自動"],
+  设置: ["Settings", "設定", "Ajustes", "Paramètres", "설정", "設定", "Einstellungen", "Configurações"],
+  语言: ["Language", "言語", "Idioma", "Langue", "언어", "語言", "Sprache", "Idioma"],
+  自动: ["Automatic", "自動", "Automático", "Automatique", "자동", "自動", "Automatisch", "Automático"],
   主题色: [
     "Accent colour",
     "テーマカラー",
@@ -580,6 +716,8 @@ const translations = {
     "Couleur du thème",
     "테마 색상",
     "主題色彩",
+    "Akzentfarbe",
+    "Cor de destaque",
   ],
   冰蓝: [
     "Ice blue",
@@ -588,6 +726,8 @@ const translations = {
     "Bleu glacier",
     "아이스 블루",
     "冰藍",
+    "Eisblau",
+    "Azul-gelo",
   ],
   薄荷绿: [
     "Mint",
@@ -596,9 +736,11 @@ const translations = {
     "Vert menthe",
     "민트 그린",
     "薄荷綠",
+    "Minze",
+    "Menta",
   ],
-  琥珀橙: ["Amber", "アンバー", "Ámbar", "Ambre", "앰버 오렌지", "琥珀橙"],
-  绯红: ["Crimson", "クリムゾン", "Carmesí", "Cramoisi", "크림슨", "緋紅"],
+  琥珀橙: ["Amber", "アンバー", "Ámbar", "Ambre", "앰버 오렌지", "琥珀橙", "Bernstein", "Âmbar"],
+  绯红: ["Crimson", "クリムゾン", "Carmesí", "Cramoisi", "크림슨", "緋紅", "Karminrot", "Carmesim"],
   监听地址: [
     "Listen address",
     "待受アドレス",
@@ -606,6 +748,8 @@ const translations = {
     "Adresse d’écoute",
     "수신 주소",
     "監聽位址",
+    "Lauschadresse",
+    "Endereço de escuta",
   ],
   "监听地址在下次启动 Web UI 时生效。命令行和环境变量可覆盖此设置。": [
     "The address applies the next time Web UI starts. CLI flags and environment variables take precedence.",
@@ -614,8 +758,10 @@ const translations = {
     "L’adresse prendra effet au prochain lancement de l’interface. Les options de commande et les variables d’environnement sont prioritaires.",
     "웹 UI를 다시 시작하면 수신 주소가 적용됩니다. 명령줄 옵션과 환경 변수가 우선합니다.",
     "監聽位址會在下次啟動網頁介面時生效。命令列選項和環境變數可覆寫此設定。",
+    "Die Adresse gilt ab dem nächsten Start der Weboberfläche. CLI-Optionen und Umgebungsvariablen haben Vorrang.",
+    "O endereço será usado na próxima inicialização da interface web. Opções da linha de comando e variáveis de ambiente têm prioridade.",
   ],
-  保存: ["Save", "保存", "Guardar", "Enregistrer", "저장", "儲存"],
+  保存: ["Save", "保存", "Guardar", "Enregistrer", "저장", "儲存", "Speichern", "Salvar"],
   本地复制任务: [
     "Local copy tasks",
     "ローカルコピータスク",
@@ -623,6 +769,8 @@ const translations = {
     "Copies locales",
     "로컬 복사 작업",
     "本機複製工作",
+    "Lokale Kopieraufträge",
+    "Tarefas de cópia locais",
   ],
   "正在读取…": [
     "Loading…",
@@ -631,6 +779,8 @@ const translations = {
     "Chargement…",
     "읽는 중…",
     "讀取中…",
+    "Wird geladen …",
+    "Carregando…",
   ],
   刷新: [
     "Refresh",
@@ -639,6 +789,8 @@ const translations = {
     "Actualiser",
     "새로 고침",
     "重新整理",
+    "Aktualisieren",
+    "Atualizar",
   ],
   存储位置: [
     "Storage",
@@ -647,6 +799,8 @@ const translations = {
     "Emplacement",
     "저장 위치",
     "儲存位置",
+    "Speicher",
+    "Armazenamento",
   ],
   上一级: [
     "Parent folder",
@@ -655,6 +809,8 @@ const translations = {
     "Dossier parent",
     "상위 폴더",
     "上一層",
+    "Übergeordneter Ordner",
+    "Pasta superior",
   ],
   新建目录: [
     "New folder",
@@ -663,6 +819,8 @@ const translations = {
     "Créer un dossier",
     "새 폴더",
     "新增資料夾",
+    "Neuer Ordner",
+    "Nova pasta",
   ],
   重命名: [
     "Rename",
@@ -671,6 +829,8 @@ const translations = {
     "Renommer",
     "이름 바꾸기",
     "重新命名",
+    "Umbenennen",
+    "Renomear",
   ],
   移动到对侧: [
     "Move across",
@@ -679,8 +839,10 @@ const translations = {
     "Déplacer de l’autre côté",
     "반대편으로 이동",
     "移動到另一側",
+    "Auf andere Seite verschieben",
+    "Mover para o outro painel",
   ],
-  删除: ["Delete", "削除", "Eliminar", "Supprimer", "삭제", "刪除"],
+  删除: ["Delete", "削除", "Eliminar", "Supprimer", "삭제", "刪除", "Löschen", "Excluir"],
   配置名称: [
     "Configuration name",
     "設定名",
@@ -688,6 +850,8 @@ const translations = {
     "Nom de la configuration",
     "설정 이름",
     "設定名稱",
+    "Konfigurationsname",
+    "Nome da configuração",
   ],
   "使用字母、数字、下划线或连字符": [
     "Use letters, numbers, underscores or hyphens",
@@ -696,8 +860,10 @@ const translations = {
     "Utilisez des lettres, chiffres, tirets ou traits de soulignement",
     "영문자, 숫자, 밑줄 또는 하이픈을 사용하세요",
     "請使用英文字母、數字、底線或連字號",
+    "Buchstaben, Zahlen, Unterstriche oder Bindestriche verwenden",
+    "Use letras, números, sublinhados ou hífens",
   ],
-  类型: ["Type", "種類", "Tipo", "Type", "유형", "類型"],
+  类型: ["Type", "種類", "Tipo", "Type", "유형", "類型", "Typ", "Tipo"],
   服务地址: [
     "Server URL",
     "サーバー URL",
@@ -705,9 +871,11 @@ const translations = {
     "Adresse du service",
     "서비스 주소",
     "服務位址",
+    "Server-URL",
+    "URL do servidor",
   ],
-  主机: ["Host", "ホスト", "Servidor", "Hôte", "호스트", "主機"],
-  端口: ["Port", "ポート", "Puerto", "Port", "포트", "連接埠"],
+  主机: ["Host", "ホスト", "Servidor", "Hôte", "호스트", "主機", "Host", "Host"],
+  端口: ["Port", "ポート", "Puerto", "Port", "포트", "連接埠", "Port", "Porta"],
   用户名: [
     "Username",
     "ユーザー名",
@@ -715,6 +883,8 @@ const translations = {
     "Nom d’utilisateur",
     "사용자 이름",
     "使用者名稱",
+    "Benutzername",
+    "Nome de usuário",
   ],
   密码: [
     "Password",
@@ -723,6 +893,8 @@ const translations = {
     "Mot de passe",
     "암호",
     "密碼",
+    "Passwort",
+    "Senha",
   ],
   "Google Drive 授权": [
     "Google Drive authorization",
@@ -731,6 +903,8 @@ const translations = {
     "Autorisation Google Drive",
     "Google Drive 인증",
     "Google Drive 授權",
+    "Google Drive autorisieren",
+    "Autorização do Google Drive",
   ],
   "在有浏览器的电脑上使用 rclone v1.76.0 和自己的 Google 桌面应用 OAuth 凭据。将下方占位符替换为实际值，运行命令后在浏览器登录。":
     [
@@ -740,7 +914,9 @@ const translations = {
       "Sur un ordinateur avec navigateur, utilisez rclone v1.76.0 et vos identifiants OAuth Google pour application de bureau. Remplacez les paramètres, lancez la commande et connectez-vous.",
       "브라우저가 있는 컴퓨터에서 rclone v1.76.0과 Google 데스크톱 앱 OAuth 인증 정보를 사용하세요. 실제 값으로 바꿔 명령을 실행한 뒤 브라우저에서 로그인하세요.",
       "在有瀏覽器的電腦上使用 rclone v1.76.0 和自己的 Google 桌面應用程式 OAuth 憑證。填入實際值，執行指令後在瀏覽器登入。",
-    ],
+    "Auf einem Computer mit Browser rclone v1.76.0 mit deinen Google-OAuth-Daten für Desktop-Apps ausführen. Platzhalter ersetzen und anmelden.",
+    "Em um computador com navegador, execute o rclone v1.76.0 com suas credenciais OAuth do Google para desktop. Substitua os campos de exemplo e faça login.",
+  ],
   "演示已填入模拟授权结果。实际部署时，在电脑上运行下列命令完成 Google 登录，再回填结果。":
     [
       "Sample authorization is prefilled. On your own instance, run this command on your computer and paste the result.",
@@ -749,7 +925,9 @@ const translations = {
       "La démo simule l’autorisation. Sur votre installation, exécutez cette commande sur un ordinateur, connectez-vous à Google et collez le résultat.",
       "데모는 모의 인증 결과를 사용합니다. 실제 설정 시 컴퓨터에서 아래 명령을 실행하고 Google 로그인 후 결과를 붙여넣으세요.",
       "示範已填入模擬授權結果。實際使用時，請在電腦上執行下列指令完成 Google 登入，再貼回結果。",
-    ],
+    "Beispielautorisierung ist vorausgefüllt. Für die eigene Instanz diesen Befehl am Computer ausführen und das Ergebnis einfügen.",
+    "A autorização de exemplo já está preenchida. Na sua instância, execute este comando no computador e cole o resultado.",
+  ],
   "同一应用的 Client ID": [
     "Client ID for the same app",
     "同じアプリのクライアント ID",
@@ -757,6 +935,8 @@ const translations = {
     "Client ID de la même application",
     "같은 앱의 클라이언트 ID",
     "同一應用程式的 Client ID",
+    "Client-ID derselben App",
+    "ID do cliente do mesmo aplicativo",
   ],
   "授权结果 JSON": [
     "Authorization result (JSON)",
@@ -765,8 +945,10 @@ const translations = {
     "Résultat d’autorisation JSON",
     "인증 결과 JSON",
     "授權結果 JSON",
+    "Autorisierungsergebnis (JSON)",
+    "Resultado da autorização (JSON)",
   ],
-  取消: ["Cancel", "キャンセル", "Cancelar", "Annuler", "취소", "取消"],
+  取消: ["Cancel", "キャンセル", "Cancelar", "Annuler", "취소", "取消", "Abbrechen", "Cancelar"],
   创建配置: [
     "Create configuration",
     "設定を作成",
@@ -774,8 +956,10 @@ const translations = {
     "Créer la configuration",
     "설정 만들기",
     "建立設定",
+    "Konfiguration erstellen",
+    "Criar configuração",
   ],
-  关闭: ["Close", "閉じる", "Cerrar", "Fermer", "닫기", "關閉"],
+  关闭: ["Close", "閉じる", "Cerrar", "Fermer", "닫기", "關閉", "Schließen", "Fechar"],
   "二进制文件，无文本预览。": [
     "Binary file. Text preview unavailable.",
     "バイナリファイルのためテキスト表示できません。",
@@ -783,6 +967,8 @@ const translations = {
     "Fichier binaire sans aperçu texte.",
     "바이너리 파일은 텍스트 미리보기를 지원하지 않습니다.",
     "二進位檔案無法預覽文字。",
+    "Binärdatei. Keine Textvorschau verfügbar.",
+    "Arquivo binário. Prévia de texto indisponível.",
   ],
   "…仅显示前 64 KiB": [
     "…first 64 KiB only",
@@ -791,9 +977,11 @@ const translations = {
     "… seuls les 64 premiers Kio sont affichés",
     "… 처음 64 KiB만 표시",
     "…僅顯示前 64 KiB",
+    "… nur die ersten 64 KiB",
+    "… apenas os primeiros 64 KiB",
   ],
-  左侧: ["Left", "左側", "la izquierda", "la gauche", "왼쪽", "左側"],
-  右侧: ["Right", "右側", "la derecha", "la droite", "오른쪽", "右側"],
+  左侧: ["Left", "左側", "la izquierda", "la gauche", "왼쪽", "左側", "Links", "Esquerda"],
+  右侧: ["Right", "右側", "la derecha", "la droite", "오른쪽", "右側", "Rechts", "Direita"],
   "已选 {0} 项": [
     "{0} selected",
     "{0} 件選択",
@@ -801,6 +989,8 @@ const translations = {
     "{0} sélectionnés",
     "{0}개 선택됨",
     "已選取 {0} 個項目",
+    "{0} ausgewählt",
+    "{0} selecionados",
   ],
   "{0} 项": [
     "{0} items",
@@ -809,6 +999,8 @@ const translations = {
     "{0} éléments",
     "{0}개 항목",
     "{0} 個項目",
+    "{0} Einträge",
+    "{0} itens",
   ],
   "复制到{0}": [
     "Copy to {0}",
@@ -817,6 +1009,8 @@ const translations = {
     "Copier vers {0}",
     "{0}(으)로 복사",
     "複製到{0}",
+    "Nach {0} kopieren",
+    "Copiar para {0}",
   ],
   "复制 {0} 项到{1}": [
     "Copy {0} to {1}",
@@ -825,10 +1019,12 @@ const translations = {
     "Copier {0} éléments vers {1}",
     "{0}개 항목을 {1}(으)로 복사",
     "複製 {0} 個項目到{1}",
+    "{0} nach {1} kopieren",
+    "Copiar {0} para {1}",
   ],
-  目标: ["Destination", "転送先", "Destino", "Destination", "대상", "目標"],
-  选择: ["Select", "選択", "Seleccionar", "Sélectionner", "선택", "選取"],
-  目录: ["Folder", "フォルダー", "Carpeta", "Dossier", "폴더", "資料夾"],
+  目标: ["Destination", "転送先", "Destino", "Destination", "대상", "目標", "Ziel", "Destino"],
+  选择: ["Select", "選択", "Seleccionar", "Sélectionner", "선택", "選取", "Auswählen", "Selecionar"],
+  目录: ["Folder", "フォルダー", "Carpeta", "Dossier", "폴더", "資料夾", "Ordner", "Pasta"],
   此目录为空: [
     "Empty folder",
     "空のフォルダー",
@@ -836,6 +1032,8 @@ const translations = {
     "Ce dossier est vide",
     "빈 폴더입니다",
     "這個資料夾是空的",
+    "Leerer Ordner",
+    "Pasta vazia",
   ],
   读取失败: [
     "Read failed",
@@ -844,6 +1042,8 @@ const translations = {
     "Échec de lecture",
     "읽기 실패",
     "讀取失敗",
+    "Lesen fehlgeschlagen",
+    "Falha na leitura",
   ],
   "请选择其他目标目录。": [
     "Choose another destination.",
@@ -852,6 +1052,8 @@ const translations = {
     "Choisissez un autre dossier de destination.",
     "다른 대상 폴더를 선택하세요.",
     "請選擇其他目標資料夾。",
+    "Anderes Ziel auswählen.",
+    "Escolha outro destino.",
   ],
   "复制 {0} 项到 {1}？目标中同名文件可能被覆盖。": [
     "Copy {0} items to {1}? Existing files may be overwritten.",
@@ -860,6 +1062,8 @@ const translations = {
     "Copier {0} éléments vers {1} ? Les fichiers du même nom peuvent être écrasés.",
     "{0}개 항목을 {1}(으)로 복사할까요? 이름이 같은 파일을 덮어쓸 수 있습니다.",
     "複製 {0} 個項目到 {1}？可能會覆寫目標中同名的檔案。",
+    "{0} Einträge nach {1} kopieren? Vorhandene Dateien können überschrieben werden.",
+    "Copiar {0} itens para {1}? Arquivos existentes podem ser sobrescritos.",
   ],
   "已加入 {0} 个本地复制任务。": [
     "Queued {0} copy tasks.",
@@ -868,8 +1072,10 @@ const translations = {
     "{0} copies locales en attente.",
     "로컬 복사 작업 {0}개를 추가했습니다.",
     "已將 {0} 個本機複製工作加入佇列。",
+    "{0} Kopieraufträge eingereiht.",
+    "{0} tarefas de cópia na fila.",
   ],
-  排队中: ["Queued", "待機中", "En cola", "En attente", "대기 중", "排隊中"],
+  排队中: ["Queued", "待機中", "En cola", "En attente", "대기 중", "排隊中", "In Warteschlange", "Na fila"],
   复制中: [
     "Copying",
     "コピー中",
@@ -877,9 +1083,11 @@ const translations = {
     "Copie en cours",
     "복사 중",
     "複製中",
+    "Wird kopiert",
+    "Copiando",
   ],
-  已完成: ["Completed", "完了", "Completado", "Terminé", "완료", "已完成"],
-  失败: ["Failed", "失敗", "Error", "Échec", "실패", "失敗"],
+  已完成: ["Completed", "完了", "Completado", "Terminé", "완료", "已完成", "Abgeschlossen", "Concluída"],
+  失败: ["Failed", "失敗", "Error", "Échec", "실패", "失敗", "Fehlgeschlagen", "Falhou"],
   已中断: [
     "Interrupted",
     "中断",
@@ -887,6 +1095,8 @@ const translations = {
     "Interrompu",
     "중단됨",
     "已中斷",
+    "Unterbrochen",
+    "Interrompida",
   ],
   暂无复制任务: [
     "No copy tasks",
@@ -895,6 +1105,8 @@ const translations = {
     "Aucune copie",
     "복사 작업이 없습니다",
     "目前沒有複製工作",
+    "Keine Kopieraufträge",
+    "Nenhuma tarefa de cópia",
   ],
   任务列表读取失败: [
     "Could not load tasks",
@@ -903,6 +1115,8 @@ const translations = {
     "Impossible de charger les tâches",
     "작업 목록을 읽지 못했습니다",
     "無法讀取工作清單",
+    "Aufträge konnten nicht geladen werden",
+    "Falha ao carregar tarefas",
   ],
   本地文件系统: [
     "Local filesystem",
@@ -911,6 +1125,8 @@ const translations = {
     "Système de fichiers local",
     "로컬 파일 시스템",
     "本機檔案系統",
+    "Lokales Dateisystem",
+    "Sistema de arquivos local",
   ],
   "该配置名称已存在。": [
     "That name is already in use.",
@@ -919,6 +1135,8 @@ const translations = {
     "Ce nom de configuration existe déjà.",
     "이미 사용 중인 설정 이름입니다.",
     "這個設定名稱已存在。",
+    "Dieser Name wird bereits verwendet.",
+    "Este nome já está em uso.",
   ],
   "请粘贴 authorize 输出的 JSON 对象。": [
     "Paste the JSON object returned by authorize.",
@@ -927,6 +1145,8 @@ const translations = {
     "Collez l’objet JSON produit par authorize.",
     "authorize 명령이 출력한 JSON 객체를 붙여넣으세요.",
     "請貼上 authorize 輸出的 JSON 物件。",
+    "Das von authorize zurückgegebene JSON-Objekt einfügen.",
+    "Cole o objeto JSON retornado por authorize.",
   ],
   "授权结果需要 access_token 和 refresh_token。": [
     "Both access_token and refresh_token are required.",
@@ -935,6 +1155,8 @@ const translations = {
     "L’autorisation nécessite access_token et refresh_token.",
     "인증 결과에 access_token과 refresh_token이 필요합니다.",
     "授權結果需要 access_token 和 refresh_token。",
+    "access_token und refresh_token sind erforderlich.",
+    "access_token e refresh_token são obrigatórios.",
   ],
   "配置需要继续完成，请使用 rclone config 检查。": [
     "Finish this configuration using rclone config.",
@@ -943,6 +1165,8 @@ const translations = {
     "Terminez la configuration avec rclone config.",
     "설정을 완료하려면 rclone config를 확인하세요.",
     "設定尚未完成，請使用 rclone config 檢查。",
+    "Konfiguration mit rclone config abschließen.",
+    "Conclua a configuração com rclone config.",
   ],
   "已创建存储 {0}。": [
     "Created storage {0}.",
@@ -951,6 +1175,8 @@ const translations = {
     "Stockage {0} créé.",
     "저장소 {0}을(를) 만들었습니다.",
     "已建立儲存空間 {0}。",
+    "Speicher {0} erstellt.",
+    "Armazenamento {0} criado.",
   ],
   "请输入单个文件名。": [
     "Enter a single valid name.",
@@ -959,6 +1185,8 @@ const translations = {
     "Saisissez un seul nom de fichier.",
     "파일 이름 하나를 입력하세요.",
     "請輸入單一檔名。",
+    "Einen einzelnen gültigen Namen eingeben.",
+    "Informe um único nome válido.",
   ],
   目标已存在: [
     "Destination exists",
@@ -967,6 +1195,8 @@ const translations = {
     "La destination existe déjà",
     "대상이 이미 존재합니다",
     "目標已存在",
+    "Ziel ist vorhanden",
+    "O destino já existe",
   ],
   "将 {0} 项移动到 {1}？": [
     "Move {0} items to {1}?",
@@ -975,6 +1205,8 @@ const translations = {
     "Déplacer {0} éléments vers {1} ?",
     "{0}개 항목을 {1}(으)로 이동할까요?",
     "將 {0} 個項目移動到 {1}？",
+    "{0} Einträge nach {1} verschieben?",
+    "Mover {0} itens para {1}?",
   ],
   "删除以下项目及目录内容？": [
     "Delete these items and their folder contents?",
@@ -983,6 +1215,8 @@ const translations = {
     "Supprimer ces éléments et le contenu des dossiers ?",
     "선택한 항목과 폴더 내용을 삭제할까요?",
     "刪除以下項目及資料夾內容？",
+    "Diese Einträge einschließlich der Ordnerinhalte löschen?",
+    "Excluir estes itens e o conteúdo das pastas?",
   ],
   "已处理 {0} 项": [
     "Processed {0} items",
@@ -991,8 +1225,10 @@ const translations = {
     "{0} éléments traités",
     "{0}개 항목 처리됨",
     "已處理 {0} 個項目",
+    "{0} Einträge verarbeitet",
+    "{0} itens processados",
   ],
-  源: ["Source", "転送元", "Origen", "Source", "원본", "來源"],
+  源: ["Source", "転送元", "Origen", "Source", "원본", "來源", "Quelle", "Origem"],
   "网盘暂不可达，正在重试": [
     "Remote unavailable; retrying",
     "リモートに接続できません。再試行中",
@@ -1000,6 +1236,8 @@ const translations = {
     "Stockage distant inaccessible, nouvel essai en cours",
     "원격 저장소에 연결할 수 없어 재시도 중",
     "暫時無法連線至雲端儲存空間，正在重試",
+    "Remote-Speicher nicht erreichbar · neuer Versuch folgt",
+    "Armazenamento remoto indisponível · tentando novamente",
   ],
   "等待原 USB 盘接入": [
     "Waiting for original USB drive",
@@ -1008,6 +1246,8 @@ const translations = {
     "En attente du disque USB d’origine",
     "기존 USB 드라이브 연결 대기 중",
     "等待原 USB 儲存裝置重新連接",
+    "Warten auf ursprüngliches USB-Laufwerk",
+    "Aguardando a unidade USB original",
   ],
   "当前 USB 盘与原盘不符": [
     "Different USB drive connected",
@@ -1016,6 +1256,8 @@ const translations = {
     "Le disque USB connecté est différent",
     "다른 USB 드라이브가 연결되어 있습니다",
     "目前連接的 USB 儲存裝置與原裝置不符",
+    "Anderes USB-Laufwerk angeschlossen",
+    "Outra unidade USB conectada",
   ],
   "无法验证 USB 卷标记": [
     "USB volume marker unavailable",
@@ -1024,6 +1266,8 @@ const translations = {
     "Marqueur du volume USB invérifiable",
     "USB 볼륨 표식을 확인할 수 없습니다",
     "無法驗證 USB 磁碟區標記",
+    "USB-Volume-Kennung nicht verfügbar",
+    "Identificador do volume USB indisponível",
   ],
   路径暂不可用: [
     "Path unavailable",
@@ -1032,6 +1276,8 @@ const translations = {
     "Chemin indisponible",
     "경로를 사용할 수 없습니다",
     "暫時無法存取此路徑",
+    "Pfad nicht verfügbar",
+    "Caminho indisponível",
   ],
   存储身份需要确认: [
     "Storage identity needs confirmation",
@@ -1040,6 +1286,8 @@ const translations = {
     "Identité du stockage à confirmer",
     "저장소 확인이 필요합니다",
     "需要確認儲存空間的身分",
+    "Speicheridentität muss bestätigt werden",
+    "Confirme a identidade do armazenamento",
   ],
   无法验证原存储: [
     "Cannot verify original storage",
@@ -1048,6 +1296,8 @@ const translations = {
     "Impossible de vérifier le stockage d’origine",
     "기존 저장소를 확인할 수 없습니다",
     "無法驗證原儲存空間",
+    "Ursprünglicher Speicher nicht überprüfbar",
+    "Não foi possível verificar o armazenamento original",
   ],
   确认使用当前存储: [
     "Use current storage",
@@ -1056,6 +1306,8 @@ const translations = {
     "Utiliser le stockage actuel",
     "현재 저장소 사용",
     "確認使用目前的儲存空間",
+    "Aktuellen Speicher verwenden",
+    "Usar armazenamento atual",
   ],
   "确认将任务的{0}设为 {1} 并继续？": [
     "Use {1} as the task’s {0} and continue?",
@@ -1064,6 +1316,8 @@ const translations = {
     "Utiliser {1} comme {0} de la tâche et continuer ?",
     "이 작업의 {0}을(를) {1}(으)로 지정하고 계속할까요?",
     "確認將工作的{0}設為 {1} 並繼續？",
+    "{1} als {0} des Auftrags verwenden und fortfahren?",
+    "Usar {1} como {0} da tarefa e continuar?",
   ],
 };
 const memoryPrefs = new Map();
@@ -1091,11 +1345,12 @@ function detectLanguage(tag) {
     if (parts[0] === "hans") return "zh-Hans";
     return ["tw", "hk", "mo"].includes(parts[0]) ? "zh-Hant" : "zh-Hans";
   }
-  return ["ja", "es", "fr", "ko"].includes(base) ? base : "en";
+  if (base === "pt") return "pt-BR";
+  return ["de", "ja", "es", "fr", "ko"].includes(base) ? base : "en";
 }
 const automaticLanguage = detectLanguage(browserTag);
 if (preference === "zh") preference = "zh-Hans";
-let language = ["zh-Hans", "zh-Hant", "en", "ja", "es", "fr", "ko"].includes(
+let language = ["zh-Hans", "zh-Hant", "en", "ja", "es", "fr", "ko", "de", "pt-BR"].includes(
   preference,
 )
   ? preference
@@ -1105,7 +1360,7 @@ function tr(key, ...args) {
     language === "zh-Hans"
       ? key
       : (translations[key]?.[
-          { en: 0, ja: 1, es: 2, fr: 3, ko: 4, "zh-Hant": 5 }[language]
+          { en: 0, ja: 1, es: 2, fr: 3, ko: 4, "zh-Hant": 5, de: 6, "pt-BR": 7 }[language]
         ] ?? key);
   return translated.replace(/\{(\d+)\}/g, (_, i) => String(args[i]));
 }

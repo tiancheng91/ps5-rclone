@@ -111,7 +111,7 @@ button:disabled {
   background: transparent;
 }
 main {
-  padding-block: clamp(24px, 4vh, 50px) 40px;
+  padding-block: clamp(20px, 2.5vh, 24px) 40px;
 }
 h1,
 h2,
@@ -462,7 +462,7 @@ output:not(:empty) {
 :root[data-navigation="directional"] .pad-help {
   display: block;
 }
-:is(button, a, input, select):focus {
+:is(button, a, input, select, summary, textarea):focus {
   outline: 3px solid #fafafa;
   outline-offset: -3px;
 }
@@ -721,6 +721,7 @@ dialog .actions,
   border-bottom: 3px solid transparent;
 }
 .view-switch a[aria-current] {
+  font-weight: 700;
   border-color: var(--accent);
   color: var(--text);
 }
@@ -848,8 +849,7 @@ dialog .actions,
 #tools[data-view="backup"] .backup-pane:last-child,
 #tools[data-view="location"] .backup-pane:first-child,
 #tools[data-view="restore"] .backup-pane:first-child { display: none; }
-.library-switch { display: flex; gap: .5rem; margin-bottom: .75rem; }
-.library-switch [aria-pressed="true"] { box-shadow: inset 0 -3px var(--accent); }
+.library-switch { width: min(100%, 24rem); margin: 0 0 .75rem; }
 .backup-toolbar { top: auto; bottom: 0; }
 
 #tools[data-view="location"] .backup-pane:last-child {
@@ -878,3 +878,13 @@ dialog .actions,
 @media (max-width: 34rem) {
   .location-actions .use-location { flex: 1 1 100%; }
 }
+
+:root[data-scale="tv"] :is(.columns, .row small, footer span, .disk-space,
+  .backup-game-info > small, .backup-game-row > small, #task-list small) {
+  font-size: .9rem;
+}
+.backup-versions summary.backup-game-row { flex-wrap: wrap; }
+.backup-versions summary .backup-game-info { flex: 1 1 7em; }
+.backup-versions summary select { max-width: 100%; }
+#code-panel textarea::placeholder { color: var(--muted); opacity: 1; }
+#config-copy-hint { display: block; color: var(--muted); margin-bottom: .4rem; }

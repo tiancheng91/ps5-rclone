@@ -122,6 +122,7 @@ export function initStorageManager(rc, refresh) {
     const ticket = generation;
     const data = await rc("ps5/config/text");
     if (!active(ticket)) return;
+    editor.placeholder = "# [my-nas]\n# type = smb\n# host = nas.example.com";
     original = editor.value = data.text;
     revision = data.revision;
     editor.disabled = false;
@@ -135,6 +136,28 @@ export function initStorageManager(rc, refresh) {
     }
     return names;
   }
+  const picker = panel.querySelector("#config-template");
+  picker.onchange = () => {
+    const type = picker.value;
+    picker.value = "";
+    if (busy || revision === undefined || !type) return;
+    const password = "# " + tr("密码请填写 rclone obscure 的输出") + "\npass =";
+    const examples = {
+      s3: "type = s3\nprovider = Minio\nendpoint = https://s3.example.com\naccess_key_id =\nsecret_access_key =",
+      smb: "type = smb\nhost = nas.example.com\nuser =\n" + password,
+      webdav: "type = webdav\nurl = https://nas.example.com/dav/\nvendor = other\nuser =\n" + password,
+    };
+    const names = sections(editor.value);
+    const base = "my-" + type;
+    let name = base;
+    for (let n = 2; names.has(name); n++) name = base + "-" + n;
+    const separator = editor.value && !editor.value.endsWith("\n\n")
+      ? (editor.value.endsWith("\n") ? "\n" : "\n\n") : "";
+    editor.value += separator + "[" + name + "]\n" + examples[type] + "\n";
+    editor.focus();
+    editor.setSelectionRange(editor.value.length, editor.value.length);
+    editor.scrollTop = editor.scrollHeight;
+  };
   dialog.querySelector("#visual-mode").onclick = () => run(visual);
   dialog.querySelector("#code-mode").onclick = () => {
     if (panel.hidden || revision === undefined) run(code);

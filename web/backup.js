@@ -148,7 +148,9 @@ export function initBackup(rc, question) {
         heading.append(gameInfo(id, title), count);
         group.append(heading);
         versions.append(group);
-        for (const {version, account} of items.sort((a,b) => b.version.localeCompare(a.version))) {
+        const latestByAccount = new Map();
+        items.sort((a, b) => b.version.localeCompare(a.version));
+        for (const { version, account } of items) {
           const game = games.find(g => g.User === account && g.ID === id);
           const request = { fs: root.fs, dir: root.dir, game: game?.Path };
           const row = document.createElement("div");
@@ -166,18 +168,18 @@ export function initBackup(rc, question) {
           const action = document.createElement("button");
           action.disabled = !game;
           action.textContent = tr(game ? "恢复存档" : "本机无对应存档");
-          action.onclick = async () => {
+          const restore = async (button) => {
             if (
               !(await question(
                 tr(
                   "请先退出游戏。将用 {0} 覆盖本地存档 {1}，并保留恢复前副本。",
-                  version,
-                  "/user/home/" + request.game,
+                  time.textContent + " · " + id,
+                  owner.textContent + " (/user/home/" + request.game + ")",
                 ),
               ))
             )
               return;
-            action.disabled = true;
+            button.disabled = true;
             try {
               await rc("ps5/restore/start", {
                 ...request,
@@ -188,12 +190,40 @@ export function initBackup(rc, question) {
             } catch (err) {
               status.textContent = err.message;
             } finally {
-              action.disabled = false;
+              button.disabled = false;
             }
           };
+          action.onclick = () => restore(action);
+          if (game && !latestByAccount.has(account)) latestByAccount.set(account, restore);
           row.append(name, action);
           group.append(row);
         }
+        if (!latestByAccount.size) continue;
+        const accounts = [...latestByAccount.keys()];
+        let selectedAccount = accounts[0];
+        const shortcut = document.createElement("button");
+        shortcut.textContent = tr("恢复最新");
+        if (accounts.length > 1) {
+          const picker = document.createElement("select");
+          picker.setAttribute("aria-label", tr("用户"));
+          picker.add(new Option(tr("用户"), "", true, true));
+          picker.options[0].disabled = true;
+          for (const account of accounts) {
+            const userName = userNames.get(account);
+            picker.add(new Option(userName ? userName + " · " + account : account, account));
+          }
+          shortcut.disabled = true;
+          picker.onchange = () => {
+            selectedAccount = picker.value;
+            shortcut.disabled = false;
+          };
+          heading.append(picker);
+        }
+        shortcut.onclick = (event) => {
+          event.preventDefault();
+          latestByAccount.get(selectedAccount)(shortcut);
+        };
+        heading.append(shortcut);
       }
     } catch (err) {
       if (ticket === versionSequence) versions.textContent = err.message;
