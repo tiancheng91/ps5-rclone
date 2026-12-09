@@ -55,7 +55,7 @@ RCLONE_SRC=/path/to/rclone PATCHED_GO=/path/to/patched/go PS5_PAYLOAD_SDK=/path/
 
 For a desktop test, download the Linux x86-64 artifact from a successful Actions build. Unzip the artifact, extract the tarball and run `./ps5-rclone webui --rc-addr 127.0.0.1:7466`. The PS5 Actions artifact also includes the runtime probe for startup diagnostics. [Build workflow](.github/workflows/build.yml) · [Actions builds](https://github.com/tiancheng91/ps5-rclone/actions/workflows/build.yml) · [Architecture](docs/design/architecture.md)
 
-To prepare a release, move the relevant **Unreleased** changes into a dated version section in CHANGELOG.md before tagging. After the tag build succeeds, run the publish workflow with the tag and build run ID. The workflow uses that version's changelog entry as the release notes.
+Write each changelog entry in English and Simplified Chinese. To prepare a release, move the relevant **Unreleased** changes into a dated version section in CHANGELOG.md before tagging. After the tag build succeeds, run the publish workflow with the tag and build run ID. The workflow uses that version's changelog entry as the release notes.
 
 ## Credits and license
 

@@ -55,7 +55,7 @@ RCLONE_SRC=/path/to/rclone PATCHED_GO=/path/to/patched/go PS5_PAYLOAD_SDK=/path/
 
 电脑测试可下载成功构建中的 Linux x86-64 artifact，解开 ZIP 和其中的 tar 包，运行 `./ps5-rclone webui --rc-addr 127.0.0.1:7466`。PS5 构建产物另附启动诊断用的 probe。[构建工作流](.github/workflows/build.yml) · [Actions 构建](https://github.com/tiancheng91/ps5-rclone/actions/workflows/build.yml) · [项目架构](docs/design/architecture.md)
 
-发布前，将 CHANGELOG.md 的 **Unreleased** 条目整理到带日期的版本章节并打标签。标签构建成功后，使用标签和构建 run ID 运行发布工作流，对应版本的更新记录会自动成为 Release 正文。
+每个版本的更新记录先写英文，再写简体中文。发布前，将 CHANGELOG.md 的 **Unreleased** 条目整理到带日期的版本章节并打标签。标签构建成功后，使用标签和构建 run ID 运行发布工作流，对应版本的更新记录会自动成为 Release 正文。
 
 ## 致谢与许可
 
