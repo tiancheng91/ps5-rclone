@@ -6,7 +6,7 @@
 
 [English](README.md) · **简体中文**
 
-[下载](https://github.com/tiancheng91/ps5-rclone/releases) · [安装](#在-ps5-上安装) · [传输文件](#第一次传输文件) · [备份存档](#备份与恢复存档) · [在线演示](https://ps5rclone.appsvc.net/demo/) · [更新记录](CHANGELOG.md)
+[下载](https://github.com/tiancheng91/ps5-rclone/releases) · [安装](#在-ps5-上安装) · [传输文件](#第一次传输文件) · [备份存档](#备份与恢复存档) · [界面截图](#界面截图) · [更新记录](CHANGELOG.md)
 
 ## 在 PS5 上安装
 
@@ -27,6 +27,22 @@
 先退出游戏，再进入**存档备份**。首次使用时选择备份目录，然后选择本机用户，勾选要备份的游戏。每款游戏生成一个带日期的 ZIP，按 `用户 ID/游戏 ID/` 分目录保存。打包和上传进度可在**传输任务**中查看。
 
 在**恢复**页展开游戏可查看历史版本，也可以直接点**恢复最新**。确认前核对用户和时间。恢复需要本机已存在该用户、该游戏的存档；程序校验 ZIP 后才替换目录，并在旁边保留恢复前的副本。请为下载、解压和旧存档预留空间。
+
+## 界面截图
+
+以下为 Web 界面的示例文件和任务。
+
+**双栏文件管理器**
+
+![双栏文件管理器](docs/assets/screenshots/files-zh.webp)
+
+**传输任务队列**
+
+![传输任务队列](docs/assets/screenshots/transfers-zh.webp)
+
+**游戏存档恢复**
+
+![游戏存档恢复](docs/assets/screenshots/restore-zh.webp)
 
 ## 开发与测试
 

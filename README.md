@@ -6,7 +6,7 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-[Download](https://github.com/tiancheng91/ps5-rclone/releases) · [Install](#install-on-ps5) · [First transfer](#your-first-transfer) · [Save backups](#game-save-backups) · [Demo](https://ps5rclone.appsvc.net/demo/) · [Changelog](CHANGELOG.md)
+[Download](https://github.com/tiancheng91/ps5-rclone/releases) · [Install](#install-on-ps5) · [First transfer](#your-first-transfer) · [Save backups](#game-save-backups) · [Screenshots](#screenshots) · [Changelog](CHANGELOG.md)
 
 ## Install on PS5
 
@@ -27,6 +27,22 @@ With a controller, use the D-pad to move, × to select, ○ to go back and △ f
 Close the game, open **Save backups** and choose a backup folder. Select the console user and games. Each game gets its own dated ZIP under `<user ID>/<game ID>/`. You can follow the upload in **Transfers**.
 
 Under **Restore**, expand a game to pick a version or choose **Restore latest**. Check the user and timestamp before confirming. Restore requires an existing local save for that user and game. It verifies the archive and keeps the previous save beside the restored directory. Allow space for the download, extracted files and previous save.
+
+## Screenshots
+
+Web UI with sample files and tasks.
+
+**File manager**
+
+![File manager](docs/assets/screenshots/files-en.webp)
+
+**Transfer queue**
+
+![Transfer queue](docs/assets/screenshots/transfers-en.webp)
+
+**Game save restore**
+
+![Game save restore](docs/assets/screenshots/restore-en.webp)
 
 ## Development
 
