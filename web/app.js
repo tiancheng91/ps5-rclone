@@ -500,7 +500,7 @@ async function refreshTasks() {
       const title = document.createElement("strong");
       title.textContent =
         tr(
-          { backup: "存档备份", move: "移动", upload: "上传", download: "下载", copy: "复制" }[
+          { restore: "恢复存档",backup: "存档备份", move: "移动", upload: "上传", download: "下载", copy: "复制" }[
             t.Kind
           ] || "复制",
         ) +
@@ -514,7 +514,7 @@ async function refreshTasks() {
         t.Item.Path +
         " → " +
         t.Destination +
-        (t.Archive || (t.Kind === "backup" ? t.TargetDir : join(t.TargetDir, t.Item.Path.split("/").pop())));
+        (t.Archive || (["backup","restore"].includes(t.Kind) ? t.TargetDir : join(t.TargetDir, t.Item.Path.split("/").pop())));
       const bar = document.createElement("progress");
       bar.max = 100;
       const completed = t.Status === "done";
@@ -549,7 +549,7 @@ async function refreshTasks() {
       if (["rest-paused", "failed"].includes(t.Status))
         appendWaitReasons(row, t);
       if (
-        t.Kind !== "upload" &&
+        !["upload","restore"].includes(t.Kind) &&
         (t.Status === "failed" || t.Status === "interrupted")
       ) {
         const retry = document.createElement("button");

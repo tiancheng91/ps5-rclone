@@ -66,20 +66,49 @@
   </header>
   <main>
     <nav class="view-switch">
-      <a href="#files">文件管理器</a><a href="#tasks">传输任务</a><a href="#tools">工具</a>
+      <a href="#files">文件管理器</a><a href="#tasks">传输任务</a><a href="#tools">存档备份</a>
     </nav>
     <section id="tools" hidden>
-      <h2>存档备份</h2>
-      <p>请先退出游戏，再备份原始存档。</p>
-      <label>用户<select class="backup-user"></select></label>
-      <button class="select-games" type="button">全选</button>
-      <div class="backup-games"></div>
-      <h3>目标目录</h3>
-      <code class="backup-path"></code>
-      <details class="backup-picker"><summary>选择目录</summary><div class="backup-tree"></div>
-        <button class="backup-mkdir" type="button">新建目录</button>
-      </details>
-      <button class="primary backup-start" disabled>开始备份</button>
+      <div class="library-controls">
+        <div class="backup-heading"><code class="version-location"></code><button class="change-location">更改目录</button></div>
+        <div class="library-switch"><button class="backup-tab">备份</button><button class="restore-tab">恢复</button></div>
+      </div>
+      <div class="backup-columns">
+        <section class="backup-pane">
+          <div class="backup-heading"><h2>游戏存档</h2><button class="select-games" type="button">全选</button></div>
+          <label class="backup-field">用户<select class="backup-user"></select></label>
+          <div class="backup-games"></div>
+      <div class="backup-toolbar">
+        <p class="backup-note">请先退出游戏，再备份原始存档。</p>
+        <button class="primary backup-start" disabled>开始备份</button>
+      </div>
+
+        </section>
+        <section class="backup-pane">
+          <div class="backup-heading"><h2 class="library-title">备份版本</h2></div>
+
+          <div class="backup-versions" aria-live="polite"></div>
+          <div class="location-editor" hidden>
+            <div class="location-fields">
+              <label class="backup-field">存储位置<select class="backup-storage"></select></label>
+              <label class="backup-field backup-recent" hidden>最近目录<select></select></label>
+            </div>
+            <div class="location-browser">
+              <nav class="path backup-location">
+                <button class="up" aria-label="上一级" title="上一级"><svg class="icon" aria-hidden="true"><use href="#i-up" /></svg></button>
+                <code class="backup-path"></code>
+                <button class="refresh" aria-label="刷新" title="刷新"><svg class="icon" aria-hidden="true"><use href="#i-refresh" /></svg></button>
+              </nav>
+              <div class="backup-folders"></div>
+            </div>
+            <div class="actions location-actions">
+              <button class="backup-mkdir" type="button">新建目录</button>
+              <button class="cancel-location">取消</button>
+              <button class="primary use-location">选择此目录</button>
+            </div>
+          </div>
+        </section>
+      </div>
       <output role="status"></output>
     </section>
     <div id="files">

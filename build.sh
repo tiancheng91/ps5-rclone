@@ -15,7 +15,7 @@ trap 'rm -rf "$PS5_LINK_DIR"' EXIT
 python3 "$root/tools/media-overlay.py" "$RCLONE_SRC" "$PS5_LINK_DIR"
 if [[ ${1:-ps5} == linux ]]; then
   GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -overlay="$PS5_LINK_DIR/overlay.json" -trimpath -ldflags="$link_flags" \
-    -o "$root/dist/ps5-rclone" "$root/main.go" "$root/tasks.go" "$root/backup.go" "$root/rest.go" "$root/oauthidentity.go" "$root/icon.go" "$root/media.go" "$root/configtext.go" "$root/icon_linux.go"
+    -o "$root/dist/ps5-rclone" "$root/main.go" "$root/tasks.go" "$root/backup.go" "$root/restore.go" "$root/rest.go" "$root/oauthidentity.go" "$root/icon.go" "$root/media.go" "$root/configtext.go" "$root/icon_linux.go"
   tar -czf "$root/dist/ps5-rclone-linux-amd64.tar.gz" -C "$root/dist" ps5-rclone -C "$root" LICENSE licenses
   exit 0
 fi
@@ -29,7 +29,7 @@ for target in probe rclone; do
   "$CC" -DPAYLOAD_NAME=\"$target\" -Wall -Wextra -Werror -c "$root/native/start.c" -o "$PS5_LINK_DIR/start.o"
   files=("$root/probe.go")
   if [[ $target == rclone ]]; then
-    files=("$root/main.go" "$root/tasks.go" "$root/backup.go" "$root/rest.go" "$root/oauthidentity.go" "$root/icon.go" "$root/media.go" "$root/configtext.go" "$root/icon_ps5.go")
+    files=("$root/main.go" "$root/tasks.go" "$root/backup.go" "$root/restore.go" "$root/rest.go" "$root/oauthidentity.go" "$root/icon.go" "$root/media.go" "$root/configtext.go" "$root/icon_ps5.go")
   fi
   "$PATCHED_GO" build -overlay="$PS5_LINK_DIR/overlay.json" -trimpath -tags netgo,osusergo -buildmode=pie \
     -ldflags="$link_flags -linkmode=external -extld=$root/native/ps5-link.sh" -o "$root/dist/$target.elf" "${files[@]}"

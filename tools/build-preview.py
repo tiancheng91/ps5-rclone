@@ -6,7 +6,7 @@ root = Path(__file__).resolve().parents[1]
 web = root / 'web'
 app=(web/'app.js').read_text()
 mock="""
-const stores={'/':{'data':null,'data/rclone':null,'data/rclone/Captures':null,'data/rclone/Screenshots':null,'data/rclone/Exports':null,'data/rclone/文档':null,'data/rclone/文档/备份说明.txt':'在文件管理器中选择文件或目录，再点击复制到对侧。','data/rclone/示例.txt':'这是 ps5-rclone 文件预览示例。'},'WebDAV:':{'Archive':null,'Media':null,'Screenshots':null,'备份':null,'README.txt':'WebDAV demo storage'}};
+const stores={'/':{'data':null,'data/rclone':null,'data/rclone/Captures':null,'data/rclone/Screenshots':null,'data/rclone/Exports':null,'data/rclone/文档':null,'data/rclone/文档/备份说明.txt':'在文件管理器中选择文件或目录，再点击复制到对侧。','data/rclone/示例.txt':'这是 ps5-rclone 文件预览示例。'},'WebDAV:':{'Archive':null,'Archive/00000001':null,'Archive/00000001/PPSA12345':null,'Archive/00000001/PPSA12345/PPSA12345_20261209-120000Z_0123456789ab.zip':'demo','Media':null,'Screenshots':null,'备份':null,'README.txt':'WebDAV demo storage'}};
 let demoConfig='[WebDAV]\\ntype = webdav\\nurl = https://example.invalid/\\n', demoRevision=0;
 function demoSections(text){
  const sections={};let section;
@@ -30,7 +30,9 @@ async function rc(method,b={}) {
  case 'ps5/icon/status':return {status:'unsupported'};
  case 'ps5/settings/get':return {version:'preview',localDirectory:'/data',address:sessionStorage.getItem('demo-address')||'0.0.0.0:7466'};
  case 'ps5/settings/save':sessionStorage.setItem('demo-address',b.address);return {};
- case 'ps5/backup/games':return {games:[{User:'00000001',ID:'PPSA12345',Name:'PPSA12345',Platform:'PS5',Path:'00000001/savedata_prospero/PPSA12345'}]};
+ case 'ps5/backup/games':return {games:[{User:'00000001',UserName:'Player（示例）',ID:'PPSA12345',Name:'星海漫游（示例）',Platform:'PS5',Path:'00000001/savedata_prospero/PPSA12345'}]};
+ case 'ps5/restore/versions':return {versions:b.fs==='WebDAV:'?['PPSA12345_20261209-120000Z_0123456789ab.zip']:[]};
+ case 'ps5/restore/start':return {id:'demo'};
  case 'ps5/backup/start':demoTasks.push(...b.games.map(p=>({ID:String(++demoID),Kind:'backup',Status:'queued',Source:'/',Item:{Path:p,Dir:true},Destination:b.dstFs,TargetDir:b.targetDir,Bytes:0,Total:0})));return {targetKey:'demo'};
  case 'operations/about':return {free:384*1024**3,total:825*1024**3};
  case 'operations/stat':return {item:Object.hasOwn(files,b.remote)?{IsDir:files[b.remote]===null}:null};

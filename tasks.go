@@ -232,6 +232,9 @@ func retryTask(_ context.Context, in rc.Params) (rc.Params, error) {
 		if original.Status != "failed" && original.Status != "interrupted" {
 			return nil, errors.New("only failed or interrupted tasks can be retried")
 		}
+		if original.Kind == "restore" {
+			return nil, errors.New("select the backup version and confirm again")
+		}
 		if original.Kind == "upload" {
 			return nil, errors.New("select the browser file again to upload")
 		}
@@ -281,7 +284,7 @@ func taskList(ctx context.Context, in rc.Params) (rc.Params, error) {
 		if limit > 0 && int64(len(out)) >= limit && !canCancel(t.Status) {
 			continue
 		}
-		if t.Status == "running" && t.Kind != "upload" && (t.Kind != "backup" || t.BackupStage == "upload") {
+		if t.Status == "running" && t.Kind != "upload" && t.Kind != "restore" && (t.Kind != "backup" || t.BackupStage == "upload") {
 			t.progress(ctx)
 		}
 		out = append(out, t)
@@ -351,7 +354,7 @@ func cancelTask(_ context.Context, in rc.Params) (rc.Params, error) {
 		if t.Status == "cancelled" {
 			return rc.Params{}, nil
 		}
-		if !canCancel(t.Status) {
+		if !canCancel(t.Status) || t.BackupStage == "installed" {
 			return nil, errors.New("task already finished")
 		}
 		old := *t
@@ -424,6 +427,9 @@ func transfer(ctx context.Context, t *copyTask) error {
 	cfg.IgnoreExisting = !t.Overwrite
 	cfg.IgnoreTimes = t.Overwrite
 	cfg.NoCheckDest = false
+	if t.Kind == "restore" {
+		return restoreSave(ctx, t)
+	}
 	if t.Kind == "backup" {
 		return transferBackup(ctx, t)
 	}
@@ -523,7 +529,9 @@ func (q *taskQueue) run() {
 		q.Unlock()
 		ctx := accounting.WithStatsGroup(base, t.ID)
 		err := transfer(ctx, &t)
-		t.progress(ctx)
+		if t.Kind != "restore" {
+			t.progress(ctx)
+		}
 		t.Speed = 0
 		t.Status = "done"
 		if err != nil {

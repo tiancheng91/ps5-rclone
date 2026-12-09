@@ -33,9 +33,18 @@ func saveHome() string {
 	return "/user/home"
 }
 
+func gameAppRoot() string {
+	if runtime.GOOS == "linux" && os.Getenv("RCLONE_PS5_APP_ROOT") != "" {
+		return os.Getenv("RCLONE_PS5_APP_ROOT")
+	}
+	return "/user/app"
+}
+
+var lookupSaveUser = func(string) string { return "" }
+
 type saveGame struct {
-	User, Platform, ID, Path, Name, LastBackup string
-	Unchanged                                  bool
+	User, UserName, Platform, ID, Path, Name, LastBackup string
+	Unchanged                                            bool
 }
 
 func catalog() ([]saveGame, error) {
@@ -51,9 +60,26 @@ func catalog() ([]saveGame, error) {
 		if !u.IsDir() || !userID.MatchString(u.Name()) {
 			continue
 		}
+		displayName := lookupSaveUser(u.Name())
 		for _, system := range []struct{ folder, label string }{{"savedata", "PS4"}, {"savedata_prospero", "PS5"}} {
 			base := filepath.Join(u.Name(), system.folder)
-			entries, err := os.ReadDir(filepath.Join(saveHome(), base))
+			folder := filepath.Join(saveHome(), base)
+			entries, err := func() ([]os.DirEntry, error) {
+				restoreSwitch.Lock()
+				defer restoreSwitch.Unlock()
+				entries, err := os.ReadDir(folder)
+				if err != nil {
+					return nil, err
+				}
+				changed, err := recoverRestore(folder, entries)
+				if err != nil {
+					return nil, err
+				}
+				if changed {
+					return os.ReadDir(folder)
+				}
+				return entries, nil
+			}()
 			if os.IsNotExist(err) {
 				continue
 			}
@@ -66,14 +92,14 @@ func catalog() ([]saveGame, error) {
 				}
 				name := e.Name()
 				var raw struct{ LocalizedParameters map[string]json.RawMessage }
-				if data, err := os.ReadFile(filepath.Join("/user/app", name, "sce_sys/param.json")); err == nil && json.Unmarshal(data, &raw) == nil {
+				if data, err := os.ReadFile(filepath.Join(gameAppRoot(), name, "sce_sys/param.json")); err == nil && json.Unmarshal(data, &raw) == nil {
 					var lang string
 					var label struct{ TitleName string }
 					if json.Unmarshal(raw.LocalizedParameters["defaultLanguage"], &lang) == nil && json.Unmarshal(raw.LocalizedParameters[lang], &label) == nil && label.TitleName != "" {
 						name = label.TitleName
 					}
 				}
-				games = append(games, saveGame{User: u.Name(), Platform: system.label, ID: e.Name(), Path: filepath.Join(base, e.Name()), Name: name})
+				games = append(games, saveGame{User: u.Name(), UserName: displayName, Platform: system.label, ID: e.Name(), Path: filepath.Join(base, e.Name()), Name: name})
 			}
 		}
 	}

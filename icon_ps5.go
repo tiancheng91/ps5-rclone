@@ -5,6 +5,22 @@ package main
 #include <stdint.h>
 extern int sceKernelOpenEventFlag(intptr_t *, const char *);
 extern int sceKernelPollEventFlag(intptr_t, uint64_t, unsigned, uint64_t *);
+static void lookup_user(int uid, char *out, size_t size) {
+    void *lib = dlopen("/system/common/lib/libSceUserService.sprx", RTLD_NOW);
+    if (!lib) return;
+    int (*name)(int,char *,size_t) = dlsym(lib,"sceUserServiceGetUserName");
+    int (*init)(void *) = dlsym(lib,"sceUserServiceInitialize");
+    int (*term)(void) = dlsym(lib,"sceUserServiceTerminate");
+    if (name && name(uid,out,size) != 0) {
+        out[0] = 0;
+        if (init && term && init(NULL)==0) {
+            if (name(uid,out,size)!=0) out[0]=0;
+            term();
+        }
+    }
+    out[size-1]=0;
+    dlclose(lib);
+}
 static int read_power_state(void) {
     static intptr_t flag = -1;
     uint64_t bits = 0;
@@ -22,6 +38,7 @@ import (
 	"context"
 	_ "embed"
 	"fmt"
+	"strconv"
 	"sync"
 	"unsafe"
 
@@ -51,6 +68,20 @@ func iconOperation(_ context.Context, op byte) (rc.Params, error) {
 	return rc.Params{"status": "ready"}, nil
 }
 
+func init() {
+	var lock sync.Mutex
+	lookupSaveUser = func(id string) string {
+		uid, err := strconv.ParseUint(id, 16, 32)
+		if err != nil {
+			return ""
+		}
+		lock.Lock()
+		defer lock.Unlock()
+		var out [128]C.char
+		C.lookup_user(C.int(uid), &out[0], 128)
+		return C.GoString(&out[0])
+	}
+}
 func startPowerMonitor() {
 	var mu sync.Mutex
 	go queue.monitorPower(func() int { mu.Lock(); defer mu.Unlock(); return int(C.read_power_state()) })

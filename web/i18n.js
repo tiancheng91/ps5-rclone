@@ -1,5 +1,18 @@
 // Translation order: English, Japanese, Spanish, French, Korean, Traditional Chinese.
 const translations = {
+  "更改目录": ["Change folder", "フォルダーを変更", "Cambiar carpeta", "Changer de dossier", "폴더 변경", "變更目錄"],
+  "选择备份目录": ["Choose a backup folder", "バックアップ先を選択", "Elegir carpeta de copias", "Choisir le dossier de sauvegarde", "백업 폴더 선택", "選擇備份目錄"],
+  "本机无对应存档": ["No matching local save", "本体に対応するセーブなし", "Sin partida local", "Aucune sauvegarde locale correspondante", "일치하는 로컬 저장 없음", "本機無對應存檔"],
+  "备份": ["Backup","バックアップ","Copia","Sauvegarder","백업","備份"],
+  "恢复": ["Restore","復元","Restaurar","Restaurer","복원","還原"],
+  "{0} 个版本": ["Versions: {0}", "バージョン数：{0}", "Versiones: {0}", "Versions : {0}", "버전 {0}개", "{0} 個版本"],
+  "备份版本": ["Backup versions", "バックアップ履歴", "Versiones de copia", "Versions sauvegardées", "백업 버전", "備份版本"],
+  "暂无备份版本": ["No backups in this folder", "このフォルダーにバックアップはありません", "No hay copias en esta carpeta", "Aucune sauvegarde dans ce dossier", "이 폴더에 백업이 없습니다", "此目錄尚無備份版本"],
+  "恢复存档": ["Restore save", "セーブを復元", "Restaurar partida", "Restaurer la sauvegarde", "저장 데이터 복원", "還原存檔"],
+  "请先退出游戏。将用 {0} 覆盖本地存档 {1}，并保留恢复前副本。": ["Close the game. Replace the local save at {1} with {0}? The previous save will be kept.", "ゲームを終了してください。{1} を {0} で上書きしますか？元のデータは保持されます。", "Cierra el juego. ¿Reemplazar {1} con {0}? Se conservará la copia anterior.", "Quittez le jeu. Remplacer {1} par {0} ? La sauvegarde précédente sera conservée.", "게임을 종료하세요. {0}으로 {1}을 덮어쓸까요? 기존 저장 데이터는 보관됩니다.", "請先退出遊戲。將用 {0} 覆蓋本機存檔 {1}，並保留還原前副本。"],
+
+  "最近目录": ["Recent folders","最近のフォルダー","Carpetas recientes","Dossiers récents","최근 폴더","最近目錄"],
+  "游戏存档": ["Game saves","セーブデータ","Partidas guardadas","Sauvegardes de jeux","게임 저장 데이터","遊戲存檔"],
   "工具": ["Tools", "ツール", "Herramientas", "Outils", "도구", "工具"],
   "存档备份": ["Save backups", "セーブデータのバックアップ", "Copias de partidas", "Sauvegardes de jeux", "게임 저장 데이터 백업", "存檔備份"],
   "请先退出游戏，再备份原始存档。": ["Close the game before backing up its original save files.", "ゲームを終了してからセーブデータをバックアップしてください。", "Cierra el juego antes de copiar sus archivos de guardado.", "Quittez le jeu avant de copier ses fichiers de sauvegarde.", "게임을 종료한 후 원본 저장 파일을 백업하세요.", "請先退出遊戲，再備份原始存檔。"],
