@@ -11,7 +11,7 @@
 ## 在 PS5 上安装
 
 1. 在发布页选择要测试的版本，下载 **rclone.elf**。同页的 SHA256SUMS 可用来校验文件。[前往下载](https://github.com/tiancheng91/ps5-rclone/releases)
-2. 用主机上的 PS5 ELF Loader 加载该文件。文件管理器和传输服务随主程序一起启动。
+2. 如果 PS5 上已运行 [Payload Manager](https://github.com/itsPLK/ps5-payload-manager)，在同一局域网的电脑上打开 `http://<PS5的IP>:8084/`，上传 `rclone.elf`，然后在列表中启动它。也可以直接用 PS5 ELF Loader 加载。
 3. 在同一局域网的设备上打开 `http://<PS5的IP>:7466/`。服务允许免密码读写文件，请在可信的家庭网络中使用。打不开页面时，可在 `/data/rclone/rclone.log` 查看实际监听地址和启动错误。
 
 ## 第一次传输文件

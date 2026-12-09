@@ -11,7 +11,7 @@
 ## Install on PS5
 
 1. Download **rclone.elf** from the release you want to test. The release page also provides SHA256SUMS. [Releases](https://github.com/tiancheng91/ps5-rclone/releases)
-2. Load the ELF with your console's PS5 ELF Loader. The file manager and transfer service run in the same process.
+2. If [Payload Manager](https://github.com/itsPLK/ps5-payload-manager) is running on your PS5, open `http://<PS5-IP>:8084/` on a computer on the same LAN. Upload `rclone.elf`, then launch it from the list. You can also load it directly with a PS5 ELF Loader.
 3. On a device connected to the same LAN, open `http://<PS5-IP>:7466/`. The service allows file access without a password, so use a trusted LAN. If the page does not open, check `/data/rclone/rclone.log` for the startup address and errors.
 
 ## Your first transfer
