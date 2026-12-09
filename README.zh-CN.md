@@ -2,7 +2,7 @@
 
 # ps5-rclone
 
-**开发中 · 候选版本。** 在 PS5 上原生运行 rclone，从家中电脑或电视上的浏览器管理文件。测试环境为 PS5 Slim，系统版本 12.40，使用 OnionHEN。其他 PS5 系统版本的兼容性待验证。
+**开发中 · 候选版本。** ps5-rclone 在 PlayStation 5（PS5）上原生运行 rclone。通过网页文件管理器，你可以在主机、NAS 和网盘之间传输文件，也可以备份和恢复游戏存档。测试环境为 PS5 Slim，系统版本 12.40，使用 OnionHEN。其他 PS5 系统版本的兼容性待验证。
 
 [English](README.md) · **简体中文**
 

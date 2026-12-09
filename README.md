@@ -2,7 +2,7 @@
 
 # ps5-rclone
 
-**In development · release candidate.** Run rclone directly on a PS5 and manage files from a browser on your home network. The test environment is a PS5 Slim running system software 12.40 with OnionHEN. Compatibility with other PS5 system software versions has yet to be verified.
+**In development · release candidate.** ps5-rclone runs rclone natively on PlayStation 5 (PS5). Use its web file manager to transfer files between your console, NAS and cloud storage, or back up and restore game saves. The test environment is a PS5 Slim running system software 12.40 with OnionHEN. Compatibility with other PS5 system software versions has yet to be verified.
 
 **English** · [简体中文](README.zh-CN.md)
 
