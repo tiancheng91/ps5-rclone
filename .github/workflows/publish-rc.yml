@@ -1,4 +1,4 @@
-name: Publish release candidate
+name: Publish release
 on:
   workflow_dispatch:
     inputs:
@@ -6,7 +6,7 @@ on:
         description: Successful tag build run ID
         required: true
       tag:
-        description: Existing RC tag
+        description: Existing release tag
         required: true
 permissions:
   actions: read
@@ -23,14 +23,20 @@ jobs:
       - name: Verify tag build and publish binaries
         run: |
           set -eu
-          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]]
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]
           [[ "$RUN_ID" =~ ^[0-9]+$ ]]
           git fetch origin "refs/tags/$TAG:refs/tags/$TAG"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" | jq -e --arg tag "$TAG" --arg sha "$(git rev-list -1 "$TAG")" '.conclusion == "success" and .event == "push" and .path == ".github/workflows/build.yml" and .head_branch == $tag and .head_sha == $sha'
           gh run download "$RUN_ID" -n ps5-rclone-test -D ps5
-          gh run download "$RUN_ID" -n ps5-rclone-linux-amd64 -D linux
+          git show "$TAG:CHANGELOG.md" > "$RUNNER_TEMP/tag-changelog.md"
+          awk -v tag="$TAG" '
+            /^## / { if (found) exit; found = ($2 == tag); next }
+            found { print }
+          ' "$RUNNER_TEMP/tag-changelog.md" > "$RUNNER_TEMP/release-notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"
           cd ps5/dist
           sha256sum -c SHA256SUMS
-          cp ../../linux/ps5-rclone-linux-amd64.tar.gz .
-          sha256sum ps5-rclone-linux-amd64.tar.gz >> SHA256SUMS
-          gh release create "$TAG" --verify-tag --prerelease --title "ps5-rclone $TAG" --notes-file "../../.github/rc-notes.md" rclone.elf probe.elf ps5-rclone-linux-amd64.tar.gz SHA256SUMS
+          sha256sum rclone.elf > SHA256SUMS
+          flags=()
+          if [[ "$TAG" == *-rc.* ]]; then flags+=(--prerelease); fi
+          gh release create "$TAG" --verify-tag "${flags[@]}" --title "ps5-rclone $TAG" --notes-file "$RUNNER_TEMP/release-notes.md" rclone.elf SHA256SUMS
