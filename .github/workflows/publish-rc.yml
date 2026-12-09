@@ -1,0 +1,36 @@
+name: Publish release candidate
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful tag build run ID
+        required: true
+      tag:
+        description: Existing RC tag
+        required: true
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      RUN_ID: ${{ inputs.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify tag build and publish binaries
+        run: |
+          set -eu
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]]
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          git fetch origin "refs/tags/$TAG:refs/tags/$TAG"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" | jq -e --arg tag "$TAG" --arg sha "$(git rev-list -1 "$TAG")" '.conclusion == "success" and .event == "push" and .path == ".github/workflows/build.yml" and .head_branch == $tag and .head_sha == $sha'
+          gh run download "$RUN_ID" -n ps5-rclone-test -D ps5
+          gh run download "$RUN_ID" -n ps5-rclone-linux-amd64 -D linux
+          cd ps5/dist
+          sha256sum -c SHA256SUMS
+          cp ../../linux/ps5-rclone-linux-amd64.tar.gz .
+          sha256sum ps5-rclone-linux-amd64.tar.gz >> SHA256SUMS
+          gh release create "$TAG" --verify-tag --prerelease --title "ps5-rclone $TAG" --notes-file "../../.github/rc-notes.md" rclone.elf probe.elf ps5-rclone-linux-amd64.tar.gz SHA256SUMS
