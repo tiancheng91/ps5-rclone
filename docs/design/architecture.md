@@ -30,4 +30,4 @@ PS5 默认数据目录为 `/data/rclone/`。其中 `rclone.conf` 保存存储配
 
 Cloudflare 发布仓库的 `docs/`。官网的 [/demo/](../demo/index.html) 由网页源码、模拟接口和示例资源生成，供用户在浏览器里体验界面。设备上的网页使用实际 rclone 服务，配置和文件操作作用于运行实例。[演示生成器](../../tools/build-preview.py)
 
-已完成 PS5 ELF 交叉编译，并在 Linux 验证了媒体鉴权、范围读取和浏览器播放。PS5 Slim 12.40 + OnionHEN 上的 Loader 加载、调度设置、实际文件传输和 WebView 解码仍需真机验证。
+已完成 PS5 ELF 交叉编译，并在 Linux 验证了媒体鉴权、范围读取和浏览器播放。PS5 Slim 12.40 上的 Loader 加载、调度设置、实际文件传输和 WebView 解码仍需真机验证。
