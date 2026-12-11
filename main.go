@@ -198,6 +198,11 @@ func run() (runErr error) {
 	args := []string{os.Args[0], "--config", root + "/rclone.conf", "--cache-dir", root + "/cache", "--temp-dir", root + "/tmp"}
 	extra := os.Args[1:]
 	if len(extra) == 0 || extra[0] == "webui" {
+		instance, err := claimInstance(root, logger)
+		if err != nil || instance == nil {
+			return err
+		}
+		defer runtime.KeepAlive(instance) // kernel releases owner lock on exit
 		rcserver.WebMedia = serveMedia
 		rcserver.WebHeadless = runtime.GOOS == "freebsd"
 		if len(extra) > 0 {
@@ -256,7 +261,12 @@ func run() (runErr error) {
 			if cert != "" {
 				scheme = "https"
 			}
-			rcserver.WebListening = func() {
+			monitorCtx, cancelMonitor := context.WithCancel(context.Background())
+			defer cancelMonitor()
+			var stopped chan struct{}
+			rcserver.WebListening = func(shutdown func() error) {
+				stopped = make(chan struct{})
+				go func() { defer close(stopped); monitorInstance(monitorCtx, instance.control, logger, shutdown) }()
 				if len(addresses) == 1 {
 					go startWebViewEntry(addresses, scheme, base)
 				}
@@ -264,6 +274,10 @@ func run() (runErr error) {
 			}
 			logger.Info("starting Web UI", "addresses", addresses, "scheme", scheme)
 			runRCD(command, operands)
+			cancelMonitor()
+			if stopped != nil {
+				<-stopped
+			}
 		}
 	}
 	os.Args = append(args, extra...)

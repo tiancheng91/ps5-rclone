@@ -47,6 +47,7 @@ jobs:
           (cd "$RUNNER_TEMP/rclone" && go test -overlay="$RUNNER_TEMP/test-overlay/overlay.json" "$GITHUB_WORKSPACE/tasks.go" "$GITHUB_WORKSPACE/backup.go" "$GITHUB_WORKSPACE/restore.go" "$GITHUB_WORKSPACE/rest.go" "$GITHUB_WORKSPACE/oauthidentity.go" "$GITHUB_WORKSPACE/rest_test.go")
           RCLONE_SRC="$RUNNER_TEMP/rclone" ./build.sh linux
           RCLONE_PS5_DATA="$RUNNER_TEMP/smoke" dist/ps5-rclone version
+          python3 tools/test-instance.py
       - name: Exercise packaged Web UI in Chromium
         run: |
           python3 -m venv "$RUNNER_TEMP/browser-test"

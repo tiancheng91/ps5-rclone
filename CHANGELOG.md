@@ -4,11 +4,15 @@
 
 ### English
 
+- Name the running payload `ps5-rclone.elf`. Launching it again waits for active Web UI tasks to finish before restarting the service.
+
 - Show a PS5 notification when the Web UI starts listening. Updated home screen icon registration and its diagnostic logs.
 - GitHub Releases will carry the PS5 application ELF and its SHA-256 checksum. Linux packages and diagnostic probes remain available from Actions.
 - Added English and Simplified Chinese installation guides.
 
 ### 简体中文
+
+- 启动时将进程命名为 `ps5-rclone.elf`。重复启动会等正在执行的 Web UI 任务完成后再重启服务。
 
 - Web 服务开始监听时显示 PS5 系统通知。调整了主屏幕图标注册方式，并补充安装阶段日志。
 - 后续 GitHub Release 将提供 PS5 应用 ELF 和 SHA-256 校验值。Linux 测试包和启动诊断程序可从 Actions 下载。

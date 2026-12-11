@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include <sys/types.h>
 #include <sys/rtprio.h>
+#include <sys/thr.h>
 #include <stdio.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -8,6 +9,7 @@
 #include <unistd.h>
 #include <string.h>
 
+extern int sceKernelSetProcessName(const char *name);
 extern int __real_main(int, char **);
 
 // Called by the SDK CRT before Go creates scheduler threads.
@@ -33,6 +35,14 @@ int __wrap_main(int argc, char **argv) {
                 fprintf(stderr, "native entry, pid=%d\n", (int)getpid());
             if (service != STDERR_FILENO) close(service);
         }
+    }
+    // Raw ELF transfers arrive with elfldr's generic payload.elf name.
+    if (strcmp(PAYLOAD_NAME, "rclone") == 0) {
+        const char *name = "ps5-rclone.elf";
+        int result = sceKernelSetProcessName(name);
+        if (result != 0) fprintf(stderr, "set process name failed: %d\n", result);
+        if (thr_set_name(-1, name) != 0)
+            fprintf(stderr, "set thread name failed: errno=%d\n", errno);
     }
     if (log) fprintf(log, "native entry, pid=%d\n", (int)getpid());
     const unsigned short classes[] = {RTP_PRIO_NORMAL, RTP_PRIO_REALTIME};

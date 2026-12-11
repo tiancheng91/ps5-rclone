@@ -17,13 +17,13 @@ text = text.replace(anchor, '''	if WebMedia != nil && (s.noAuth || s.server.Usin
 anchor = "\ts.server.Serve()"
 if text.count(anchor) != 1:
     raise RuntimeError("Unexpected upstream RC listener startup")
-text = text.replace(anchor, anchor + "\n\tif WebListening != nil { WebListening() }")
+text = text.replace(anchor, anchor + "\n\tif WebListening != nil { WebListening(s.Shutdown) }")
 anchor = 'if flag.Lookup("test.v") == nil {'
 if text.count(anchor) != 1:
     raise RuntimeError("Unexpected upstream browser launcher")
 text = text.replace(anchor, 'if flag.Lookup("test.v") == nil && !WebHeadless {')
 compiled = out / "rcserver.go"
-compiled.write_text(text + '\n// WebMedia is registered only by the embedded Web UI.\nvar WebMedia http.HandlerFunc\nvar WebListening func()\nvar WebHeadless bool\n')
+compiled.write_text(text + '\n// WebMedia is registered only by the embedded Web UI.\nvar WebMedia http.HandlerFunc\nvar WebListening func(func() error)\nvar WebHeadless bool\n')
 # Preserve the account binding when rclone itself refreshes an opaque token.
 oauth = Path(sys.argv[1]) / "lib/oauthutil/oauthutil.go"
 anchor = "tokenString := string(tokenBytes)"

@@ -331,7 +331,7 @@ func (q *taskQueue) recoverOne(paused []copyTask, epoch uint64, read func() int)
 		dst, dc := endpointReason(ctx, t.Destination, t.TargetDir, t.TargetKey, true)
 		cancel()
 		q.Lock()
-		if q.resting || epoch != q.epoch || q.working || read() != 1000 {
+		if q.restarting || q.resting || epoch != q.epoch || q.working || read() != 1000 {
 			q.Unlock()
 			return
 		}
@@ -392,7 +392,7 @@ func (q *taskQueue) monitorPower(read func() int) {
 			q.pauseForRest()
 		case 1000:
 			q.resting = false
-			if !q.working && len(checking) == 0 && time.Now().After(nextProbe) {
+			if !q.restarting && !q.working && len(checking) == 0 && time.Now().After(nextProbe) {
 				nextProbe = time.Now().Add(5 * time.Second)
 				if err := q.open(); err == nil {
 					var paused []copyTask

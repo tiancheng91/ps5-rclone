@@ -16,6 +16,8 @@
 
 On PS5, the Web UI starts first. Ten seconds later, ps5-rclone tries to install its home screen shortcut in the background. If installation fails, check `rclone.log` or retry in **Settings**. Removing the shortcut in Settings keeps it off on subsequent launches.
 
+Launching a lock-aware Web UI build again replaces the running instance for the same data directory. The previous process finishes queued transfers and uploads before exiting. The new process then reads the saved settings. For the first upgrade from an older build, stop the old payload first.
+
 ## Your first transfer
 
 Open **Manage storage** and add a remote. Already use rclone on your computer? Run `rclone config file` to find your configuration, then paste its contents into the **rclone.conf** tab. Review the changes before saving. For Google Drive you can complete OAuth on the computer first.

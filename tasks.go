@@ -49,14 +49,15 @@ type copyTask struct {
 
 type taskQueue struct {
 	sync.Mutex
-	file     string
-	lockFile *os.File
-	tasks    []copyTask
-	resting  bool
-	epoch    uint64
-	cancel   context.CancelFunc
-	active   map[string]context.CancelFunc
-	working  bool
+	file       string
+	lockFile   *os.File
+	tasks      []copyTask
+	restarting bool
+	resting    bool
+	epoch      uint64
+	cancel     context.CancelFunc
+	active     map[string]context.CancelFunc
+	working    bool
 }
 
 var queue taskQueue
@@ -190,6 +191,9 @@ func enqueue(_ context.Context, in rc.Params) (rc.Params, error) {
 
 // Caller holds q.Mutex. Publish the task to the worker only after saving it.
 func (q *taskQueue) append(batch []copyTask) error {
+	if q.restarting {
+		return errors.New("Web UI is restarting")
+	}
 	if q.resting {
 		return errors.New("console entering rest mode")
 	}
@@ -629,6 +633,10 @@ func taskUpload(ctx context.Context, in rc.Params) (rc.Params, error) {
 	if err = queue.open(); err != nil {
 		queue.Unlock()
 		return nil, err
+	}
+	if queue.restarting {
+		queue.Unlock()
+		return nil, errors.New("Web UI is restarting")
 	}
 	i := len(queue.tasks)
 	queue.tasks = append(queue.tasks, copyTask{ID: rand.Text(), Kind: "upload", Destination: dst, TargetDir: dir, Item: copyItem{Path: name}, Total: request.ContentLength, Status: "running"})
