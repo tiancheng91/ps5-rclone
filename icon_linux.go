@@ -15,4 +15,4 @@ func iconOperation(_ context.Context, op byte) (rc.Params, error) {
 
 func startPowerMonitor() {}
 
-func scheduleHomeIcon() {}
+func notifyWebReady() {}

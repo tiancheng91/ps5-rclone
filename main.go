@@ -270,7 +270,7 @@ func run() (runErr error) {
 				if len(addresses) == 1 {
 					go startWebViewEntry(addresses, scheme, base)
 				}
-				scheduleHomeIcon()
+				notifyWebReady()
 			}
 			logger.Info("starting Web UI", "addresses", addresses, "scheme", scheme)
 			runRCD(command, operands)

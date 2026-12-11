@@ -42,13 +42,9 @@ import "C"
 import (
 	"context"
 	_ "embed"
-	"errors"
 	"fmt"
-	"os"
-	"path/filepath"
 	"strconv"
 	"sync"
-	"time"
 	"unsafe"
 
 	"github.com/rclone/rclone/fs"
@@ -58,9 +54,6 @@ import (
 //go:embed assets/branding/icon0.png
 var homeIcon []byte
 var iconMutex sync.Mutex
-
-// A successful manual action takes precedence over pending and future automatic installs.
-func iconMarker() string { return filepath.Join(filepath.Dir(listenFile), "home-icon-configured") }
 
 func changeIcon(op byte) error {
 	install := C.int(0)
@@ -77,29 +70,13 @@ func changeIcon(op byte) error {
 	return nil
 }
 
-func scheduleHomeIcon() {
+func notifyWebReady() {
 	go func() {
 		if rc := C.notify_web_ready(); rc != 0 {
 			fs.Errorf(nil, "Web UI startup notification: 0x%08x", uint32(rc))
 		}
 	}()
-	time.AfterFunc(10*time.Second, func() {
-		iconMutex.Lock()
-		defer iconMutex.Unlock()
-		if _, err := os.Stat(iconMarker()); err == nil {
-			return
-		} else if !errors.Is(err, os.ErrNotExist) {
-			fs.Errorf(nil, "Check home icon preference: %v", err)
-			return
-		}
-		if err := changeIcon('+'); err != nil {
-			fs.Errorf(nil, "Automatic home icon install: %v", err)
-			return
-		}
-		if err := os.WriteFile(iconMarker(), nil, 0600); err != nil {
-			fs.Errorf(nil, "Save home icon preference: %v", err)
-		}
-	})
+
 }
 
 func iconOperation(_ context.Context, op byte) (rc.Params, error) {
@@ -109,9 +86,7 @@ func iconOperation(_ context.Context, op byte) (rc.Params, error) {
 		if err := changeIcon(op); err != nil {
 			return nil, err
 		}
-		if err := os.WriteFile(iconMarker(), nil, 0600); err != nil {
-			return nil, fmt.Errorf("icon changed but could not save preference: %w", err)
-		}
+
 	}
 	return rc.Params{"status": "ready"}, nil
 }
