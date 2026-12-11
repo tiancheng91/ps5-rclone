@@ -14,7 +14,13 @@ extern int __real_main(int, char **);
 int __wrap_main(int argc, char **argv) {
     (void)argc;
     (void)argv;
-    static char *args[] = {"ps5-rclone", NULL, "GOMAXPROCS=4", NULL, NULL, NULL};
+    // The SDK starts Go with synthetic argv, envp and an empty auxiliary vector.
+    // rclone resolves its config directory during package init, before Go main.
+    static char *args[] = {
+        "ps5-rclone", NULL,
+        "GOMAXPROCS=4", "HOME=/data/rclone", "XDG_CONFIG_HOME=/data", NULL,
+        NULL, NULL
+    };
     (void)mkdir("/data/rclone", 0700);
     int fd = open("/data/rclone/" PAYLOAD_NAME "-startup.log",
                    O_WRONLY | O_CREAT | O_APPEND | O_TRUNC | O_CLOEXEC, 0600);
