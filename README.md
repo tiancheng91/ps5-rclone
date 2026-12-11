@@ -14,6 +14,8 @@
 2. If [Payload Manager](https://github.com/itsPLK/ps5-payload-manager) is running on your PS5, open `http://<PS5-IP>:8084/` on a computer on the same LAN. Upload `rclone.elf`, then launch it from the list. You can also load it directly with a PS5 ELF Loader.
 3. On a device connected to the same LAN, open `http://<PS5-IP>:7466/`. The service allows file access without a password, so use a trusted LAN. If the page does not open, check `/data/rclone/rclone.log` for the startup address and errors.
 
+On PS5, the Web UI starts first. Ten seconds later, ps5-rclone tries to install its home screen shortcut in the background. If installation fails, check `rclone.log` or retry in **Settings**. Removing the shortcut in Settings keeps it off on subsequent launches.
+
 ## Your first transfer
 
 Open **Manage storage** and add a remote. Already use rclone on your computer? Run `rclone config file` to find your configuration, then paste its contents into the **rclone.conf** tab. Review the changes before saving. For Google Drive you can complete OAuth on the computer first.

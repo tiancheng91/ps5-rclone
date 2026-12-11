@@ -37,9 +37,13 @@ import "C"
 import (
 	"context"
 	_ "embed"
+	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strconv"
 	"sync"
+	"time"
 	"unsafe"
 
 	"github.com/rclone/rclone/fs"
@@ -50,19 +54,52 @@ import (
 var homeIcon []byte
 var iconMutex sync.Mutex
 
+// A successful manual action takes precedence over pending and future automatic installs.
+func iconMarker() string { return filepath.Join(filepath.Dir(listenFile), "home-icon-configured") }
+
+func changeIcon(op byte) error {
+	install := C.int(0)
+	if op == '+' {
+		install = 1
+	}
+	var stage *C.char
+	result := C.ps5_change_icon(install, (*C.uchar)(unsafe.Pointer(&homeIcon[0])), C.size_t(len(homeIcon)), &stage)
+	fs.Logf(nil, "WebView icon %c: %s, result=0x%08x", op, C.GoString(stage), uint32(result))
+	if result != 0 {
+		return fmt.Errorf("PS5 icon: %s (0x%08x)", C.GoString(stage), uint32(result))
+	}
+	return nil
+}
+
+func scheduleHomeIcon() {
+	time.AfterFunc(10*time.Second, func() {
+		iconMutex.Lock()
+		defer iconMutex.Unlock()
+		if _, err := os.Stat(iconMarker()); err == nil {
+			return
+		} else if !errors.Is(err, os.ErrNotExist) {
+			fs.Errorf(nil, "Check home icon preference: %v", err)
+			return
+		}
+		if err := changeIcon('+'); err != nil {
+			fs.Errorf(nil, "Automatic home icon install: %v", err)
+			return
+		}
+		if err := os.WriteFile(iconMarker(), nil, 0600); err != nil {
+			fs.Errorf(nil, "Save home icon preference: %v", err)
+		}
+	})
+}
+
 func iconOperation(_ context.Context, op byte) (rc.Params, error) {
 	if op != '?' {
 		iconMutex.Lock()
 		defer iconMutex.Unlock()
-		install := C.int(0)
-		if op == '+' {
-			install = 1
+		if err := changeIcon(op); err != nil {
+			return nil, err
 		}
-		var stage *C.char
-		result := C.ps5_change_icon(install, (*C.uchar)(unsafe.Pointer(&homeIcon[0])), C.size_t(len(homeIcon)), &stage)
-		fs.Logf(nil, "WebView icon %c: %s, result=0x%08x", op, C.GoString(stage), uint32(result))
-		if result != 0 {
-			return nil, fmt.Errorf("PS5 icon: %s (0x%08x)", C.GoString(stage), uint32(result))
+		if err := os.WriteFile(iconMarker(), nil, 0600); err != nil {
+			return nil, fmt.Errorf("icon changed but could not save preference: %w", err)
 		}
 	}
 	return rc.Params{"status": "ready"}, nil

@@ -14,6 +14,8 @@
 2. 如果 PS5 上已运行 [Payload Manager](https://github.com/itsPLK/ps5-payload-manager)，在同一局域网的电脑上打开 `http://<PS5的IP>:8084/`，上传 `rclone.elf`，然后在列表中启动它。也可以直接用 PS5 ELF Loader 加载。
 3. 在同一局域网的设备上打开 `http://<PS5的IP>:7466/`。服务允许免密码读写文件，请在可信的家庭网络中使用。打不开页面时，可在 `/data/rclone/rclone.log` 查看实际监听地址和启动错误。
 
+PS5 上的 Web 服务开始监听 10 秒后，程序会在后台尝试安装主屏幕图标。安装失败可查看 `rclone.log`，或在**设置**里重试。在设置里卸载成功后，下次启动会保留这个选择。
+
 ## 第一次传输文件
 
 点击**管理存储**添加网盘或 NAS。如果电脑上已经配置好了 rclone，运行 `rclone config file` 找到配置文件，把内容粘贴到 **rclone.conf** 页签，核对变更后保存。Google Drive 的浏览器授权也可以先在电脑上完成。

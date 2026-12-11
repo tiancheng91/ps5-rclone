@@ -255,8 +255,11 @@ func run() (runErr error) {
 			if cert != "" {
 				scheme = "https"
 			}
-			if len(addresses) == 1 {
-				startWebViewEntry(addresses, scheme, base)
+			rcserver.WebListening = func() {
+				if len(addresses) == 1 {
+					go startWebViewEntry(addresses, scheme, base)
+				}
+				scheduleHomeIcon()
 			}
 			logger.Info("starting Web UI", "addresses", addresses, "scheme", scheme)
 			runRCD(command, operands)
