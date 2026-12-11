@@ -199,6 +199,7 @@ func run() (runErr error) {
 	extra := os.Args[1:]
 	if len(extra) == 0 || extra[0] == "webui" {
 		rcserver.WebMedia = serveMedia
+		rcserver.WebHeadless = runtime.GOOS == "freebsd"
 		if len(extra) > 0 {
 			extra = extra[1:]
 		}
