@@ -5,11 +5,6 @@ package main
 #include <stdint.h>
 extern int sceKernelOpenEventFlag(intptr_t *, const char *);
 extern int sceKernelPollEventFlag(intptr_t, uint64_t, unsigned, uint64_t *);
-extern int sceKernelSendNotificationRequest(int, void *, size_t, int);
-static int notify_web_ready(void) {
-    struct { char reserved[45]; char message[3075]; } req = { .message = "ps5-rclone: Web UI ready" };
-    return sceKernelSendNotificationRequest(0, &req, sizeof(req), 0);
-}
 static void lookup_user(int uid, char *out, size_t size) {
     void *lib = dlopen("/system/common/lib/libSceUserService.sprx", RTLD_NOW);
     if (!lib) return;
@@ -70,15 +65,6 @@ func changeIcon(op byte) error {
 	return nil
 }
 
-func notifyWebReady() {
-	go func() {
-		if rc := C.notify_web_ready(); rc != 0 {
-			fs.Errorf(nil, "Web UI startup notification: 0x%08x", uint32(rc))
-		}
-	}()
-
-}
-
 func iconOperation(_ context.Context, op byte) (rc.Params, error) {
 	if op != '?' {
 		iconMutex.Lock()
@@ -86,7 +72,6 @@ func iconOperation(_ context.Context, op byte) (rc.Params, error) {
 		if err := changeIcon(op); err != nil {
 			return nil, err
 		}
-
 	}
 	return rc.Params{"status": "ready"}, nil
 }

@@ -47,6 +47,8 @@ with tempfile.TemporaryDirectory() as directory:
     try:
         first = start()
         until(live)
+        until(lambda: "HTTP heartbeat OK" in log.read_text())
+        assert f"pid={first.pid} endpoint=http://127.0.0.1:{port}/core/pid" in log.read_text()
         query = urlencode(dict(fs=directory, remote="", filename="test.txt", size=4))
         upload.putrequest("POST", "/ps5/tasks/upload?" + query)
         prefix = b'--test\r\nContent-Disposition: form-data; name="file"; filename="test.txt"\r\n\r\n'

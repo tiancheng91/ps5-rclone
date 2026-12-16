@@ -14,7 +14,7 @@
 2. If [Payload Manager](https://github.com/itsPLK/ps5-payload-manager) is running on your PS5, open `http://<PS5-IP>:8084/` on a computer on the same LAN. Upload `rclone.elf`, then launch it from the list. You can also load it directly with a PS5 ELF Loader.
 3. On a device connected to the same LAN, open `http://<PS5-IP>:7466/`. The service allows file access without a password, so use a trusted LAN. If the page does not open, check `/data/rclone/rclone.log` for the startup address and errors.
 
-On PS5, the Web UI starts first. Ten seconds later, ps5-rclone tries to install its home screen shortcut in the background. If installation fails, check `rclone.log` or retry in **Settings**. Removing the shortcut in Settings keeps it off on subsequent launches.
+The PS5 Actions build on this test branch uses `./build.sh diagnostic`. It disables icon management and standby monitoring. The default IPv4 listener checks `/core/pid` before showing the startup notification. Check `/data/rclone/rclone.log` for a heartbeat every 30 seconds. The standard build supports manual icon installation in Settings.
 
 Launching a lock-aware Web UI build again replaces the running instance for the same data directory. The previous process finishes queued transfers and uploads before exiting. The new process then reads the saved settings. For the first upgrade from an older build, stop the old payload first.
 
@@ -24,7 +24,7 @@ Open **Manage storage** and add a remote. Already use rclone on your computer? R
 
 Open the source folder on one side and the destination on the other. Select files and choose **Copy**. Existing names are skipped by default. Follow progress in **Transfers**. Server-side copies keep running after you close the page. For a browser upload, keep the page open until it finishes.
 
-With a controller, use the D-pad to move, × to select, ○ to go back and △ for file actions. **Settings** includes language, TV text size and the PS5 home screen shortcut.
+With a controller, use the D-pad to move, × to select, ○ to go back and △ for file actions. **Settings** includes language and TV text size.
 
 ## Game save backups
 

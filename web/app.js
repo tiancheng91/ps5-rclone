@@ -19,16 +19,76 @@ let localStart = "data";
 const message = (error) => error.message || String(error);
 
 async function rc(method, body = {}) {
-  const response = await fetch("/" + method, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!response.ok) {
-    const detail = await response.json().catch(() => ({}));
-    throw Error(detail.error || "HTTP " + response.status);
+  try {
+    return await request(method, body);
+  } catch (error) {
+    if (error instanceof TypeError || error.name === "TimeoutError") {
+      if (!reconnecting) reconnect();
+    }
+    throw error;
   }
-  return response.json();
+}
+
+let reconnecting = false;
+async function reconnect() {
+  reconnecting = true;
+  const banner = document.querySelector("#connection-status");
+  banner.textContent = tr("正在检查服务连接…");
+  banner.hidden = false;
+  for (;;) {
+    try {
+      const { pid } = await request("core/pid", {});
+      if (pid > 0) break;
+    } catch {
+      // Retry only the read-only probe. A write may already have succeeded.
+    }
+    banner.textContent = tr("服务无响应，正在重连…");
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+  }
+  banner.hidden = true;
+  reconnecting = false;
+  if (!storageReady) {
+    loadStorage();
+  } else {
+    for (const pane of panes) {
+      if (!pane.ready && $(pane.el, ".list-loading").hidden) list(pane);
+    }
+  }
+  refreshTasks();
+}
+
+async function request(method, body) {
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timeout = method === "core/pid" ? 3000 :
+    ["ps5/tasks/list", "ps5/settings/get", "config/listremotes"].includes(method)
+      ? 10000 : 120000;
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      const error = new Error(tr("请求超时，请检查操作结果"));
+      error.name = "TimeoutError";
+      reject(error);
+      controller?.abort();
+    }, timeout);
+  });
+  async function send() {
+    const response = await fetch("/" + method, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: controller?.signal,
+    });
+    if (!response.ok) {
+      const detail = await response.json().catch(() => ({}));
+      throw Error(detail.error || "HTTP " + response.status);
+    }
+    return response.json();
+  }
+  try {
+    return await Promise.race([send(), deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function size(bytes) {
@@ -471,7 +531,7 @@ document.querySelector("#clear-completed").onclick = async () => {
   }
 };
 async function refreshTasks() {
-  if (readingTasks) return;
+  if (readingTasks || reconnecting) return;
   readingTasks = true;
   const area = document.querySelector("#task-list");
   try {
@@ -1233,11 +1293,18 @@ form.onsubmit = async (event) => {
     $(form, ".close").disabled = false;
   }
 };
-storage(true)
-  .catch((error) => {
+let storageReady = false;
+async function loadStorage() {
+  try {
+    await storage(true);
+    storageReady = true;
+    notice.textContent = "";
+    panes.forEach(list);
+  } catch (error) {
     notice.textContent = message(error);
-  })
-  .finally(() => panes.forEach(list));
+  }
+}
+loadStorage();
 
 refreshTasks();
 async function pollTasks() {

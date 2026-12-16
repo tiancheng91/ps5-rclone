@@ -264,13 +264,13 @@ func run() (runErr error) {
 			monitorCtx, cancelMonitor := context.WithCancel(context.Background())
 			defer cancelMonitor()
 			var stopped chan struct{}
-			rcserver.WebListening = func(shutdown func() error) {
+			rcserver.WebListening = func(shutdown func() error, urls []string) {
 				stopped = make(chan struct{})
 				go func() { defer close(stopped); monitorInstance(monitorCtx, instance.control, logger, shutdown) }()
 				if len(addresses) == 1 {
 					go startWebViewEntry(addresses, scheme, base)
 				}
-				notifyWebReady()
+				go monitorWeb(monitorCtx, logger, urls)
 			}
 			logger.Info("starting Web UI", "addresses", addresses, "scheme", scheme)
 			runRCD(command, operands)

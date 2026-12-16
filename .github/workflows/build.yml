@@ -21,7 +21,7 @@ jobs:
           (cd "$RUNNER_TEMP/go-ps5" && patch -p1 < "$GITHUB_WORKSPACE/go1.27.1-ps5.patch")
           (cd "$RUNNER_TEMP/go-ps5/src" && GOROOT_BOOTSTRAP="$(go env GOROOT)" ./make.bash)
           git clone --depth 1 -b v1.76.0 https://github.com/rclone/rclone "$RUNNER_TEMP/rclone"
-          PS5_PAYLOAD_SDK="$RUNNER_TEMP/ps5-payload-sdk" PATCHED_GO="$RUNNER_TEMP/go-ps5/bin/go" RCLONE_SRC="$RUNNER_TEMP/rclone" ./build.sh
+          PS5_PAYLOAD_SDK="$RUNNER_TEMP/ps5-payload-sdk" PATCHED_GO="$RUNNER_TEMP/go-ps5/bin/go" RCLONE_SRC="$RUNNER_TEMP/rclone" ./build.sh diagnostic
       - uses: actions/upload-artifact@v4
         with:
           name: ps5-rclone-test

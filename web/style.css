@@ -888,3 +888,18 @@ dialog .actions,
 .backup-versions summary select { max-width: 100%; }
 #code-panel textarea::placeholder { color: var(--muted); opacity: 1; }
 #config-copy-hint { display: block; color: var(--muted); margin-bottom: .4rem; }
+
+#connection-status {
+  position: fixed;
+  z-index: 100;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.75rem;
+  background: var(--raised);
+  color: var(--text);
+  pointer-events: none;
+}

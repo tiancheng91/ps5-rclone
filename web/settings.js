@@ -30,6 +30,7 @@ export function initSettings(rc, message, onLanguageChange) {
     try {
       const { status } = await rc("ps5/icon/status");
       if (session !== settingsSession) return;
+      settings.querySelector("#icon-settings").hidden = status === "disabled";
       iconReady = status === "ready";
       iconMessage = iconReady ? "" : "仅 PS5 支持图标管理";
     } catch (error) {

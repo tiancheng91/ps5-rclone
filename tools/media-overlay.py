@@ -17,13 +17,29 @@ text = text.replace(anchor, '''	if WebMedia != nil && (s.noAuth || s.server.Usin
 anchor = "\ts.server.Serve()"
 if text.count(anchor) != 1:
     raise RuntimeError("Unexpected upstream RC listener startup")
-text = text.replace(anchor, anchor + "\n\tif WebListening != nil { WebListening(s.Shutdown) }")
+text = text.replace(anchor, anchor + "\n\tif WebListening != nil { WebListening(s.Shutdown, s.server.URLs()) }")
 anchor = 'if flag.Lookup("test.v") == nil {'
 if text.count(anchor) != 1:
     raise RuntimeError("Unexpected upstream browser launcher")
 text = text.replace(anchor, 'if flag.Lookup("test.v") == nil && !WebHeadless {')
 compiled = out / "rcserver.go"
-compiled.write_text(text + '\n// WebMedia is registered only by the embedded Web UI.\nvar WebMedia http.HandlerFunc\nvar WebListening func(func() error)\nvar WebHeadless bool\n')
+compiled.write_text(text + '\n// WebMedia is registered only by the embedded Web UI.\nvar WebMedia http.HandlerFunc\nvar WebListening func(func() error, []string)\nvar WebHeadless bool\n')
+# An explicit IPv4 wildcard otherwise becomes a dual-stack socket on Go.
+http_source = Path(sys.argv[1]) / "lib/http/server.go"
+http_text = http_source.read_text()
+anchor = 'net.Listen("tcp", addr)'
+if http_text.count(anchor) != 2:
+    raise RuntimeError("Unexpected upstream HTTP listeners")
+http_copy = out / "server.go"
+http_copy.write_text(http_text.replace(anchor, "listenTCP(addr)") + """
+func listenTCP(addr string) (net.Listener, error) {
+    host, _, _ := net.SplitHostPort(addr)
+    if host == "0.0.0.0" {
+        return net.Listen("tcp4", addr)
+    }
+    return net.Listen("tcp", addr)
+}
+""")
 # Preserve the account binding when rclone itself refreshes an opaque token.
 oauth = Path(sys.argv[1]) / "lib/oauthutil/oauthutil.go"
 anchor = "tokenString := string(tokenBytes)"
@@ -75,6 +91,7 @@ march_copy.write_text(march_text.replace(anchor, anchor + """
             }
 """))
 (out / "overlay.json").write_text(json.dumps({"Replace": {
+    str(http_source.resolve()): str(http_copy.resolve()),
     str(march_source.resolve()): str(march_copy.resolve()),
     str(sync_source.resolve()): str(sync_copy.resolve()),
     str(source.resolve()): str(compiled.resolve()),

@@ -138,7 +138,7 @@ for provider in json.load(sys.stdin)["providers"]:
     providers.append(dict(Name=provider["Name"], Description=provider["Description"], Options=options))
 snapshot = json.dumps(providers, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
 mock = mock.replace("DEMO_PROVIDERS", snapshot)
-app=app[:app.index('async function rc(')]+mock+app[app.index('function size('):]
+app=app[:app.index('async function rc(')]+'const reconnecting = false;\n'+mock+app[app.index('function size('):]
 app=app[:app.index('async function uploadTo(')]+'''async function uploadTo(fs,remote,file,overwrite){const key=join(remote,file.name),skip=!overwrite && Object.hasOwn(stores[fs],key);if(!skip)stores[fs][key]=await file.text();demoTasks.push({ID:String(++demoID),Kind:'upload',Item:{Path:file.name},Source:'',Destination:fs,TargetDir:remote,Status:skip?'skipped':'done',Skipped:skip?[file.name]:[],Bytes:file.size,Total:file.size});}
 '''+app[app.index('async function uploadSelection'): ]
 import re

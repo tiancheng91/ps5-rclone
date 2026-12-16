@@ -14,6 +14,18 @@ with tempfile.TemporaryDirectory() as data, sync_playwright() as playwright:
     )
     try:
         browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+        # A failed initial read must recover without reloading the page.
+        offline = browser.new_page()
+        offline.route("**/ps5/settings/get", lambda route: route.abort())
+        offline.route("**/core/pid", lambda route: route.abort())
+        offline.goto("http://127.0.0.1:18976/")
+        banner = offline.locator("#connection-status")
+        expect(banner).to_be_visible()
+        offline.unroute("**/ps5/settings/get")
+        offline.unroute("**/core/pid")
+        expect(banner).to_be_hidden(timeout=10000)
+        expect(offline.get_by_text("review.txt", exact=True).first).to_be_visible()
+        offline.close()
         page = browser.new_page()
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
